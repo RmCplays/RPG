@@ -11,9 +11,9 @@ export class Grass{constructor(scene){this.scene=scene;this.mesh=null}
     float pt=sin(w.x*.05+1.)*sin(w.y*.043)+sin(w.x*.013)*.6;float s=(.42+.55*seed.z)*(1.+.38*pt)*keep*mix(.7,1.,smoothstep(0.,.6,den));float an=seed.w*50.;mat2 R=mat2(cos(an),-sin(an),sin(an),cos(an));transformed.xz=R*transformed.xz*(1.+.5*seed.z)*keep;transformed.y*=s;
     float t=uv.y;float gust=sin(uTime*1.5+w.x*.12+w.y*.09)*.5+.5*sin(uTime*2.7+w.x*.31-w.y*.2);transformed.xz+=uWind.xy*(gust*.16+.07)*t*t*s*1.6;
     for(int i=0;i<4;i++){vec2 dv=w-uPush[i].xy;float q=1.-smoothstep(.1,uPush[i].w,length(dv));if(abs(uPush[i].z-y)<2.){transformed.xz+=normalize(dv+1e-3)*q*t*.55*s;transformed.y*=1.-q*.55;}}
-    transformed+=vec3(w.x,y-.03,w.y);vWp=transformed;vec3 ti=textureLod(uTi,uv2,0.).rgb*1.6;float dry=smoothstep(.2,1.4,pt+seed.z*.8);vec3 base=mix(vec3(.085,.135,.028),vec3(.16,.175,.05),dry);vC=base*ti*mix(.55,1.75,t)*(.85+.3*seed.z);vC=mix(vC,vec3(.7,.75,.8),smoothstep(.2,.6,textureLod(uCA,uv2,0.).b)*t*.8);vT=t;}`,
+    transformed+=vec3(w.x,y-.03,w.y);vWp=transformed;vec3 ti=textureLod(uTi,uv2,0.).rgb*1.6;float dry=smoothstep(.2,1.4,pt+seed.z*.8);vec3 base=mix(vec3(.085,.135,.028),vec3(.16,.175,.05),dry);vC=base*ti*mix(.42,1.7,t)*(.85+.3*seed.z);vC=mix(vC,vec3(.7,.75,.8),smoothstep(.2,.6,textureLod(uCA,uv2,0.).b)*t*.8);vT=t;}`,
    vnormal:`objectNormal=normalize(vec3(objectNormal.x*.4,1.,objectNormal.z*.4));`,
    fpars:`varying vec3 vC;varying float vT;varying vec3 vWp;uniform vec3 uSunDir,uSunCol;`,fcolor:`diffuseColor.rgb=vC;`,fnormal:`normal=normalize((viewMatrix*vec4(normalize(vec3(.0,1.,.0)+.25*(vec3(fract(vWp.x*3.)-.5,0.,fract(vWp.z*3.)-.5))),0.)).xyz);`,
-   fend:`{vec3 V=normalize(cameraPosition-vWp);gl_FragColor.rgb+=vC*uSunCol*pow(max(dot(-V,uSunDir),0.),4.)*.35*vT;}`});
+   fend:`{vec3 V=normalize(cameraPosition-vWp);gl_FragColor.rgb+=vC*uSunCol*pow(max(dot(-V,uSunDir),0.),4.)*.35*vT;gl_FragColor.a=.5;}`});
   this.mesh=new T.Mesh(g,m);this.mesh.frustumCulled=false;this.mesh.receiveShadow=true;this.scene.add(this.mesh)}
  update(actors){if(!this.mesh)return;const a=this.u.uPush.value;for(let i=0;i<4;i++){const p=actors[i];if(p)a[i].set(p.x,p.z,p.y,p.w||.9);else a[i].y=-9999}}}
