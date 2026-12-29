@@ -33,6 +33,6 @@ export const CAMPM={bandit:['bandit','bandit','archer','bandit','bandit','archer
 export const CAMPB={bandit:'bchief',goblin:'gobking',orc:'warlord',skeleton:'skelknight',cult:'cultlord',ruin:'bigspider'};
 export const WILDM=[['boar','wolf','slime'],['wolf','boar','bear','spider'],['wolf','spider','bear','slime'],['direwolf','bear','wolf'],['spider','bat','bandit','archer'],['slime','spider','bat','zombie'],['wraith','direwolf','cultblade','skelknight']];
 export const BOSSM={0:'golem',1:'bigspider',2:'golem',3:'dragon',4:'golem',5:'bigslime',6:'dragon'};
-export const xpNeed=l=>Math.round(60*Math.pow(l,1.75)+40*l);
+export const xpNeed=l=>Math.round(45*Math.pow(l,1.7)+40*l);
 export const MAXLV=60;
-export const mobStat=(k,l)=>{const m=MOBS[k];return{hp:Math.round((78+l*21+Math.pow(l,2)*.95)*m.hp),atk:(11+l*2.7+Math.pow(l,2)*.028)*m.atk,def:l*2.6*(m.elite?1.4:1),xp:Math.round((13+l*5.5)*m.xp),gold:Math.round((3+l*1.9)*m.xp)}};
+export const mobStat=(k,l)=>{const m=MOBS[k];return{hp:Math.round((95+l*26+Math.pow(l,2)*1.2)*m.hp),atk:(14+l*3.5+Math.pow(l,2)*.037)*m.atk,def:l*2.6*(m.elite?1.4:1),xp:Math.round((13+l*5.5)*m.xp),gold:Math.round((3+l*1.9)*m.xp)}};
