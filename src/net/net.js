@@ -29,7 +29,7 @@ const R_=(m,ex)=>{if(!net)return;const s=m;for(const[pid,c]of net.conns)if(pid!=
 const U_=(m,pid)=>{const c=net.conns.get(pid);const ch=c?.u?.open?c.u:c?.r;try{ch?.open&&ch.send(m)}catch(e){}};
 const others=()=>[...net.R.values()];const hostAct=m=>net.host?R_(m):R_(m);
 const HI=['el','heavy','stun','freeze','root','slow','weak','burn','poison','bleed','dot','kb','lift','y','big'];const sub=i=>{const o={};for(const k of HI)if(i[k]!==undefined)o[k]=i[k]===true?1:i[k];return o};
-function mkNet(host,code){net={host,code,conns:new Map(),R:new Map(),t:0,ht:0,rtt:0,pt:0};G.net={on:true,host,code,hostName:'',get count(){return net?net.R.size:0},get rtt(){return net?.rtt||0},pvp:host?set.pvp:0,players:()=>net?others():[],kick:pid=>{const c=net.conns.get(pid);c?.r?.send({t:'bye'});setTimeout(()=>drop(pid),150)},leave,hostIn:D=>{for(const r of others())if(r.isHost&&Math.abs(r.pos.x-D.ox)<400&&r.pos.x>5000&&Math.abs(r.pos.z-D.oz)<500)return true;return false},
+function mkNet(host,code){net={host,code,conns:new Map(),R:new Map(),t:0,ht:0,rtt:0,pt:0};G.net={on:true,host,code,hostName:'',get count(){return net?net.R.size:0},get rtt(){return net?.rtt||0},pvp:host?set.pvp:0,players:()=>net?others():[],kick:pid=>{const c=net.conns.get(pid);c?.r?.send({t:'bye'});setTimeout(()=>drop(pid),150)},leave,cast:m=>R_(m),hostIn:D=>{for(const r of others())if(r.isHost&&Math.abs(r.pos.x-D.ox)<400&&r.pos.x>5000&&Math.abs(r.pos.z-D.oz)<500)return true;return false},
  chat:m=>R_({t:'chat',n:G.char.name,m}),builds:()=>R_({t:'bld',b:G.builds}),mobDead:m=>R_({t:'md',i:m.nid,x:r2(m.dx_||0),z:r2(m.dz_||0)}),
  sendHit(t,d,crit,i,src){if(t.remote){const m={t:'ph',to:t.pid,d,c:crit?1:0,i:sub(i),x:r2(src?.pos?.x??t.pos.x),z:r2(src?.pos?.z??t.pos.z),k:src?.nid,a:src===G.player?1:0,l:src?.lv||1};if(net.host)net.conns.get(t.pid)?.r?.send(m);else R_(m)}else{t.hitT=G.time;R_({t:'h',i:t.nid,d,c:crit?1:0,o:sub(i),p:Math.round(src?.st?.power||src?.atk||10)})}},
  fxShoot(a,o){if(a===G.player&&a.sk)return;const m={t:'sh',o:{}};for(const k of['x','y','z','dx','dy','dz','sp','el','grav','stick','big','life','homing','spin','model','ex','back','pierce'])if(o[k]!==undefined&&o[k]!==null)m.o[k]=typeof o[k]==='number'?r2(o[k]):o[k];if(a.nid)m.n=a.nid;R_(m)},
@@ -52,6 +52,7 @@ function recv(pid,m){if(!net||!m||typeof m!=='object')return;const H=net.host,r=
  case'chat':if(set.chat)chatLine(String(m.n||r?.name||'?').slice(0,16),String(m.m).slice(0,200));relay();break;
  case'bld':loadBuilds(H?(G.char.builds=m.b):m.b);relay();break;case'tod':if(!H){G.tod=N(m.v);G.net.pvp=m.pvp}break;
  case'rm':{rmRes(m.i,N(m.x),N(m.z));relay();break}
+ case'wx':if(!H)bus.emit('wx',m);else if(m.g)bus.emit('wxg',m.g);break;
  case'ping':net.conns.get(pid)?.r?.send({t:'pong',s:m.s});break;case'pong':net.rtt=Math.round(performance.now()-m.s);if(r)r.ping=net.rtt;break;
  case'bye':drop(pid);break}}
 let skipRm=0;function rmRes(id,x,z){removed.set(id,Date.now()+12*60e3);places.scatter.near?.(x,z,2,it=>{if(it.id===id){if(it.st)removeStatic(it.st);places.scatter.remove(it)}})}
