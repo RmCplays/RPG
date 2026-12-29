@@ -1,10 +1,10 @@
 import*as T from'three';import{EffectComposer,RenderPass,EffectPass,BloomEffect,SMAAEffect,SMAAPreset,VignetteEffect,ToneMappingEffect,ToneMappingMode,HueSaturationEffect,BrightnessContrastEffect,NoiseEffect,ChromaticAberrationEffect,BlendFunction,DepthOfFieldEffect,FXAAEffect,Effect}from'postprocessing';import{N8AOPostPass}from'n8ao';
 const GRADE=`uniform float uGamma,uHurt,uCB,uLow,uUnder,uT;uniform vec2 uBlur;
-void mainImage(const in vec4 i,const in vec2 uv,out vec4 o){vec3 c=i.rgb;
+void mainImage(const in vec4 i,const in vec2 uv,out vec4 o){vec3 c=max(i.rgb,vec3(1e-5));
  float l=dot(c,vec3(.2126,.7152,.0722));c=mix(c*vec3(.96,.99,1.05),c*vec3(1.045,1.0,.95),smoothstep(.1,.75,l));
  if(uCB>.5){mat3 m=uCB<1.5?mat3(.567,.558,0.,.433,.442,.242,0.,0.,.758):uCB<2.5?mat3(.625,.7,0.,.375,.3,.3,0.,0.,.7):mat3(.95,0.,0.,.05,.433,.475,0.,.567,.525);vec3 s=m*c;vec3 e=c-s;c=clamp(c+vec3(0.,e.r*.7+e.g,e.r*.7+e.b),0.,1.);}
  vec2 d=uv-.5;float v=dot(d,d);c=mix(c,vec3(.55,.02,.02)*(.3+l),clamp(uHurt*v*3.4,0.,.85));c=mix(c,vec3(l)*vec3(1.02,.98,.98),uLow*.55);c=mix(c,c*vec3(.35,.75,.85)+vec3(0.,.03,.05),uUnder);
- c=pow(max(c,0.),vec3(uGamma));o=vec4(c,i.a);}`;
+ c=max(c,vec3(1e-5));c=exp2(log2(c)*uGamma);o=vec4(c,1.);}`;
 class Grade extends Effect{constructor(){super('Grade',GRADE,{uniforms:new Map([['uGamma',new T.Uniform(1)],['uHurt',new T.Uniform(0)],['uCB',new T.Uniform(0)],['uLow',new T.Uniform(0)],['uUnder',new T.Uniform(0)],['uT',new T.Uniform(0)],['uBlur',new T.Uniform(new T.Vector2())]])})}}
 export class Gfx{constructor(canvas){const r=this.r=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance',stencil:false,depth:true});r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1;r.info.autoReset=false;this.scene=new T.Scene();this.cam=new T.PerspectiveCamera(65,1,.12,6000);this.o={};this.grade=new Grade();addEventListener('resize',()=>this.resize())}
  apply(o){this.o=o;const r=this.r;const post=o.post!==false;this.dpr=Math.min(devicePixelRatio||1,o.maxDpr||2)*(o.scale||1);r.setPixelRatio(this.dpr);r.shadowMap.type=o.softShadow===false?T.PCFShadowMap:T.PCFShadowMap;
