@@ -1,4 +1,4 @@
-import*as T from'three';import{U,GLSL_H,patch}from'./shared.js';import{world,HN,GN,CN,height}from'../world/gen.js';
+import*as T from'three';import{U,GLSL_H,patch}from'./shared.js';import{world,HN,GN,CN,height,normal,ctrl}from'../world/gen.js';
 const dt=(d,w,h,f,t,srgb,filter=true,mip=false)=>{const x=new T.DataTexture(d,w,h,f,t);x.minFilter=filter?(mip?T.LinearMipmapLinearFilter:T.LinearFilter):T.NearestFilter;x.magFilter=filter?T.LinearFilter:T.NearestFilter;x.generateMipmaps=mip;x.needsUpdate=true;return x};
 export async function initTerrainTextures(img,aniso=4){
  U.uH.value=dt(world.H,HN,HN,T.RedFormat,T.FloatType,0,false);
@@ -6,6 +6,9 @@ export async function initTerrainTextures(img,aniso=4){
  U.uN.value=dt(N,HN,HN,T.RGBAFormat,T.UnsignedByteType,0,true,true);
  U.uCA.value=dt(world.ctrlA,CN,CN,T.RGBAFormat,T.UnsignedByteType);U.uCB.value=dt(world.ctrlB,CN,CN,T.RGBAFormat,T.UnsignedByteType);U.uTi.value=dt(world.tint,CN,CN,T.RGBAFormat,T.UnsignedByteType);
  const c=document.createElement('canvas');c.width=512;c.height=4096;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0);const d=g.getImageData(0,0,512,4096).data;for(let l=0;l<8;l++){const o=l*512*2048,Ra=o+508*2048,Rb=o+3*2048;[509,510,511,0,1,2].forEach((r,i)=>{const t=(i+1)/7,q=o+r*2048;for(let k=0;k<2048;k++)d[q+k]=d[Ra+k]*(1-t)+d[Rb+k]*t})}const A=new T.DataArrayTexture(new Uint8Array(d.buffer),512,512,8);A.format=T.RGBAFormat;A.colorSpace=T.SRGBColorSpace;A.wrapS=A.wrapT=T.RepeatWrapping;A.minFilter=T.LinearMipmapLinearFilter;A.magFilter=T.LinearFilter;A.generateMipmaps=true;A.anisotropy=aniso;A.needsUpdate=true;U.uGround.value=A}
+const ih=(x,z)=>{let h=(Math.imul(x+32768,374761393)+Math.imul(z+32768,668265263))|0;h=Math.imul(h^(h>>>13),1274126177);h^=h>>>16;return(h&65535)/65535},vi=(x,z)=>{const i=Math.floor(x),j=Math.floor(z);let a=x-i,b=z-j;a=a*a*(3-2*a);b=b*b*(3-2*b);return(ih(i,j)*(1-a)+ih(i+1,j)*a)*(1-b)+(ih(i,j+1)*(1-a)+ih(i+1,j+1)*a)*b},ss=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)},n_=new T.Vector3();
+// how much lava shows at a point, 0 to 1 (mirrors the ground shader)
+export function lavaAt(x,z){const a=ctrl(world.ctrlA,x,z,3);if(a<.6)return 0;let lm=ss(.52,.66,vi(x*.019+9.3,z*.019+9.3))*ss(.6,.9,a);if(lm<.01)return 0;normal(x,z,n_);lm*=(1-ss(.1,.22,1-n_.y))*(1-ss(.34,.62,ctrl(world.ctrlB,x,z,0)))*(1-ss(.4,.6,ctrl(world.ctrlB,x,z,1)))*ss(1.1,1.9,height(x,z));return lm*ss(.03,.006,Math.abs(vi(x*.11,z*.11)*.7+vi(x*.41,z*.41)*.3-.5))}
 export class Terrain{constructor(scene,q){this.group=new T.Group();scene.add(this.group);this.levels=[];
   this.mat=patch(new T.MeshStandardMaterial({roughness:.95,metalness:0}),{key:'terrain',uniforms:{uH:U.uH,uN:U.uN,uCA:U.uCA,uCB:U.uCB,uTi:U.uTi,uGround:U.uGround,uWet:U.uWet,uTime:U.uTime,uSunDir:U.uSunDir},
    vpars:GLSL_H+`attribute float skirt;varying vec3 vW;`,
@@ -14,6 +17,8 @@ export class Terrain{constructor(scene,q){this.group=new T.Group();scene.add(thi
    fpars:`precision highp sampler2DArray;uniform sampler2D uN,uCA,uCB,uTi;uniform sampler2DArray uGround;uniform float uWet,uTime;uniform vec3 uSunDir;varying vec3 vW;float gRough,gLava;vec3 gN;
     float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
     float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
+    float ih(vec2 p){uvec2 q=uvec2(ivec2(p)+32768);uint h=q.x*374761393u+q.y*668265263u;h=(h^(h>>13u))*1274126177u;h^=h>>16u;return float(h&65535u)/65535.;}
+    float vi(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return mix(mix(ih(i),ih(i+vec2(1,0)),f.x),mix(ih(i+vec2(0,1)),ih(i+vec2(1,1)),f.x),f.y);}
     vec4 gt(vec2 uv,float l){return texture(uGround,vec3(uv,l));}`,
    fcolor:`{vec2 uv=(vW.xz+2048.)/4096.;vec4 nt=texture2D(uN,(vW.xz+2049.)/4098.);vec3 N=vec3((nt.x*255.-128.)/127.,0.,(nt.y*255.-128.)/127.);N.y=sqrt(max(.02,1.-N.x*N.x-N.z*N.z));gN=N;
     float jn=vn(vW.xz*.55)*.6+vn(vW.xz*1.9)*.4-.5;vec2 juv=uv+vec2(jn,vn(vW.zx*.6)-.5)*.0009;vec4 a=texture2D(uCA,juv),b=texture2D(uCB,juv);vec4 ti=texture2D(uTi,uv);float dist=length(vViewPosition);float far=smoothstep(30.,160.,dist);
@@ -29,7 +34,7 @@ export class Terrain{constructor(scene,q){this.group=new T.Group();scene.add(thi
     float sh=smoothstep(2.2,.4,vW.y);c.rgb*=mix(1.,.62,sh);if(vW.y<0.)c.rgb*=mix(vec3(1.),vec3(.45,.72,.75),smoothstep(0.,-7.,vW.y));
     c.rgb*=mix(1.,.72,uWet*(1.-wn));gRough=mix(.96,.45,uWet*(1.-wn)*.8);gRough=mix(gRough,.55,sh*.8);gRough=mix(gRough,.72,wn);
     c.rgb*=mix(.62,1.,nt.z);c.rgb*=1.-.30*ti.a*far;diffuseColor.rgb=c.rgb;
-    {float lm=smoothstep(.52,.66,vn(vW.xz*.019+9.3))*smoothstep(.6,.9,a.a)*(1.-smoothstep(.10,.22,slope))*(1.-wr)*(1.-wc);gLava=0.;if(lm>.01){float q=abs(vn(vW.xz*.11)*.7+vn(vW.xz*.41)*.3-.5);gLava=lm*smoothstep(.030,.006,q);diffuseColor.rgb*=1.-.55*lm*smoothstep(.09,.03,q);}}
+    {float lm=smoothstep(.52,.66,vi(vW.xz*.019+9.3))*smoothstep(.6,.9,a.a)*(1.-smoothstep(.10,.22,slope))*(1.-wr)*(1.-wc)*smoothstep(1.1,1.9,vW.y);gLava=0.;if(lm>.01){float q=abs(vi(vW.xz*.11)*.7+vi(vW.xz*.41)*.3-.5);gLava=lm*smoothstep(.030,.006,q);diffuseColor.rgb*=1.-.55*lm*smoothstep(.09,.03,q);}}
     #ifdef TBUMP
     if(dl>=0.){vec2 u0=vW.xz*ds;const float o=4./512.;float h0=gt(u0,dl).a;vec2 gr=(vec2(gt(u0+vec2(o,0.),dl).a,gt(u0+vec2(0.,o),dl).a)-h0)*ds/o;gN=normalize(N-vec3(gr.x,0.,gr.y)*(dl<.5?.03:dl>2.5&&dl<3.5?.04:.085)*(1.-far));}else{
     float e=c.a;vec3 dpx=dFdx(vW),dpy=dFdy(vW);float hx=dFdx(e),hy=dFdy(e);vec3 r1=cross(dpy,N),r2_=cross(N,dpx);float det=dot(dpx,r1);vec3 g=sign(det)*(hx*r1+hy*r2_);vec3 q_=abs(det)*N-g*.07*(1.-far);float ql=dot(q_,q_);gN=ql>1e-18?q_*inversesqrt(ql):N;}
