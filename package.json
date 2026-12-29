@@ -1,9 +1,10 @@
 {
  "name": "rpg-medieval",
  "version": "1.0.0",
- "description": "RPG medieval de a\u00e7\u00e3o para navegador",
+ "description": "RPG medieval de ação para navegador",
  "scripts": {
   "build": "node tools/build.mjs",
+  "dev": "node tools/build.mjs --dev",
   "serve": "node tools/serve.mjs"
  },
  "repository": {
@@ -29,6 +30,8 @@
  },
  "dependencies": {
   "@dimforge/rapier3d-compat": "^0.21.0",
+  "@fontsource/alegreya-sans": "^6.0.1",
+  "@fontsource/cinzel": "^6.0.0",
   "n8ao": "^2.1.2",
   "peerjs": "^1.5.5",
   "postprocessing": "^6.39.6",

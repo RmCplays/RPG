@@ -35,4 +35,4 @@ export const WILDM=[['boar','wolf','slime'],['wolf','boar','bear','spider'],['wo
 export const BOSSM={0:'golem',1:'bigspider',2:'golem',3:'dragon',4:'golem',5:'bigslime',6:'dragon'};
 export const xpNeed=l=>Math.round(60*Math.pow(l,1.75)+40*l);
 export const MAXLV=60;
-export const mobStat=(k,l)=>{const m=MOBS[k];return{hp:Math.round((38+l*15+Math.pow(l,2)*.72)*m.hp),atk:(6.5+l*2.2+Math.pow(l,2)*.022)*m.atk,def:l*2.6*(m.elite?1.4:1),xp:Math.round((13+l*5.5)*m.xp),gold:Math.round((3+l*1.9)*m.xp)}};
+export const mobStat=(k,l)=>{const m=MOBS[k];return{hp:Math.round((78+l*21+Math.pow(l,2)*.95)*m.hp),atk:(11+l*2.7+Math.pow(l,2)*.028)*m.atk,def:l*2.6*(m.elite?1.4:1),xp:Math.round((13+l*5.5)*m.xp),gold:Math.round((3+l*1.9)*m.xp)}};

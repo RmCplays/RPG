@@ -55,3 +55,4 @@ export const PROC={
  block(r,c){const w=c.blockW||0;if(w<=0)return;const S=r.mp[8];r.ik(8,9,10,pt(.02,S.y-.10,S.z+.40),pv.set(.75,S.y-.35,S.z+.1),w)},
  feet(r,c){// foot planting on slopes (set by owner: footL, footR offsets)
   if(!c.footW)return;for(const[t,k,f,d]of[[33,34,35,c.footL||0],[37,38,39,c.footR||0]]){if(Math.abs(d)<.004)continue;const F=r.mp[f];r.ik(t,k,f,tv.set(F.x,F.y+d,F.z).clone(),pv.set(F.x,F.y+.5,F.z+1.5),1)}}};
+export function backIcon(v){const s=v.s;if(CAPES[s]){const C=CAPES[s],mb=new MB();mb.skirt({y0:0,y1:s==='scarf'?.9:C.l,a0:C.w2*.75,b0:.2,a1:C.w*.42,b1:.1,seg:30,rows:10,fold:.035,folds:7,open:.5,trim:.03,ragged:C.rag?1:0},M(C.pat||'weave',v.c[0],{c2:v.c[1]}));if(C.fur)mb.rigid(new T.TorusGeometry(C.w*.42,.07,8,24,Math.PI),mtx(0,C.l,0,Math.PI/2,0,0),0,M('fur',v.c[2]||'#e8e4dc'));return[mb.geometry(false),Math.PI*.12]}if(s.startsWith('wings')){const g=wingGeo(s,v.c);return[g,0,1]}return[backGeo(s,v.c),Math.PI]}

@@ -1,0 +1,13 @@
+// Language system: compact group files, item names composed from parts
+import{KEYS}from'../lang/keys.js';import pt from'../lang/pt.js';import en from'../lang/en.js';import{LANGS}from'../lang/index.js';import{set}from'./settings.js';import{bus}from'./util.js';import{ITEMS}from'../data/items.js';
+const packs={pt,en,...LANGS},cache={};export const LIST=Object.keys(packs);
+function build(l){if(cache[l])return cache[l];const o={},p=packs[l];for(const g in KEYS){if(!p[g])continue;const v=p[g].split('|'),k=KEYS[g].split(' ');k.forEach((q,i)=>{if(v[i]!==undefined)o[g+'.'+q]=v[i]})}o._=p._;return cache[l]=o}
+let cur=null,id='';export function pickLang(){let l=set.lang;if(l==='auto'||!packs[l]){l='en';for(const n of navigator.languages||[navigator.language]){const s=n.slice(0,2).toLowerCase();if(packs[s]){l=s;break}}}id=l;cur=build(l);document.documentElement.lang=l==='pt'?'pt-BR':l;nm.clear()}
+export const lang=()=>id||'pt';export const langName=l=>packs[l]._.name;
+export function t(k,...a){let s=cur?.[k]??build('en')[k]??build('pt')[k];if(s===undefined)return k;return a.length?s.replace(/\{(\d)\}/g,(m,i)=>a[i]??''):s}
+export const has=k=>(cur?.[k]??build('en')[k])!==undefined;
+const nm=new Map();
+export function itemName(I){if(typeof I==='number')I=ITEMS[I];if(!I)return'?';let s=nm.get(I.id);if(s)return s;const F=cur._;const C=I.cat;if(C==='weapon'||C==='armor'||C==='jewel'||C==='tool'){const b=t((C==='weapon'?'w.':C==='armor'?I.slot+'.':'j.')+I.b);s=(I.e?F.iw:F.in).replace('{b}',b).replace('{m}',t('me.'+I.m)).replace('{e}',I.e?t('ep.'+I.e):'')}else if(C==='cosmetic')s=F.ic.replace('{b}',t(I.slot+'.'+I.b)).replace('{c}',t('col.'+I.col));else if(C==='dye'||C==='mount'||C==='vehicle')s=F.ic.replace('{b}',t('j.'+I.b)).replace('{c}',t('col.'+I.col))+(I.arm?' ⛨':'');else if(C==='material')s=t('mat.'+I.key);else if(C==='treasure')s=F.in.replace('{b}',t('tre.'+I.b.slice(4))).replace('{m}',t('me.'+I.m));else if(C==='build')s=t('bld.'+I.b.slice(4));else{const g=C==='potion'?'pot':C==='food'?'food':C==='scroll'?'scr':'rune';s=t(g+'.'+I.b.slice(I.b.indexOf('_')+1));if(!(C==='food'&&!I.g)&&I.g!==undefined)s=F.ic.replace('{b}',s).replace('{c}',t('gr.'+I.g))}s=s.charAt(0).toUpperCase()+s.slice(1);nm.set(I.id,s);return s}
+export const num=n=>{try{return Math.round(n).toLocaleString(id==='pt'?'pt-BR':id)}catch(e){return String(Math.round(n))}};
+bus.on('set',(k)=>{if(k==='lang'||k==='*'){pickLang();bus.emit('lang')}});
+export function check(){const e=[];for(const l in packs)for(const g in KEYS){const n=KEYS[g].split(' ').length,m=packs[l][g]?.split('|').length;if(n!==m)e.push(`${l}.${g} ${m}/${n}`)}return e}

@@ -217,3 +217,5 @@ export function applyFace(u,l,b){const f=l.sex===1,ey=f?1.687:1.681,my=f?1.614:1
  u.uLip.set(my+(S('mouthY')-.5)*.006,.78+S('mouthW')*.44,(l.shadow??0),(S('browT')-.5)*2);u.uHead.set(1,.62+S('lipF')*.76+(f?.12:0),(S('smile')-.5)*2);u.uLipC.set(l.lip||'#a8605a');u.uBrow.set(ey+.0185+(S('browY')-.5)*.008,(l.browW??.5)*2.1*(f?.75:1.05),S('browA')*1.6,.036+(S('browX')-.5)*.008);u.uBrowC.set(l.browC||l.hairC||'#3a2416');
  u.uPaint.set(l.paint||0,l.paintA??1,l.scar||0,l.paintE||0);u.uPaintC.set(l.paintC||'#8a1a1a');u.uShadowC.set(l.shadowC||'#4a2a4a');u.uSkin2.set(S('blush',.35),S('freck',0),S('age',0),BEARDS[l.beard]?.st||0)}
 export{X as PARTS};
+// one garment alone, for icons
+export function partGeo(slot,v,sex=0){const b=morph({sex},1);const mb=new MB();mb.covers=[];const s=v.s,c=v.c;if(slot==='head'){const f=HEAD[s];f&&f(mb,b,c)}else if(slot==='chest')run(mb,b,CHEST[s]||[],c);else if(slot==='legs')LEGS[s]&&LEGS[s](mb,b,c);else if(slot==='feet')FEET[s]&&FEET[s](mb,b,c);else if(slot==='hands')HANDS[s]&&HANDS[s](mb,b,c);else if(slot==='shoulders')run(mb,b,SHOULDERS[s]||[],c);return mb.geometry(false)}
