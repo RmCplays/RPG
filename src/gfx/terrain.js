@@ -29,7 +29,7 @@ export class Terrain{constructor(scene,q){this.group=new T.Group();scene.add(thi
     c.rgb*=mix(1.,.72,uWet*(1.-wn));gRough=mix(.96,.45,uWet*(1.-wn)*.8);gRough=mix(gRough,.55,sh*.8);gRough=mix(gRough,.72,wn);
     c.rgb*=mix(.62,1.,nt.z);c.rgb*=1.-.30*ti.a*far;diffuseColor.rgb=c.rgb;
     #ifdef TBUMP
-    float e=c.a;vec3 dpx=dFdx(vW),dpy=dFdy(vW);float hx=dFdx(e),hy=dFdy(e);vec3 r1=cross(dpy,N),r2_=cross(N,dpx);float det=dot(dpx,r1);vec3 g=sign(det)*(hx*r1+hy*r2_);gN=normalize(abs(det)*N-g*.09*(1.-far));
+    float e=c.a;vec3 dpx=dFdx(vW),dpy=dFdy(vW);float hx=dFdx(e),hy=dFdy(e);vec3 r1=cross(dpy,N),r2_=cross(N,dpx);float det=dot(dpx,r1);vec3 g=sign(det)*(hx*r1+hy*r2_);vec3 q_=abs(det)*N-g*.09*(1.-far);float ql=dot(q_,q_);gN=ql>1e-18?q_*inversesqrt(ql):N;
     #endif
     }`,
    fnormal:`normal=normalize((viewMatrix*vec4(gN,0.)).xyz);`,frough:`roughnessFactor=gRough;`});

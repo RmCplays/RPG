@@ -14,7 +14,7 @@ export class Player{
   const R=P.R;this.body=P.w.createRigidBody(R.RigidBodyDesc.kinematicPositionBased());this.col=P.w.createCollider(R.ColliderDesc.capsule(HH,CR).setCollisionGroups(grp(G_CHAR,G_STATIC)),this.body);const k=this.kcc=P.w.createCharacterController(.02);k.enableAutostep(.48,.16,false);k.enableSnapToGround(.35);k.setMaxSlopeClimbAngle(.87);k.setMinSlopeSlideAngle(.95);k.setSlideEnabled(true);this.refresh();this.hp=c.hp&&c.hp>0?Math.min(c.hp,this.st.maxhp):this.st.maxhp;this.mp=c.mp??this.st.maxmp;this.stm=this.st.maxst;G.actors.add(this)}
  get maxhp(){return this.st.maxhp}
  refresh(){const c=this.c;this.lv=c.lv;const o=this.st;this.st=compute(c,this.buffs);if(o){this.hp=Math.min(this.hp,this.st.maxhp);this.mp=Math.min(this.mp,this.st.maxmp)}this.char.setLook(c.look,visEq(c));const[a,b]=visWp(c);this.char.setWeapons(a,b);this.wt=this.st.wt;this.h=this.char.height*.97;bus.emit('stats')}
- place(x,y,z,ry=0){this.pos.set(x,y,z);this.vel.set(0,0,0);this.yaw=ry;this.camYaw=ry;this.scr=null;this.mode='ground';this.air=0;this.fallV=0;this.char.cape&&(this.char.cape.init=false);this.char.g.position.copy(this.pos);this.snap=1}
+ place(x,y,z,ry=0){if(this.veh)this.dismount();if(this.mode==="glide")this.setMode("air");this.pos.set(x,y,z);this.vel.set(0,0,0);this.yaw=ry;this.camYaw=ry;this.scr=null;this.mode='ground';this.air=0;this.fallV=0;this.char.cape&&(this.char.cape.init=false);this.char.g.position.copy(this.pos);this.snap=1}
  heal(v,quiet){if(this.dead)return;const o=this.hp;this.hp=Math.min(this.maxhp,this.hp+v);if(!quiet&&this.hp-o>=1)G.fx.num(this.pos,'+'+Math.round(this.hp-o),'heal',1.8)}
  addBuff(id,dur,m,o={}){const b=this.buffs.find(b=>b.id===id);if(b){b.t=dur;b.d=dur;b.m=m}else this.buffs.push({id,t:dur,d:dur,m,...o});this.refresh()}
  push(dx,dz,k,lift){if(this.inv>0||this.mode==='ride')return;const l=Math.hypot(dx,dz)||1;this.kx+=dx/l*k;this.kz+=dz/l*k;if(lift)this.vel.y=Math.max(this.vel.y,lift)}
@@ -143,9 +143,9 @@ export class Player{
  // ---- input actions ----
  actions(dt){const c=this.char;const R=c.rig;
   if(hit('autorun'))this.auto=!this.auto;if(set.tsprint&&hit('sprint'))this.sprintOn=!this.sprintOn;if(hit('jump')){if(this.mode==='ride')this.veh.jump?.(this);else{this.crouch=false;if(!this.sk)this.jump()}}
-  if(this.mode==='ride'){if(hit('attack')&&this.veh.kind==='mount'&&!this.atk&&this.rideAtk)this.rideAtk();return}
+  if(this.mode==='ride'){if(hit('mount')||hit('interact')&&!G.focus){this.dismount();return}if(hit('attack')&&this.veh.kind==='mount'&&!this.atk&&this.rideAtk)this.rideAtk();return}
   if(hit('dodge')&&!(this.rollT>0)&&!this.sk?.root)this.dodge();
-  if(hit('glider')){if(this.mode==='glide')this.setMode('air');else if(this.mode==='air'&&this.canGlide())this.setMode('glide');else if(this.mode==='ground'){this.vel.y=8.5;this.setMode('air');this.jumps=2;this.wantGl=.7;R.play('NinjaJump_Start',{fade:.08,speed:1.5})}}
+  if(hit('mount')){this.mountUp();return}if(hit('glider')){if(this.mode==='glide')this.setMode('air');else if(this.mode==='air'&&this.canGlide())this.setMode('glide');else if(this.mode==='ground'){this.vel.y=8.5;this.setMode('air');this.jumps=2;this.wantGl=.7;R.play('NinjaJump_Start',{fade:.08,speed:1.5})}}
   if(this.wantGl>0){this.wantGl-=dt;if(this.vel.y<1&&this.canGlide()){this.setMode('glide');this.wantGl=0}}
   if(this.mode==='ground'){if(set.tcrouch?hit('crouch'):is('crouch')!==this.crouch){if(this.sprinting&&this.spd>6.5&&!(this.slideT>0)){this.slideT=.95;this.slideV=Math.max(9.5,this.spd*1.12);this.useSt(8);sfx('slide',{p:this.pos,v:.5});R.play('Slide_Start',{speed:1.6,fade:.1});this.crouch=false}else this.crouch=set.tcrouch?!this.crouch:is('crouch')}if(this.sprinting)this.crouch=false}
   if(hit('sheath'))this.sheath(!c.sheathed);if(hit('lock')){if(this.lockT)this.lockT=null;else{let b=null,bs=1e9;foes(this,this.pos.x,this.pos.y+1,this.pos.z,26,(t,d)=>{const a=Math.abs(angDiff(this.camYaw,Math.atan2(t.pos.x-this.pos.x,t.pos.z-this.pos.z)));const s=d+a*12;if(a<1.3&&s<bs){bs=s;b=t}});this.lockT=b}}

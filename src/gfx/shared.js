@@ -10,7 +10,8 @@ float terrainH(vec2 w){vec2 f=clamp((w+2048.)*.5,vec2(0.),vec2(2047.99));ivec2 i
 T.ShaderChunk.fog_pars_fragment=`#ifdef USE_FOG
 uniform vec3 fogColor;varying float vFogDepth;uniform float fogDensity;
 #endif`;
-T.ShaderChunk.fog_fragment=`#ifdef USE_FOG
+T.ShaderChunk.fog_fragment=`if(!(gl_FragColor.r+gl_FragColor.g+gl_FragColor.b<1e4))gl_FragColor.rgb=vec3(.1);
+#ifdef USE_FOG
 float fogFactor=1.-exp(-pow(vFogDepth*fogDensity,1.35));gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,clamp(fogFactor,0.,1.));
 #endif`;
 export function patch(m,{key,uniforms={},vpars='',vbegin='',vnormal='',fpars='',fcolor='',fnormal='',frough='',femis='',fend='',vworld=''}){m.onBeforeCompile=s=>{for(const k in uniforms)s.uniforms[k]=uniforms[k];

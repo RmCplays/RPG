@@ -1482,9 +1482,9 @@ var Vector2 = class {
    * @param {number} alpha - The interpolation factor, typically in the closed interval `[0, 1]`.
    * @return {Vector2} A reference to this vector.
    */
-  lerpVectors(v17, v25, alpha) {
-    this.x = v17.x + (v25.x - v17.x) * alpha;
-    this.y = v17.y + (v25.y - v17.y) * alpha;
+  lerpVectors(v18, v25, alpha) {
+    this.x = v18.x + (v25.x - v18.x) * alpha;
+    this.y = v18.y + (v25.y - v18.y) * alpha;
     return this;
   }
   /**
@@ -2779,10 +2779,10 @@ var Vector3 = class {
    * @param {number} alpha - The interpolation factor, typically in the closed interval `[0, 1]`.
    * @return {Vector3} A reference to this vector.
    */
-  lerpVectors(v17, v25, alpha) {
-    this.x = v17.x + (v25.x - v17.x) * alpha;
-    this.y = v17.y + (v25.y - v17.y) * alpha;
-    this.z = v17.z + (v25.z - v17.z) * alpha;
+  lerpVectors(v18, v25, alpha) {
+    this.x = v18.x + (v25.x - v18.x) * alpha;
+    this.y = v18.y + (v25.y - v18.y) * alpha;
+    this.z = v18.z + (v25.z - v18.z) * alpha;
     return this;
   }
   /**
@@ -4860,11 +4860,11 @@ var Vector4 = class {
    * @param {number} alpha - The interpolation factor, typically in the closed interval `[0, 1]`.
    * @return {Vector4} A reference to this vector.
    */
-  lerpVectors(v17, v25, alpha) {
-    this.x = v17.x + (v25.x - v17.x) * alpha;
-    this.y = v17.y + (v25.y - v17.y) * alpha;
-    this.z = v17.z + (v25.z - v17.z) * alpha;
-    this.w = v17.w + (v25.w - v17.w) * alpha;
+  lerpVectors(v18, v25, alpha) {
+    this.x = v18.x + (v25.x - v18.x) * alpha;
+    this.y = v18.y + (v25.y - v18.y) * alpha;
+    this.z = v18.z + (v25.z - v18.z) * alpha;
+    this.w = v18.w + (v25.w - v18.w) * alpha;
     return this;
   }
   /**
@@ -8929,7 +8929,7 @@ var Triangle = class _Triangle {
    * @param {Vector3} target - The target vector that is used to store the method's result.
    * @return {?Vector3} The interpolated value.
    */
-  static getInterpolation(point, p1, p2, p3, v17, v25, v33, target) {
+  static getInterpolation(point, p1, p2, p3, v18, v25, v33, target) {
     if (this.getBarycoord(point, p1, p2, p3, _v3$2) === null) {
       target.x = 0;
       target.y = 0;
@@ -8938,7 +8938,7 @@ var Triangle = class _Triangle {
       return null;
     }
     target.setScalar(0);
-    target.addScaledVector(v17, _v3$2.x);
+    target.addScaledVector(v18, _v3$2.x);
     target.addScaledVector(v25, _v3$2.y);
     target.addScaledVector(v33, _v3$2.z);
     return target;
@@ -9104,8 +9104,8 @@ var Triangle = class _Triangle {
    * @param {Vector3} target - The target vector that is used to store the method's result.
    * @return {?Vector3} The interpolated value.
    */
-  getInterpolation(point, v17, v25, v33, target) {
-    return _Triangle.getInterpolation(point, this.a, this.b, this.c, v17, v25, v33, target);
+  getInterpolation(point, v18, v25, v33, target) {
+    return _Triangle.getInterpolation(point, this.a, this.b, this.c, v18, v25, v33, target);
   }
   /**
    * Returns `true` if the given point, when projected onto the plane of the
@@ -9729,12 +9729,12 @@ var _center = /* @__PURE__ */ new Vector3();
 var _extents = /* @__PURE__ */ new Vector3();
 var _triangleNormal = /* @__PURE__ */ new Vector3();
 var _testAxis = /* @__PURE__ */ new Vector3();
-function satForAxes(axes, v07, v17, v25, extents) {
+function satForAxes(axes, v08, v18, v25, extents) {
   for (let i2 = 0, j2 = axes.length - 3; i2 <= j2; i2 += 3) {
     _testAxis.fromArray(axes, i2);
     const r2 = extents.x * Math.abs(_testAxis.x) + extents.y * Math.abs(_testAxis.y) + extents.z * Math.abs(_testAxis.z);
-    const p0 = v07.dot(_testAxis);
-    const p1 = v17.dot(_testAxis);
+    const p0 = v08.dot(_testAxis);
+    const p1 = v18.dot(_testAxis);
     const p2 = v25.dot(_testAxis);
     if (Math.max(-Math.max(p0, p1, p2), Math.min(p0, p1, p2)) > r2) {
       return false;
@@ -12747,11 +12747,11 @@ var Ray = class {
    * @param {Vector3} [optionalPointOnSegment] - When provided, it receives the point on the line segment that is closest to this ray.
    * @return {number} The squared distance.
    */
-  distanceSqToSegment(v07, v17, optionalPointOnRay, optionalPointOnSegment) {
-    _segCenter.copy(v07).add(v17).multiplyScalar(0.5);
-    _segDir.copy(v17).sub(v07).normalize();
+  distanceSqToSegment(v08, v18, optionalPointOnRay, optionalPointOnSegment) {
+    _segCenter.copy(v08).add(v18).multiplyScalar(0.5);
+    _segDir.copy(v18).sub(v08).normalize();
     _diff.copy(this.origin).sub(_segCenter);
-    const segExtent = v07.distanceTo(v17) * 0.5;
+    const segExtent = v08.distanceTo(v18) * 0.5;
     const a01 = -this.direction.dot(_segDir);
     const b0 = _diff.dot(this.direction);
     const b1 = -_diff.dot(_segDir);
@@ -17210,8 +17210,8 @@ var BezierInterpolant = class extends Interpolant {
     const tangentStride = stride * 2;
     const i0 = i1 - 1;
     for (let i2 = 0; i2 !== stride; ++i2) {
-      const v07 = values[offset0 + i2];
-      const v17 = values[offset1 + i2];
+      const v08 = values[offset0 + i2];
+      const v18 = values[offset1 + i2];
       const outTangentOffset = i0 * tangentStride + i2 * 2;
       const c0x = outTangents[outTangentOffset];
       const c0y = outTangents[outTangentOffset + 1];
@@ -17219,7 +17219,7 @@ var BezierInterpolant = class extends Interpolant {
       const c1x = inTangents[inTangentOffset];
       const c1y = inTangents[inTangentOffset + 1];
       const s2 = solveBezierParameter(t2, t0, c0x, c1x, t1);
-      result[i2] = cubicBezier(s2, v07, c0y, c1y, v17);
+      result[i2] = cubicBezier(s2, v08, c0y, c1y, v18);
     }
     return result;
   }
@@ -23294,14 +23294,14 @@ var WebGLCubeRenderTarget = class extends WebGLRenderTarget {
       blending: NoBlending
     });
     material.uniforms.tEquirect.value = texture;
-    const mesh = new Mesh(geometry, material);
+    const mesh2 = new Mesh(geometry, material);
     const currentMinFilter = texture.minFilter;
     if (texture.minFilter === LinearMipmapLinearFilter) texture.minFilter = LinearFilter;
     const camera = new CubeCamera(1, 10, this);
-    camera.update(renderer, mesh);
+    camera.update(renderer, mesh2);
     texture.minFilter = currentMinFilter;
-    mesh.geometry.dispose();
-    mesh.material.dispose();
+    mesh2.geometry.dispose();
+    mesh2.material.dispose();
     return this;
   }
   /**
@@ -24463,7 +24463,7 @@ function WebGLOutput(type, width, height2, antialias, depth, stencil) {
     depthTest: false,
     depthWrite: false
   });
-  const mesh = new Mesh(geometry, material);
+  const mesh2 = new Mesh(geometry, material);
   const camera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
   let _outputColorSpace = null;
   let _outputToneMapping = null;
@@ -24556,7 +24556,7 @@ function WebGLOutput(type, width, height2, antialias, depth, stencil) {
     }
     material.uniforms.tDiffuse.value = readBuffer.texture;
     renderer.setRenderTarget(_savedRenderTarget);
-    renderer.render(mesh, camera);
+    renderer.render(mesh2, camera);
     _savedRenderTarget = null;
     _isCompositing = false;
   };
@@ -27154,7 +27154,7 @@ function WebGLShadowMap(renderer, objects, capabilities) {
       scene.traverse(function(object) {
         if (object.material) {
           if (Array.isArray(object.material)) {
-            object.material.forEach((mat3) => mat3.needsUpdate = true);
+            object.material.forEach((mat4) => mat4.needsUpdate = true);
           } else {
             object.material.needsUpdate = true;
           }
@@ -43356,7 +43356,8 @@ float terrainH(vec2 w){vec2 f=clamp((w+2048.)*.5,vec2(0.),vec2(2047.99));ivec2 i
 ShaderChunk.fog_pars_fragment = `#ifdef USE_FOG
 uniform vec3 fogColor;varying float vFogDepth;uniform float fogDensity;
 #endif`;
-ShaderChunk.fog_fragment = `#ifdef USE_FOG
+ShaderChunk.fog_fragment = `if(!(gl_FragColor.r+gl_FragColor.g+gl_FragColor.b<1e4))gl_FragColor.rgb=vec3(.1);
+#ifdef USE_FOG
 float fogFactor=1.-exp(-pow(vFogDepth*fogDensity,1.35));gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,clamp(fogFactor,0.,1.));
 #endif`;
 function patch(m2, { key: key2, uniforms = {}, vpars = "", vbegin = "", vnormal = "", fpars = "", fcolor = "", fnormal = "", frough = "", femis = "", fend = "", vworld = "" }) {
@@ -43627,7 +43628,7 @@ var Terrain = class {
     c.rgb*=mix(1.,.72,uWet*(1.-wn));gRough=mix(.96,.45,uWet*(1.-wn)*.8);gRough=mix(gRough,.55,sh*.8);gRough=mix(gRough,.72,wn);
     c.rgb*=mix(.62,1.,nt.z);c.rgb*=1.-.30*ti.a*far;diffuseColor.rgb=c.rgb;
     #ifdef TBUMP
-    float e=c.a;vec3 dpx=dFdx(vW),dpy=dFdy(vW);float hx=dFdx(e),hy=dFdy(e);vec3 r1=cross(dpy,N),r2_=cross(N,dpx);float det=dot(dpx,r1);vec3 g=sign(det)*(hx*r1+hy*r2_);gN=normalize(abs(det)*N-g*.09*(1.-far));
+    float e=c.a;vec3 dpx=dFdx(vW),dpy=dFdy(vW);float hx=dFdx(e),hy=dFdy(e);vec3 r1=cross(dpy,N),r2_=cross(N,dpx);float det=dot(dpx,r1);vec3 g=sign(det)*(hx*r1+hy*r2_);vec3 q_=abs(det)*N-g*.09*(1.-far);float ql=dot(q_,q_);gN=ql>1e-18?q_*inversesqrt(ql):N;
     #endif
     }`,
       fnormal: `normal=normalize((viewMatrix*vec4(gN,0.)).xyz);`,
@@ -43645,12 +43646,12 @@ var Terrain = class {
     const mk = (x0, x1, z0, z1) => {
       const g4 = new BufferGeometry(), p2 = [], s2 = [], ix = [];
       const W4 = x1 - x0 + 1, I2 = (x2, z2) => (z2 - z0) * W4 + x2 - x0;
-      const V14 = (x2, z2, k2) => {
+      const V15 = (x2, z2, k2) => {
         p2.push(x2, 0, z2);
         s2.push(k2);
         return p2.length / 3 - 1;
       };
-      for (let z2 = z0; z2 <= z1; z2++) for (let x2 = x0; x2 <= x1; x2++) V14(x2, z2, 0);
+      for (let z2 = z0; z2 <= z1; z2++) for (let x2 = x0; x2 <= x1; x2++) V15(x2, z2, 0);
       for (let z2 = z0; z2 < z1; z2++) for (let x2 = x0; x2 < x1; x2++) {
         const a2 = I2(x2, z2), b2 = a2 + 1, c2 = a2 + W4, d2 = c2 + 1;
         ix.push(a2, c2, b2, b2, c2, d2);
@@ -43659,7 +43660,7 @@ var Terrain = class {
         let pr = -1, po = -1;
         for (let i2 = 0; i2 <= n4; i2++) {
           const [x2, z2] = f2(i2);
-          const o2 = I2(x2, z2), q3 = V14(x2, z2, 1);
+          const o2 = I2(x2, z2), q3 = V15(x2, z2, 1);
           if (i2) {
             flip ? ix.push(po, pr, o2, o2, pr, q3) : ix.push(po, o2, pr, o2, q3, pr);
           }
@@ -44175,7 +44176,7 @@ var Scatter = class {
     this.bb = new Mesh(g4, new ShaderMaterial({
       uniforms: { ...U, map: { value: rt.texture }, fogColor: { value: new Color() }, fogDensity: { value: 0 } },
       vertexShader: `attribute vec4 ip;attribute vec2 it;varying vec2 vU;varying vec3 vW;varying float vR;uniform vec3 uCam;varying float vY;void main(){vec2 d=normalize(uCam.xz-ip.xz);vec3 r=vec3(d.y,0.,-d.x);float s=ip.w;vec3 p=ip.xyz+r*position.x*s*(it.y>.5?1.:-1.)+vec3(0.,position.y*s,0.);vW=p;vY=uv.y;vR=fract(ip.x*.37+ip.z*.71);vU=(vec2(mod(it.x,8.),floor(it.x/8.))+clamp(uv,.01,.99))/vec2(8.,${rows}.);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
-      fragmentShader: `uniform sampler2D map,uCA;uniform vec3 uSunCol,uAmb,uSunDir,fogColor,uCam;uniform float fogDensity;varying vec2 vU;varying vec3 vW;varying float vR,vY;void main(){vec4 c=texture2D(map,vU);if(c.a<.4)discard;c.rgb/=max(c.a,.5);vec3 a=c.rgb*c.rgb;a*=.8+.35*vR;float sn=smoothstep(.35,.7,texture2D(uCA,(vW.xz+2048.)/4096.).b)*smoothstep(.2,.9,vY)*smoothstep(.1,.5,c.g);a=mix(a,vec3(.8,.86,.93),sn*.65);vec3 V=normalize(uCam-vW);float back=.62+.38*dot(normalize(V.xz),normalize(uSunDir.xz+1e-4));a*=uAmb*.62*(.55+.45*vY)+uSunCol*.20*back*(.5+.5*vY);float d=length(uCam-vW);a=mix(a,fogColor,1.-exp(-pow(d*fogDensity,1.35)));gl_FragColor=vec4(a,1.);
+      fragmentShader: `uniform sampler2D map,uCA;uniform vec3 uSunCol,uAmb,uSunDir,fogColor,uCam;uniform float fogDensity;varying vec2 vU;varying vec3 vW;varying float vR,vY;void main(){vec4 c=texture2D(map,vU);if(c.a<.4)discard;c.rgb/=max(c.a,.5);vec3 a=c.rgb*.62;a*=.8+.35*vR;float sn=smoothstep(.35,.7,texture2D(uCA,(vW.xz+2048.)/4096.).b)*smoothstep(.2,.9,vY)*smoothstep(.1,.5,c.g);a=mix(a,vec3(.8,.86,.93),sn*.65);vec3 V=normalize(uCam-vW);float back=.62+.38*dot(normalize(V.xz),normalize(uSunDir.xz+1e-4));a*=uAmb*.8*(.6+.4*vY)+uSunCol*.30*back*(.5+.5*vY);float d=length(uCam-vW);a=mix(a,fogColor,1.-exp(-pow(d*fogDensity,1.35)));gl_FragColor=vec4(a,1.);
    #include <tonemapping_fragment>
    #include <colorspace_fragment>
    }`
@@ -45445,12 +45446,12 @@ var GLTFMeshGpuInstancing = class {
       const meshes = nodeObject.isGroup ? nodeObject.children : [nodeObject];
       const count = results[0].count;
       const instancedMeshes = [];
-      for (const mesh of meshes) {
+      for (const mesh2 of meshes) {
         const m2 = new Matrix4();
         const p2 = new Vector3();
         const q3 = new Quaternion();
         const s2 = new Vector3(1, 1, 1);
-        const instancedMesh = new InstancedMesh(mesh.geometry, mesh.material, count);
+        const instancedMesh = new InstancedMesh(mesh2.geometry, mesh2.material, count);
         for (let i2 = 0; i2 < count; i2++) {
           if (attributes.TRANSLATION) {
             p2.fromBufferAttribute(attributes.TRANSLATION, i2);
@@ -45489,7 +45490,7 @@ var GLTFMeshGpuInstancing = class {
             instanceGeometry.setAttribute(attributeName, new InstancedBufferAttribute(attr.array, attr.itemSize, attr.normalized));
           }
         }
-        Object3D.prototype.copy.call(instancedMesh, mesh);
+        Object3D.prototype.copy.call(instancedMesh, mesh2);
         this.parser.assignFinalMaterial(instancedMesh);
         instancedMeshes.push(instancedMesh);
       }
@@ -45837,19 +45838,19 @@ function addMorphTargets(geometry, targets, parser) {
     return geometry;
   });
 }
-function updateMorphTargets(mesh, meshDef) {
-  mesh.updateMorphTargets();
+function updateMorphTargets(mesh2, meshDef) {
+  mesh2.updateMorphTargets();
   if (meshDef.weights !== void 0) {
     for (let i2 = 0, il = meshDef.weights.length; i2 < il; i2++) {
-      mesh.morphTargetInfluences[i2] = meshDef.weights[i2];
+      mesh2.morphTargetInfluences[i2] = meshDef.weights[i2];
     }
   }
   if (meshDef.extras && Array.isArray(meshDef.extras.targetNames)) {
     const targetNames = meshDef.extras.targetNames;
-    if (mesh.morphTargetInfluences.length === targetNames.length) {
-      mesh.morphTargetDictionary = {};
+    if (mesh2.morphTargetInfluences.length === targetNames.length) {
+      mesh2.morphTargetDictionary = {};
       for (let i2 = 0, il = targetNames.length; i2 < il; i2++) {
-        mesh.morphTargetDictionary[targetNames[i2]] = i2;
+        mesh2.morphTargetDictionary[targetNames[i2]] = i2;
       }
     } else {
       console.warn("THREE.GLTFLoader: Invalid extras.targetNames length. Ignoring names.");
@@ -46443,13 +46444,13 @@ var GLTFParser = class {
    * @private
    * @param {Object3D} mesh Mesh, Line, or Points instance.
    */
-  assignFinalMaterial(mesh) {
-    const geometry = mesh.geometry;
-    let material = mesh.material;
+  assignFinalMaterial(mesh2) {
+    const geometry = mesh2.geometry;
+    let material = mesh2.material;
     const useDerivativeTangents = geometry.attributes.tangent === void 0;
     const useVertexColors = geometry.attributes.color !== void 0;
     const useFlatShading = geometry.attributes.normal === void 0;
-    if (mesh.isPoints) {
+    if (mesh2.isPoints) {
       const cacheKey = "PointsMaterial:" + material.uuid;
       let pointsMaterial = this.cache.get(cacheKey);
       if (!pointsMaterial) {
@@ -46461,7 +46462,7 @@ var GLTFParser = class {
         this.cache.add(cacheKey, pointsMaterial);
       }
       material = pointsMaterial;
-    } else if (mesh.isLine) {
+    } else if (mesh2.isLine) {
       const cacheKey = "LineBasicMaterial:" + material.uuid;
       let lineMaterial = this.cache.get(cacheKey);
       if (!lineMaterial) {
@@ -46492,7 +46493,7 @@ var GLTFParser = class {
       }
       material = cachedMaterial;
     }
-    mesh.material = material;
+    mesh2.material = material;
   }
   getMaterialType() {
     return MeshStandardMaterial;
@@ -46670,7 +46671,7 @@ var GLTFParser = class {
       for (let i2 = 0, il = geometries.length; i2 < il; i2++) {
         const geometry = geometries[i2];
         const primitive = primitives[i2];
-        let mesh;
+        let mesh2;
         const material = materials[i2];
         if (primitive.mode === WEBGL_CONSTANTS.TRIANGLES || primitive.mode === WEBGL_CONSTANTS.TRIANGLE_STRIP || primitive.mode === WEBGL_CONSTANTS.TRIANGLE_FAN || primitive.mode === void 0) {
           const needsSkinning = meshDef.isSkinnedMesh === true;
@@ -46678,29 +46679,29 @@ var GLTFParser = class {
           if (needsSkinning && hasSkinningAttributes === false) {
             console.warn("THREE.GLTFLoader: Missing skinIndex or skinWeight attributes. Skinning disabled.");
           }
-          mesh = needsSkinning && hasSkinningAttributes ? new SkinnedMesh(geometry, material) : new Mesh(geometry, material);
-          if (mesh.isSkinnedMesh === true) {
-            mesh.normalizeSkinWeights();
+          mesh2 = needsSkinning && hasSkinningAttributes ? new SkinnedMesh(geometry, material) : new Mesh(geometry, material);
+          if (mesh2.isSkinnedMesh === true) {
+            mesh2.normalizeSkinWeights();
           }
         } else if (primitive.mode === WEBGL_CONSTANTS.LINES) {
-          mesh = new LineSegments(geometry, material);
+          mesh2 = new LineSegments(geometry, material);
         } else if (primitive.mode === WEBGL_CONSTANTS.LINE_STRIP) {
-          mesh = new Line(geometry, material);
+          mesh2 = new Line(geometry, material);
         } else if (primitive.mode === WEBGL_CONSTANTS.LINE_LOOP) {
-          mesh = new LineLoop(geometry, material);
+          mesh2 = new LineLoop(geometry, material);
         } else if (primitive.mode === WEBGL_CONSTANTS.POINTS) {
-          mesh = new Points(geometry, material);
+          mesh2 = new Points(geometry, material);
         } else {
           throw new Error("THREE.GLTFLoader: Primitive mode unsupported: " + primitive.mode);
         }
-        if (Object.keys(mesh.geometry.morphAttributes).length > 0) {
-          updateMorphTargets(mesh, meshDef);
+        if (Object.keys(mesh2.geometry.morphAttributes).length > 0) {
+          updateMorphTargets(mesh2, meshDef);
         }
-        mesh.name = parser.createUniqueName(meshDef.name || "mesh_" + meshIndex);
-        assignExtrasToUserData(mesh, meshDef);
-        if (primitive.extensions) addUnknownExtensionsToUserData(extensions, mesh, primitive);
-        parser.assignFinalMaterial(mesh);
-        meshes.push(mesh);
+        mesh2.name = parser.createUniqueName(meshDef.name || "mesh_" + meshIndex);
+        assignExtrasToUserData(mesh2, meshDef);
+        if (primitive.extensions) addUnknownExtensionsToUserData(extensions, mesh2, primitive);
+        parser.assignFinalMaterial(mesh2);
+        meshes.push(mesh2);
       }
       for (let i2 = 0, il = meshes.length; i2 < il; i2++) {
         parser.associations.set(meshes[i2], {
@@ -46772,11 +46773,11 @@ var GLTFParser = class {
         const jointNode = jointNodes[i2];
         if (jointNode) {
           bones.push(jointNode);
-          const mat3 = new Matrix4();
+          const mat4 = new Matrix4();
           if (inverseBindMatrices !== null) {
-            mat3.fromArray(inverseBindMatrices.array, i2 * 16);
+            mat4.fromArray(inverseBindMatrices.array, i2 * 16);
           }
-          boneInverses.push(mat3);
+          boneInverses.push(mat4);
         } else {
           console.warn('THREE.GLTFLoader: Joint "%s" could not be found.', skinDef.joints[i2]);
         }
@@ -46855,8 +46856,8 @@ var GLTFParser = class {
     const parser = this;
     const nodeDef = json.nodes[nodeIndex];
     if (nodeDef.mesh === void 0) return null;
-    return parser.getDependency("mesh", nodeDef.mesh).then(function(mesh) {
-      const node = parser._getNodeRef(parser.meshCache, nodeDef.mesh, mesh);
+    return parser.getDependency("mesh", nodeDef.mesh).then(function(mesh2) {
+      const node = parser._getNodeRef(parser.meshCache, nodeDef.mesh, mesh2);
       if (nodeDef.weights !== void 0) {
         node.traverse(function(o2) {
           if (!o2.isMesh) return;
@@ -46895,9 +46896,9 @@ var GLTFParser = class {
       const children = results[1];
       const skeleton = results[2];
       if (skeleton !== null) {
-        node.traverse(function(mesh) {
-          if (!mesh.isSkinnedMesh) return;
-          mesh.bind(skeleton, _identityMatrix2);
+        node.traverse(function(mesh2) {
+          if (!mesh2.isSkinnedMesh) return;
+          mesh2.bind(skeleton, _identityMatrix2);
         });
       }
       for (let i2 = 0, il = children.length; i2 < il; i2++) {
@@ -47567,15 +47568,15 @@ async function loadKits(on) {
     g4.scene.traverse((m2) => {
       if (m2.isMesh && !seen.has(m2.material)) {
         seen.add(m2.material);
-        const mt = m2.material;
-        mt.vertexColors = false;
-        for (const t2 of [mt.map, mt.normalMap, mt.roughnessMap]) if (t2) {
+        const mt3 = m2.material;
+        mt3.vertexColors = false;
+        for (const t2 of [mt3.map, mt3.normalMap, mt3.roughnessMap]) if (t2) {
           t2.anisotropy = 4;
         }
-        const nm = mt.name;
-        if (k2 === "nature" && !/Bark|Rock|Path|Mush/.test(nm)) leafMat(mt);
-        else kitMat(mt);
-        A.mats[nm] = A.mats[nm] || mt;
+        const nm = mt3.name;
+        if (k2 === "nature" && !/Bark|Rock|Path|Mush/.test(nm)) leafMat(mt3);
+        else kitMat(mt3);
+        A.mats[nm] = A.mats[nm] || mt3;
       }
     });
     kits[k2] = harvest(g4.scene, k2);
@@ -55695,9 +55696,9 @@ var B2 = class {
     const m2 = this.mtx(x2, y2, z2, ry, s2, rx, rz).clone();
     for (const p2 of part(kit, name)) {
       const g4 = p2.geo.clone().applyMatrix4(m2);
-      const mt = tint && tint[p2.mat.name] ? mat(p2.mat.name, tint[p2.mat.name]) : p2.mat;
-      this._p(this.hi, mt, g4);
-      if (lo) this._p(this.lo, mt, g4.clone());
+      const mt3 = tint && tint[p2.mat.name] ? mat(p2.mat.name, tint[p2.mat.name]) : p2.mat;
+      this._p(this.hi, mt3, g4);
+      if (lo) this._p(this.lo, mt3, g4.clone());
     }
     return this;
   }
@@ -55763,7 +55764,7 @@ var B2 = class {
     return this;
   }
   merge(map) {
-    return [...map].map(([mat3, gs]) => ({ mat: mat3, geo: mergeGeometries(gs, false) })).filter((p2) => p2.geo);
+    return [...map].map(([mat4, gs]) => ({ mat: mat4, geo: mergeGeometries(gs, false) })).filter((p2) => p2.geo);
   }
   done() {
     return { hi: this.merge(this.hi), lo: this.lo.size ? this.merge(this.lo) : null, cols: this.cols, lights: this.lights || [], spots: this.spots || [], tag: this.tag };
@@ -57080,7 +57081,7 @@ void pattern(inout vec3 c,inout float rg,inout float mt){pH=0.;pE=0.;vec3 an=abs
  pE*=1.;}
 `;
 var FC2 = `float pRg=vM.z,pMt=vM.y;vec3 pC=diffuseColor.rgb;pattern(pC,pRg,pMt);if(uFx.y>0.){float dn=fbn(vR.xy*38.+vR.z*21.);if(dn<uFx.y)discard;if(dn<uFx.y+.05)pE+=3.;}diffuseColor.rgb=pC;`;
-var FN = `{vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);vec3 R1=cross(sy,normal),R2=cross(normal,sx);float dt=dot(sx,R1)*(gl_FrontFacing?1.:-1.);vec2 dh=vec2(dFdx(pH),dFdy(pH));float fw=length(fwidth(vR));dh*=clamp(.006/(fw+1e-5),0.,1.);vec3 g=sign(dt)*(dh.x*R1+dh.y*R2);normal=normalize(abs(dt)*normal-g);}`;
+var FN = `{vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);vec3 R1=cross(sy,normal),R2=cross(normal,sx);float dt=dot(sx,R1)*(gl_FrontFacing?1.:-1.);vec2 dh=vec2(dFdx(pH),dFdy(pH));float fw=length(fwidth(vR));dh*=clamp(.006/(fw+1e-5),0.,1.);vec3 g=sign(dt)*(dh.x*R1+dh.y*R2);vec3 q_=abs(dt)*normal-g;float ql=dot(q_,q_);if(ql>1e-18)normal=q_*inversesqrt(ql);}`;
 var FE = `totalEmissiveRadiance+=(vM.x>14.5&&vM.x<15.5||vM.x>20.5?vC2:pC)*vM.w*(vM.x>14.5&&vM.x<15.5?pE:1.)*1.6+pC*(vM.x>16.5&&vM.x<17.5||vM.x>20.5?pE:0.);if(vM.x<1.5||vM.x>15.5&&vM.x<16.5)totalEmissiveRadiance+=pC*pE*1.4;if(uFx.y>0.)totalEmissiveRadiance+=uFxC*max(0.,pE-2.)*2.;totalEmissiveRadiance+=uFxC*uFx.x;float rm_=pow(1.-max(dot(normalize(vViewPosition),normal),0.),3.);totalEmissiveRadiance+=diffuseColor.rgb*rm_*uRimI;`;
 var timeC = { value: 0 };
 var rim = { value: 0.22 };
@@ -57489,13 +57490,18 @@ var MB = class {
   // tube along points with radii; used for hair locks, horns, tails, straps
   tube(pts, rad, bone, m2, o2 = {}) {
     const n4 = pts.length, k2 = o2.seg || 5, base2 = this.n;
-    const T0 = new V3(), N2 = new V3(), B4 = new V3(), up2 = o2.up || new V3(0, 0, 1);
+    const T0 = new V3(), N2 = new V3(), B4 = new V3(), up2 = o2.up || (() => {
+      const d2 = pts[n4 - 1].clone().sub(pts[0]).normalize();
+      return Math.abs(d2.z) > 0.85 ? new V3(0, 1, 0) : new V3(0, 0, 1);
+    })();
     const fn = typeof bone === "function" ? bone : null;
     const cv = o2.c2t;
     for (let i2 = 0; i2 < n4; i2++) {
       const a2 = pts[Math.max(0, i2 - 1)], b2 = pts[Math.min(n4 - 1, i2 + 1)];
       T0.subVectors(b2, a2).normalize();
       N2.copy(o2.nrm ? o2.nrm[i2] : up2).addScaledVector(T0, -T0.dot(o2.nrm ? o2.nrm[i2] : up2)).normalize();
+      if (N2.lengthSq() < 0.5) N2.set(1, 0, 0).addScaledVector(T0, -T0.x).normalize();
+      if (N2.lengthSq() < 0.5) N2.set(0, 1, 0);
       B4.crossVectors(T0, N2);
       const R2 = typeof rad === "function" ? rad(i2 / (n4 - 1)) : rad, fl = o2.flat || 1;
       for (let s2 = 0; s2 < k2; s2++) {
@@ -58169,9 +58175,9 @@ function buildItems() {
   const cos = (slot, L2, n4, k2) => L2.forEach((s2, i2) => {
     for (let j2 = 0; j2 < n4; j2++) {
       const ck = CK[(i2 * 5 + j2 * 7) % 24], c2 = COLORS[ck];
-      const mt = /plate|gothic|paladin|breast|scale|great|armet|barbute|kettle|nasal|plume|spangen|winged|horned|coif|chain|gauntlet|clawed|spiked/.test(s2);
+      const mt3 = /plate|gothic|paladin|breast|scale|great|armet|barbute|kettle|nasal|plume|spangen|winged|horned|coif|chain|gauntlet|clawed|spiked/.test(s2);
       const rar = [0, 1, 1, 2, 2, 3, 3, 4][(i2 + j2) % 8];
-      add({ cat: "cosmetic", slot, b: s2, col: ck, rar, vis: { s: s2, c: slot === "back" && s2.startsWith("wings") ? [c2[0], c2[2], c2[1]] : mt ? [["#c4c9d2", "#e8bc4a", "#4a4e5a", "#e2e6ee"][j2 % 4], c2[0], c2[2], LC[i2 % 4]] : [c2[0], c2[1], c2[2], LC[i2 % 4]] }, price: price(8 + k2, rar, 2.2) });
+      add({ cat: "cosmetic", slot, b: s2, col: ck, rar, vis: { s: s2, c: slot === "back" && s2.startsWith("wings") ? [c2[0], c2[2], c2[1]] : mt3 ? [["#c4c9d2", "#e8bc4a", "#4a4e5a", "#e2e6ee"][j2 % 4], c2[0], c2[2], LC[i2 % 4]] : [c2[0], c2[1], c2[2], LC[i2 % 4]] }, price: price(8 + k2, rar, 2.2) });
     }
   });
   const O2 = (o2) => [...new Set(Object.values(o2).flat())];
@@ -61988,8 +61994,8 @@ var Char = class {
     g4.setAttribute("aM", A4(am, 4));
     g4.setAttribute("aE", A4(ae, 4));
     g4.setIndex(ix);
-    const mt = capeMatCache || (capeMatCache = charMat(defaultFace(), FrontSide, 1));
-    const m3 = new Mesh(g4, mt);
+    const mt3 = capeMatCache || (capeMatCache = charMat(defaultFace(), FrontSide, 1));
+    const m3 = new Mesh(g4, mt3);
     m3.frustumCulled = false;
     m3.castShadow = true;
     m3.receiveShadow = true;
@@ -62437,11 +62443,12 @@ async function proto2(n4) {
     const c2 = b2.getCenter(new V10());
     s2.traverse((o2) => {
       if (!o2.isMesh) return;
-      const mt = Array.isArray(o2.material) ? o2.material : [o2.material];
-      o2.material = mt.map((m2) => {
+      const mt3 = Array.isArray(o2.material) ? o2.material : [o2.material];
+      o2.material = mt3.map((m2) => {
         m2 = m2.clone();
         m2.roughness = Math.max(0.55, m2.roughness ?? 0.8);
         m2.metalness = 0;
+        m2.envMapIntensity = 2;
         if (d2.tint) m2.color.lerp(new Color(d2.tint), 0.82);
         return m2;
       });
@@ -62461,6 +62468,16 @@ async function proto2(n4) {
           m2.color.set("#fff");
           m2.map = null;
         }
+      }
+      const VC = o2.geometry.attributes.color;
+      if (VC && !d2.col) {
+        let r2 = 0;
+        const n5 = Math.min(VC.count, 4e3);
+        const L2 = [];
+        for (let i2 = 0; i2 < n5; i2++) L2.push(VC.getX(i2) * 0.3 + VC.getY(i2) * 0.59 + VC.getZ(i2) * 0.11);
+        L2.sort((a2, b3) => a2 - b3);
+        r2 = Math.max(0.02, L2[Math.floor(n5 * 0.6)]);
+        for (const m2 of [].concat(o2.material)) m2.userData.lum = r2;
       }
       o2.castShadow = true;
       o2.receiveShadow = true;
@@ -62610,6 +62627,7 @@ var Creature = class {
         if (!m2.userData.o) m2.userData.o = m2.color.clone();
         const dark = /mane|hair|tail|hoof|eye|black/i.test(m2.name);
         m2.color.set(dark ? t2[1] || t2[0] : t2[0]);
+        if (m2.userData.lum) m2.color.multiplyScalar(Math.min(14, 1 / m2.userData.lum));
         if (/eye/i.test(m2.name)) m2.color.set("#101010");
       }
     }
@@ -64799,6 +64817,8 @@ var Player = class {
     bus.emit("stats");
   }
   place(x2, y2, z2, ry = 0) {
+    if (this.veh) this.dismount();
+    if (this.mode === "glide") this.setMode("air");
     this.pos.set(x2, y2, z2);
     this.vel.set(0, 0, 0);
     this.yaw = ry;
@@ -65233,13 +65253,13 @@ var Player = class {
     }
   }
   jump() {
-    const mt = this.mode;
-    if (mt === "swim") {
+    const mt3 = this.mode;
+    if (mt3 === "swim") {
       if (this.tryLedge(true)) return;
       this.vel.y = 6;
       return;
     }
-    if (mt === "climb") {
+    if (mt3 === "climb") {
       if (!this.useSt(16)) return;
       if (input.ay < -0.3) {
         const n4 = this.wn;
@@ -65255,7 +65275,7 @@ var Player = class {
       sfx("jump", { p: this.pos, v: 0.5 });
       return;
     }
-    if (mt === "air" && this.wallT > 0) {
+    if (mt3 === "air" && this.wallT > 0) {
       const n4 = this.wn;
       this.vel.set(n4.x * 5.5 + Math.sin(this.yaw) * 5, 7.6, n4.z * 5.5 + Math.cos(this.yaw) * 5);
       this.wallT = 0;
@@ -65265,7 +65285,7 @@ var Player = class {
       this.char.rig.play("NinjaJump_Start", { fade: 0.08, speed: 1.8 });
       return;
     }
-    if (mt === "ground" || this.coy > 0) {
+    if (mt3 === "ground" || this.coy > 0) {
       if (this.tryLedge()) return;
       if (this.mode === "air") this.coy = 0;
       const big = this.slideT > 0 ? 1.12 : 1;
@@ -65278,7 +65298,7 @@ var Player = class {
       this.coy = 0;
       return;
     }
-    if (mt === "air") {
+    if (mt3 === "air") {
       if (this.jumps < 2 && this.useSt(12)) {
         this.jumps = 2;
         this.vel.y = Math.max(this.vel.y, 0) * 0.2 + 7.4;
@@ -65294,7 +65314,7 @@ var Player = class {
         this.char.flap = 1;
       } else if (this.vel.y < 2 && this.canGlide()) this.setMode("glide");
     }
-    if (mt === "glide") this.setMode("air");
+    if (mt3 === "glide") this.setMode("air");
   }
   canGlide() {
     return !G2.indoor && this.pos.y - groundY(this.pos.x, this.pos.z, this.pos.y + 0.5) > 3;
@@ -65943,10 +65963,18 @@ var Player = class {
       }
     }
     if (this.mode === "ride") {
+      if (hit("mount") || hit("interact") && !G2.focus) {
+        this.dismount();
+        return;
+      }
       if (hit("attack") && this.veh.kind === "mount" && !this.atk && this.rideAtk) this.rideAtk();
       return;
     }
     if (hit("dodge") && !(this.rollT > 0) && !this.sk?.root) this.dodge();
+    if (hit("mount")) {
+      this.mountUp();
+      return;
+    }
     if (hit("glider")) {
       if (this.mode === "glide") this.setMode("air");
       else if (this.mode === "air" && this.canGlide()) this.setMode("glide");
@@ -66328,7 +66356,7 @@ function starter(c2) {
   bag("wood", 20);
   bag("stone", 15);
   bag("plank", 12);
-  for (const t2 of ["tool_pick", "tool_axe", "tool_sickle"]) {
+  for (const t2 of ["tool_pick", "tool_woodaxe", "tool_sickle"]) {
     const I2 = find("tool", (I3) => I3.slot === t2);
     if (I2) c2.bag.push({ i: I2.id, n: 1 });
   }
@@ -66353,6 +66381,635 @@ function starter(c2) {
 
 // src/main.js
 init_util();
+
+// src/game/mounts.js
+init_util();
+var V14 = Vector3;
+var v07 = new V14();
+var v17 = new V14();
+var mt;
+var mt2;
+var mat3 = () => mt || (mt = charMat(defaultFace()));
+var matD = () => mt2 || (mt2 = charMat(defaultFace(), DoubleSide));
+var MK = { horse: { c: "horse", s: 1, seat: 1.47, z: -0.12, sp: 12.5, rx: 0.4, b: 0 }, wolfm: { c: "wolf", s: 1.75, seat: 1.27, z: -0.1, sp: 13.5, rx: 0.34, b: -1.2 }, bearm: { c: "bear", s: 1.25, seat: 1.63, z: -0.1, sp: 11.5, rx: 0.52, b: -1 }, boarm: { c: "boar", s: 1.45, seat: 1.33, z: -0.1, sp: 12, rx: 0.46, b: -1 }, spiderm: { c: "spider", s: 1.7, seat: 1.05, z: -0.1, sp: 14, rx: 0.5, b: -1.4, climb: 1 }, wyvernm: { c: "wyvern", s: 0.95, seat: 1.55, z: -0.1, sp: 14, rx: 0.36, b: -1, fly: 1 } };
+var mesh = (b2, d2) => {
+  const m2 = new Mesh(b2.geometry(false), d2 ? matD() : mat3());
+  m2.castShadow = m2.receiveShadow = true;
+  return m2;
+};
+function saddle(I2, k2) {
+  const b2 = new MB();
+  const c2 = I2.arm ? I2.rar > 2 ? "#e0b84a" : "#a8adb5" : "#7a1c1c";
+  const w2 = k2.rx * 0.82;
+  b2.rigid(new CylinderGeometry(w2, w2 * 1.05, 0.62, 18, 3, true, -1.25, 2.5), mtx(0, -w2 + 0.05, 0, Math.PI / 2, Math.PI, 0), 0, M3(I2.arm ? "damask" : "weave", c2, { c2: "#e8c050" }), { dbl: true });
+  b2.rigid(new SphereGeometry(1, 16, 10), mtx(0, 0.02, 0, 0, 0, 0, 0.18, 0.07, 0.28), 0, M3("leather", "#4a2a18", { rough: 0.45 }));
+  b2.rigid(new SphereGeometry(1, 12, 8), mtx(0, 0.1, -0.25, 0, 0, 0, 0.17, 0.09, 0.05), 0, M3("leather", "#3a2012"));
+  b2.rigid(new CylinderGeometry(0.03, 0.04, 0.12, 8), mtx(0, 0.12, 0.24), 0, M3("leather", "#3a2012"));
+  return mesh(b2);
+}
+var Mount = class {
+  constructor(p2, I2) {
+    this.kind = "mount";
+    this.pose = "ride";
+    this.I = I2;
+    const k2 = this.k = MK[I2.b] || MK.horse;
+    this.c = new Creature(G2.scene, k2.c, k2.s);
+    if (I2.hc) this.c.tint(I2.hc);
+    const S6 = this.sd = saddle(I2, k2);
+    S6.position.set(0, k2.seat, k2.z);
+    this.c.g.add(S6);
+    this.spd = 0;
+    this.camK = 1.55;
+    this.camH = 0.95;
+    this.sp = k2.sp * (I2.st.mspeed || 1);
+    this.st = 100;
+    if (/ghost|infernal|celesth|midnight|goldenh/.test(I2.col)) this.aura = { ghost: "#80d0ff", infernal: "#ff6a20", celesth: "#fff0a0", midnight: "#8060ff", goldenh: "#ffd040" }[I2.col];
+    this.alt = 0;
+  }
+  update(p2, dt2, ax, ay, wx2, wz) {
+    const wl = Math.hypot(ax, ay);
+    const sprint = is("sprint") && wl > 0.3 && this.st > 0;
+    this.st = clamp2(this.st + dt2 * (sprint ? -7 : 12), 0, 100);
+    const wat2 = waveH(p2.pos.x, p2.pos.z, G2.time);
+    const swim = height(p2.pos.x, p2.pos.z) < wat2 - 1.3 && !this.fly;
+    const max = (sprint ? 1.45 : 1) * this.sp * (swim ? 0.35 : 1);
+    const tgt = wl > 0.05 ? max * Math.min(1, wl) : 0;
+    this.spd = damp2(this.spd, tgt, tgt > this.spd ? 1.6 : 2.6, dt2);
+    if (wl > 0.05) {
+      const tr = 4.2 - this.spd * 0.13;
+      p2.yaw = dampAng(p2.yaw, p2.wishYaw, Math.max(1.6, tr), dt2);
+    }
+    const g0 = groundY(p2.pos.x, p2.pos.z, p2.pos.y + 1);
+    if (this.k.fly && is("jump") && input.ui === false && this.st > 1) {
+      this.fly = 1;
+      p2.vel.y = damp2(p2.vel.y, 7, 3, dt2);
+      this.st -= dt2 * 3;
+    } else if (this.fly) {
+      p2.vel.y = damp2(p2.vel.y, is("crouch") ? -9 : -1.2, 2, dt2);
+    } else p2.vel.y = this.air ? p2.vel.y - 20 * dt2 : -3;
+    const ox = p2.pos.x, oz = p2.pos.z, oy = p2.pos.y;
+    const v4 = this.spd;
+    const gr2 = p2.move(Math.sin(p2.yaw) * v4 * dt2, p2.vel.y * dt2, Math.cos(p2.yaw) * v4 * dt2);
+    if (swim && p2.pos.y < wat2 - 1.25) p2.pos.y = damp2(p2.pos.y, wat2 - 1.2, 8, dt2);
+    const mv = Math.hypot(p2.pos.x - ox, p2.pos.z - oz) / Math.max(dt2, 1e-4);
+    if (mv < v4 * 0.5 && dt2 > 1e-3) this.spd = damp2(this.spd, mv, 10, dt2);
+    if (gr2) {
+      if (this.air && p2.vel.y < -9) synth("land", { p: p2.pos, v: 0.7 });
+      this.air = 0;
+      if (this.fly && p2.vel.y <= 0) this.fly = 0;
+      p2.fallV = 0;
+    } else if (p2.pos.y - g0 > 0.5 || p2.vel.y > 0) {
+      if (!this.air) {
+        this.air = 1;
+        p2.vel.y = Math.max(0, p2.vel.y);
+      }
+    }
+    p2.spd = mv;
+    const c2 = this.c;
+    c2.sp = this.fly ? 6 : mv;
+    const n4 = normal(p2.pos.x, p2.pos.z, v07);
+    const onT = Math.abs(p2.pos.y - height(p2.pos.x, p2.pos.z)) < 0.5;
+    const pit = onT ? Math.atan2(-(n4.x * Math.sin(p2.yaw) + n4.z * Math.cos(p2.yaw)), n4.y) : 0;
+    this.pit = damp2(this.pit || 0, this.air && !this.fly ? -p2.vel.y * 0.03 : -pit * 0.85 * -1 * -1, 7, dt2);
+    c2.g.position.copy(p2.pos);
+    const lean = clamp2(angDiff(this.oy ?? p2.yaw, p2.yaw) / Math.max(dt2, 4e-3) * 0.05, -0.16, 0.16);
+    this.oy = p2.yaw;
+    this.ln = damp2(this.ln || 0, mv > 5 ? lean : 0, 5, dt2);
+    c2.g.rotation.set(this.pit, p2.yaw, -this.ln, "YXZ");
+    c2.update(dt2);
+    this.stp = (this.stp || 0) + mv * dt2;
+    if (this.stp > (mv > 8 ? 2.1 : 1.3) && !this.air) {
+      this.stp = 0;
+      sfx("step", { p: p2.pos, v: 0.55, r: 0.7 });
+      if (mv > 8) for (let i2 = 0; i2 < 2; i2++) G2.fx.p(false, p2.pos.x - Math.sin(p2.yaw) * 0.7 + (Math.random() - 0.5) * 0.5, p2.pos.y + 0.1, p2.pos.z - Math.cos(p2.yaw) * 0.7, { c: "#a89878", s: 0.22, l: 0.7, ty: 2, gr: 1.5, vy: 0.7, a: 0.4 });
+    }
+    if (this.aura && Math.random() < 0.6) G2.fx.p(true, p2.pos.x + (Math.random() - 0.5) * 0.8, p2.pos.y + 0.2 + Math.random() * 1.3, p2.pos.z + (Math.random() - 0.5) * 1.4, { c: this.aura, s: 0.16, l: 0.8, vy: 1 });
+  }
+  jump(p2) {
+    if (this.k.fly) return;
+    if (!this.air) {
+      p2.vel.y = 8.6;
+      this.air = 1;
+      p2.pos.y += 0.1;
+      if (this.c.d.a?.jump) {
+        this.c.play("Jump", { loop: false, fade: 0.08 });
+        this.c.busy = 0.7;
+      }
+    }
+  }
+  seat(p2, c2) {
+    const k2 = this.k;
+    const bob = this.air ? 0 : Math.abs(Math.sin(performance.now() / 1e3 * (2 + this.spd * 0.55) * 1.2)) * clamp2(this.spd / 10) * 0.09;
+    const hip = 0.945 * c2.rig.kL * c2.size;
+    v07.set(0, k2.seat + 0.06 + bob, k2.z).applyQuaternion(this.c.g.quaternion);
+    c2.g.position.set(p2.pos.x + v07.x, p2.pos.y + v07.y - hip, p2.pos.z + v07.z);
+    c2.g.rotation.set(this.pit * 0.35, p2.yaw, -this.ln * 0.6, "YXZ");
+    c2.rideB = Math.sin(performance.now() / 1e3 * (3 + this.spd * 0.4)) * clamp2(this.spd / 8);
+    c2.rideX = k2.rx / c2.size;
+  }
+  dispose() {
+    this.c.dispose();
+  }
+};
+function cartGeo(I2) {
+  const cr = I2.b === "carriage";
+  const [c1, c2, c3] = I2.vc || ["#6a4a2a", "#8a6a3a", "#a8adb5"];
+  const b2 = new MB(), W4 = M3("wood", cr ? c1 : "#7a5230", { c2: "#4a3018" }), W22 = M3("wood", "#5a3a20"), ME = M3("plate", c3, { metal: 0.9, rough: 0.35 });
+  const bx = (x2, y2, z2, w2, h2, d2, m2 = W4, rx = 0) => b2.rigid(new BoxGeometry(w2, h2, d2, 2, 1, 2), mtx(x2, y2, z2, rx), 0, m2);
+  bx(0, 0.82, 0, 1.5, 0.08, cr ? 2.7 : 2.2);
+  for (const s2 of [1, -1]) {
+    for (let i2 = 0; i2 < 3; i2++) bx(s2 * 0.74, 0.96 + i2 * 0.16, 0, 0.05, 0.13, cr ? 2.7 : 2.2);
+    bx(s2 * 0.5, 0.86, 1.9 + (cr ? 0.2 : 0), 0.07, 0.08, 1.9, W22);
+    for (const z2 of cr ? [-1.3, 0, 1.3] : [-1.05, 1.05]) bx(s2 * 0.76, 1.1, z2, 0.08, 0.62, 0.08, W22);
+  }
+  bx(0, 1.1, cr ? -1.34 : -1.09, 1.5, 0.5, 0.05);
+  bx(0, 1.22, cr ? 1.05 : 0.8, 1.3, 0.08, 0.42, W22);
+  bx(0, 1, cr ? 1.35 : 1.1, 1.5, 0.36, 0.05);
+  if (cr) {
+    const cl = M3("damask", c2, { c2: c1 });
+    b2.rigid(new CylinderGeometry(0.84, 0.84, 2, 20, 4, true, -Math.PI / 2, Math.PI), mtx(0, 1.55, -0.4, Math.PI / 2, Math.PI, 0), 0, cl, { dbl: true });
+    for (const z2 of [-1.35, -0.4, 0.55]) b2.rigid(new TorusGeometry(0.85, 0.025, 6, 20, Math.PI), mtx(0, 1.55, z2), 0, ME);
+    for (const s2 of [1, -1]) {
+      bx(s2 * 0.62, 2, 0.95, 0.12, 0.18, 0.12, ME);
+      b2.rigid(new SphereGeometry(0.05, 8, 6), mtx(s2 * 0.62, 2, 0.95), 0, M3("gem", "#ffc060", { emis: 2.4 }));
+    }
+  } else {
+    const h2 = M3("fur", "#c8a850", { c2: "#a08030" });
+    for (let i2 = 0; i2 < 4; i2++) b2.rigid(new SphereGeometry(1, 10, 8), mtx((i2 % 2 - 0.5) * 0.6, 1, -0.25 - (i2 >> 1) * 0.5, 0, i2, 0, 0.36, 0.2, 0.3), 0, h2);
+    b2.rigid(new SphereGeometry(1, 12, 10), mtx(0.3, 1.1, 0.25, 0, 0, 0, 0.2, 0.26, 0.2), 0, M3("weave", "#c8b088"));
+  }
+  return mesh(b2);
+}
+function wheel(r2, c2) {
+  const b2 = new MB();
+  const W4 = M3("wood", "#5a3a20");
+  b2.rigid(new TorusGeometry(r2, 0.05, 8, 26), mtx(0, 0, 0, 0, Math.PI / 2), 0, W4);
+  b2.rigid(new TorusGeometry(r2 + 0.045, 0.018, 6, 26), mtx(0, 0, 0, 0, Math.PI / 2), 0, M3("plate", c2, { metal: 0.9, rough: 0.4 }));
+  for (let i2 = 0; i2 < 8; i2++) b2.rigid(new CylinderGeometry(0.022, 0.03, r2, 6), mtx(0, Math.sin(i2 * TAU / 8) * r2 / 2, Math.cos(i2 * TAU / 8) * r2 / 2, -(i2 * TAU / 8) + Math.PI / 2), 0, W4);
+  b2.rigid(new CylinderGeometry(0.09, 0.09, 0.18, 12), mtx(0, 0, 0, 0, 0, Math.PI / 2), 0, M3("plate", c2, { metal: 0.9, rough: 0.4 }));
+  return mesh(b2);
+}
+var Cart = class {
+  constructor(p2, I2) {
+    this.kind = "cart";
+    this.pose = "sit";
+    this.I = I2;
+    this.camK = 2.1;
+    this.camH = 1.5;
+    const h2 = G2.char.mount ? ITEMS[G2.char.mount] : null;
+    this.h = new Creature(G2.scene, "horse", 1);
+    if (h2?.b === "horse") this.h.tint(h2.hc);
+    this.g = new Group();
+    this.g.add(cartGeo(I2));
+    this.cr = I2.b === "carriage";
+    this.w = [];
+    const c2 = (I2.vc || [])[2] || "#a8adb5";
+    for (const [z2, r2] of this.cr ? [[-0.85, 0.62], [0.95, 0.5]] : [[-0.15, 0.68]]) for (const s2 of [1, -1]) {
+      const w2 = wheel(r2, c2);
+      w2.position.set(s2 * 0.9, r2 + 0.05, z2);
+      w2.userData.r = r2;
+      this.g.add(w2);
+      this.w.push(w2);
+    }
+    G2.scene.add(this.g);
+    this.spd = 0;
+    this.cy = p2.yaw;
+    this.sp = 9.5 * (I2.st.mspeed || 1);
+    this.L = 3.35;
+    this.cp = new V14(p2.pos.x - Math.sin(p2.yaw) * this.L, p2.pos.y, p2.pos.z - Math.cos(p2.yaw) * this.L);
+  }
+  update(p2, dt2, ax, ay) {
+    const sprint = is("sprint") && ay > 0.2;
+    const tgt = ay > 0 ? ay * this.sp * (sprint ? 1.35 : 1) : ay * 2;
+    this.spd = damp2(this.spd, tgt, ay ? 1 : 1.8, dt2);
+    p2.yaw -= ax * dt2 * clamp2(Math.abs(this.spd) / 3, 0.25, 1) * 1.15 * (this.spd < -0.1 ? -1 : 1);
+    const ox = p2.pos.x, oz = p2.pos.z;
+    p2.vel.y = -4;
+    p2.move(Math.sin(p2.yaw) * this.spd * dt2, -4 * dt2, Math.cos(p2.yaw) * this.spd * dt2);
+    const wat2 = waveH(p2.pos.x, p2.pos.z, G2.time);
+    if (height(p2.pos.x, p2.pos.z) < wat2 - 1 && p2.pos.y < wat2 - 0.9) {
+      p2.pos.x = ox;
+      p2.pos.z = oz;
+      this.spd = 0;
+    }
+    const mv = Math.hypot(p2.pos.x - ox, p2.pos.z - oz) / Math.max(dt2, 1e-4);
+    if (mv < Math.abs(this.spd) * 0.5 && dt2 > 1e-3) this.spd = damp2(this.spd, 0, 8, dt2);
+    p2.spd = mv;
+    p2.fallV = 0;
+    const C4 = this.cp;
+    let dx = p2.pos.x - C4.x, dz = p2.pos.z - C4.z;
+    const l2 = Math.hypot(dx, dz) || 1;
+    C4.x = p2.pos.x - dx / l2 * this.L;
+    C4.z = p2.pos.z - dz / l2 * this.L;
+    C4.y = damp2(C4.y, groundY(C4.x, C4.z, C4.y + 1.4, 6), 12, dt2);
+    const cy = Math.atan2(dx, dz);
+    const d2 = angDiff(cy, p2.yaw);
+    if (Math.abs(d2) > 1.2) {
+      const k2 = p2.yaw - Math.sign(d2) * 1.2;
+      C4.x = p2.pos.x - Math.sin(k2) * this.L;
+      C4.z = p2.pos.z - Math.cos(k2) * this.L;
+    }
+    this.cy = cy;
+    const pit = Math.atan2(p2.pos.y - C4.y, this.L);
+    this.pit = damp2(this.pit || 0, -pit, 8, dt2);
+    const r2 = groundY(C4.x - Math.cos(cy) * 0.9, C4.z + Math.sin(cy) * 0.9, C4.y + 1.2, 5) - groundY(C4.x + Math.cos(cy) * 0.9, C4.z - Math.sin(cy) * 0.9, C4.y + 1.2, 5);
+    this.rl = damp2(this.rl || 0, clamp2(-Math.atan2(r2, 1.8), -0.4, 0.4), 8, dt2);
+    this.g.position.copy(C4);
+    this.g.rotation.set(this.pit, cy, this.rl, "YXZ");
+    for (const w2 of this.w) w2.rotation.x += this.spd * dt2 / w2.userData.r;
+    this.h.sp = mv * Math.sign(this.spd || 1);
+    this.h.g.position.copy(p2.pos);
+    const n4 = normal(p2.pos.x, p2.pos.z, v07);
+    this.h.g.rotation.set(-Math.atan2(-(n4.x * Math.sin(p2.yaw) + n4.z * Math.cos(p2.yaw)), n4.y) * -1 * -0.8, p2.yaw, 0, "YXZ");
+    this.h.update(dt2);
+    this.stp = (this.stp || 0) + mv * dt2;
+    if (this.stp > 1.5) {
+      this.stp = 0;
+      sfx("step", { p: p2.pos, v: 0.5, r: 0.7 });
+      sfx("wood", { p: C4, v: 0.12, r: 0.6 + Math.random() * 0.2 });
+      G2.fx.p(false, C4.x, C4.y + 0.1, C4.z, { c: "#a89878", s: 0.3, l: 0.8, ty: 2, gr: 1.6, vy: 0.6, a: 0.35 });
+    }
+  }
+  seat(p2, c2) {
+    this.g.updateMatrixWorld();
+    v07.set(0, 1.3, this.cr ? 1 : 0.76).applyMatrix4(this.g.matrixWorld);
+    c2.g.position.set(v07.x, v07.y - 0.5 * c2.rig.kL * c2.size, v07.z);
+    c2.g.rotation.set(this.pit * 0.5, this.cy, this.rl * 0.5, "YXZ");
+    c2.row = 0;
+  }
+  dispose() {
+    this.h.dispose();
+    this.g.removeFromParent();
+    this.g.traverse((o2) => o2.geometry && o2.geometry.dispose());
+  }
+};
+function boatGeo(I2) {
+  const t2 = I2.b, [c1, c2, c3] = I2.vc || ["#6a4a2a", "#8a6a3a", "#a8adb5"];
+  const L2 = { rowboat: 3.6, sailboat: 6.2, drakkar: 9.4 }[t2], Wd = { rowboat: 1.35, sailboat: 2, drakkar: 2.3 }[t2], H2 = { rowboat: 0.62, sailboat: 0.95, drakkar: 1.1 }[t2];
+  const b2 = new MB(), W4 = M3("wood", "#7a5230", { c2: "#4a3018" }), W22 = M3("wood", c1, { c2: "#2a1a10" }), W32 = M3("wood", "#5a3a20");
+  const N2 = 22, R2 = 9;
+  const up2 = (z2) => H2 + Math.pow(Math.abs(z2), 3.2) * (t2 === "drakkar" ? 1.5 : 0.42);
+  const wd = (z2) => Math.pow(Math.max(0, 1 - Math.abs(z2) ** 2.6), 0.62) * Wd / 2;
+  for (const [inn, m2] of [[0, W22], [1, W4]]) {
+    const base2 = b2.n;
+    for (let i2 = 0; i2 <= N2; i2++) {
+      const z2 = i2 / N2 * 2 - 1, w2 = Math.max(0.02, wd(z2) - (inn ? 0.05 : 0)), h2 = up2(z2), kb = -0.25 + Math.pow(Math.abs(z2), 4) * 0.5 + (inn ? 0.1 : 0);
+      for (let j2 = 0; j2 <= R2 * 2; j2++) {
+        const a2 = (j2 / (R2 * 2) - 0.5) * Math.PI;
+        const x2 = Math.sin(a2) * w2, y2 = kb + (h2 - kb) * (1 - Math.cos(a2) ** 0.75);
+        const nx = Math.sin(a2), ny = -Math.cos(a2) * 0.6;
+        b2.v(x2, y2, z2 * L2 / 2, inn ? -nx : nx, inn ? -ny : ny, 0, m2, 9, 0, 0, 0, [0, 0, 0, 0], [1, 0, 0, 0]);
+      }
+    }
+    const S6 = R2 * 2 + 1;
+    for (let i2 = 0; i2 < N2; i2++) for (let j2 = 0; j2 < R2 * 2; j2++) {
+      const a2 = base2 + i2 * S6 + j2, c4 = a2 + S6;
+      inn ? b2.idx.push(a2, a2 + 1, c4, a2 + 1, c4 + 1, c4) : b2.idx.push(a2, c4, a2 + 1, a2 + 1, c4, c4 + 1);
+    }
+  }
+  for (const s2 of [1, -1]) {
+    const p2 = [];
+    for (let i2 = 0; i2 <= 16; i2++) {
+      const z2 = i2 / 16 * 2 - 1;
+      p2.push(new V14(s2 * wd(z2), up2(z2), z2 * L2 / 2));
+    }
+    b2.tube(p2, () => 0.035, 0, W32, { seg: 6 });
+  }
+  for (const z2 of t2 === "rowboat" ? [-0.9, 0.05, 0.95] : [-L2 * 0.3, -L2 * 0.1, L2 * 0.12, L2 * 0.3]) b2.rigid(new BoxGeometry(wd(z2 * 2 / L2) * 1.95, 0.06, 0.3), mtx(0, H2 * 0.62, z2), 0, W32);
+  b2.rigid(new BoxGeometry(Wd * 0.5, 0.05, L2 * 0.72), mtx(0, 0, 0), 0, W4);
+  if (t2 !== "rowboat") {
+    const hm = t2 === "drakkar" ? 6.6 : 5.6;
+    b2.rigid(new CylinderGeometry(0.06, 0.1, hm, 10), mtx(0, hm / 2 - 0.1, L2 * 0.06), 0, W32);
+    const sw = t2 === "drakkar" ? 3.9 : 3, sh = t2 === "drakkar" ? 3.2 : 3.4, yb = hm - sh - 0.5;
+    b2.rigid(new CylinderGeometry(0.05, 0.05, sw + 0.4, 8), mtx(0, hm - 0.45, L2 * 0.06 + 0.1, 0, 0, Math.PI / 2), 0, W32);
+    const sg2 = new PlaneGeometry(sw, sh, 14, 14);
+    const p2 = sg2.attributes.position;
+    for (let i2 = 0; i2 < p2.count; i2++) {
+      const x2 = p2.getX(i2) / sw * 2, y2 = p2.getY(i2) / sh * 2;
+      p2.setZ(i2, (1 - x2 * x2) * (1 - y2 * y2 * 0.6) * 0.75);
+    }
+    sg2.computeVertexNormals();
+    b2.rigid(sg2, mtx(0, yb + sh / 2, L2 * 0.06 + 0.12), 0, M3(t2 === "drakkar" ? "stripes" : "damask", c2, { c2: c1, rough: 0.85 }), { dbl: true, e: () => 1 });
+    b2.rigid(new BoxGeometry(0.05, 0.9, 0.45), mtx(0, 0.2, -L2 / 2 - 0.1), 0, W32);
+    if (t2 === "drakkar") {
+      for (const s2 of [1, -1]) for (let i2 = 0; i2 < 7; i2++) {
+        const z2 = (i2 - 3) * 0.95, x2 = wd(z2 * 2 / L2) + 0.05;
+        b2.rigid(new CylinderGeometry(0.36, 0.36, 0.05, 18), mtx(s2 * x2, up2(z2 * 2 / L2) - 0.12, z2, 0, 0, Math.PI / 2), 0, M3("tartan", i2 % 2 ? c1 : c2, { c2: c3 }));
+        b2.rigid(new SphereGeometry(0.09, 10, 8), mtx(s2 * (x2 + 0.03), up2(z2 * 2 / L2) - 0.12, z2), 0, M3("plate", c3, { metal: 0.9, rough: 0.3 }));
+      }
+      const hp = [new V14(0, up2(1), L2 / 2 - 0.1), new V14(0, up2(1) + 0.6, L2 / 2 + 0.25), new V14(0, up2(1) + 1.2, L2 / 2 + 0.1), new V14(0, up2(1) + 1.35, L2 / 2 + 0.5)];
+      b2.tube(hp, (t3) => 0.13 - 0.03 * t3, 0, W22, { seg: 8 });
+      b2.rigid(new ConeGeometry(0.14, 0.5, 8), mtx(0, up2(1) + 1.3, L2 / 2 + 0.65, 1.7), 0, W22);
+      for (const s2 of [1, -1]) b2.rigid(new ConeGeometry(0.04, 0.3, 6), mtx(s2 * 0.09, up2(1) + 1.55, L2 / 2 + 0.35, -0.6), 0, M3("bone", "#e0d8c0"));
+    } else {
+      b2.rigid(new ConeGeometry(0.16, 0.5, 3), mtx(0.24, hm + 0.1, L2 * 0.06, 0, 0, -Math.PI / 2), 0, M3("silk", c1));
+    }
+  }
+  return { m: mesh(b2), L: L2, Wd, H: H2 };
+}
+var Boat = class {
+  constructor(p2, I2) {
+    this.kind = "boat";
+    this.I = I2;
+    const t2 = I2.b;
+    this.pose = t2 === "rowboat" ? "row" : "steer";
+    this.camK = t2 === "rowboat" ? 1.8 : t2 === "sailboat" ? 2.6 : 3.2;
+    this.camH = t2 === "rowboat" ? 0.6 : 1.6;
+    const B4 = boatGeo(I2);
+    this.B = B4;
+    this.g = new Group();
+    this.g.add(B4.m);
+    G2.scene.add(this.g);
+    this.oars = [];
+    if (t2 === "rowboat") for (const s2 of [1, -1]) {
+      const b2 = new MB();
+      b2.rigid(new CylinderGeometry(0.022, 0.022, 2.1, 6), mtx(0, 0, 0, 0, 0, Math.PI / 2), 0, M3("wood", "#8a6236"));
+      b2.rigid(new BoxGeometry(0.42, 0.02, 0.15), mtx(s2 * 1.2, 0, 0), 0, M3("wood", "#8a6236"));
+      const m2 = mesh(b2);
+      m2.position.set(s2 * 0.85, B4.H + 0.06, 0.35);
+      m2.userData.s = s2;
+      this.g.add(m2);
+      this.oars.push(m2);
+    }
+    this.spd = 0;
+    this.sp = { rowboat: 6.5, sailboat: 11, drakkar: 14.5 }[t2] * (I2.st.mspeed || 1);
+    this.seatZ = t2 === "rowboat" ? -0.05 : -B4.L * 0.36;
+  }
+  ok(x2, z2) {
+    return height(x2, z2) < -0.35;
+  }
+  update(p2, dt2, ax, ay) {
+    const tgt = ay > 0 ? ay * this.sp * (is("sprint") ? 1.3 : 1) : ay * this.sp * 0.35;
+    this.spd = damp2(this.spd, tgt, ay ? 0.7 : 0.45, dt2);
+    const oy = p2.yaw;
+    p2.yaw -= ax * dt2 * (0.35 + clamp2(Math.abs(this.spd) / 6)) * 0.85 * (this.spd < -0.1 ? -1 : 1);
+    const s2 = Math.sin(p2.yaw), c2 = Math.cos(p2.yaw), L2 = this.B.L * 0.46;
+    const nx = p2.pos.x + s2 * this.spd * dt2, nz = p2.pos.z + c2 * this.spd * dt2;
+    const hitB = (x2, z2) => !this.ok(x2 + s2 * L2, z2 + c2 * L2) || !this.ok(x2 - s2 * L2 * 0.8, z2 - c2 * L2 * 0.8) || !!ray(x2, 0.6, z2, s2 * Math.sign(this.spd || 1), 0, c2 * Math.sign(this.spd || 1), L2 + 0.3);
+    if (!hitB(nx, nz)) {
+      p2.pos.x = nx;
+      p2.pos.z = nz;
+    } else {
+      if (Math.abs(this.spd) > 3) {
+        sfx("wood", { p: p2.pos, v: 0.8, r: 0.6 });
+        G2.fx.shake(0.2);
+      }
+      this.spd *= -0.2;
+      p2.yaw = oy;
+    }
+    const t2 = G2.time;
+    const a2 = waveH(p2.pos.x + s2 * L2, p2.pos.z + c2 * L2, t2), b2 = waveH(p2.pos.x - s2 * L2, p2.pos.z - c2 * L2, t2), l2 = waveH(p2.pos.x + c2 * 0.9, p2.pos.z - s2 * 0.9, t2), r2 = waveH(p2.pos.x - c2 * 0.9, p2.pos.z + s2 * 0.9, t2);
+    p2.pos.y = damp2(p2.pos.y, (a2 + b2 + l2 + r2) / 4 - 0.02, 8, dt2);
+    this.pit = damp2(this.pit || 0, -Math.atan2(a2 - b2, L2 * 2) - this.spd * 8e-3, 5, dt2);
+    this.rl = damp2(this.rl || 0, -Math.atan2(r2 - l2, 1.8) + ax * this.spd * 0.012, 4, dt2);
+    p2.spd = Math.abs(this.spd);
+    p2.fallV = 0;
+    this.g.position.copy(p2.pos);
+    this.g.rotation.set(this.pit, p2.yaw, this.rl, "YXZ");
+    this.ph = (this.ph || 0) + dt2 * clamp2(Math.abs(this.spd) * 1, ay ? 1.6 : 0, 5);
+    for (const o2 of this.oars) {
+      const q3 = o2.userData.s;
+      o2.rotation.set(0, q3 * Math.sin(this.ph) * 0.55 * (ay || ax ? 1 : 0.2), -q3 * (0.22 + Math.cos(this.ph) * 0.2));
+    }
+    if (this.spd > 2 && Math.random() < 0.8) for (const q3 of [1, -1]) G2.fx.p(false, p2.pos.x + s2 * L2 * 0.8 + c2 * q3 * 0.5, 0.12, p2.pos.z + c2 * L2 * 0.8 - s2 * q3 * 0.5, { c: "#eaf6ff", s: 0.16, l: 0.8, vx: c2 * q3 * 1.7, vz: -s2 * q3 * 1.7, vy: 1.1, g: 4, ty: 2, gr: 1.3, a: 0.7 });
+    this.wk = (this.wk || 0) + dt2;
+    if (this.wk > 0.35 && this.spd > 1.5) {
+      this.wk = 0;
+      G2.fx.wave({ x: p2.pos.x - s2 * L2 * 0.9, y: 0.06, z: p2.pos.z - c2 * L2 * 0.9 }, 2 + this.spd * 0.16, "#e8f8ff", 1.3);
+    }
+    this.sn = (this.sn || 0) + Math.abs(this.spd) * dt2;
+    if (this.sn > 4) {
+      this.sn = 0;
+      sfx("water", { p: p2.pos, v: 0.35 });
+    }
+  }
+  seat(p2, c2) {
+    this.g.updateMatrixWorld();
+    const sit = this.pose === "row";
+    v07.set(0, sit ? this.B.H * 0.62 + 0.04 : 0.05, this.seatZ).applyMatrix4(this.g.matrixWorld);
+    c2.g.position.set(v07.x, v07.y - (sit ? 0.5 * c2.rig.kL * c2.size : 0), v07.z);
+    c2.g.rotation.set(this.pit * 0.7, p2.yaw, this.rl * 0.7, "YXZ");
+    c2.row = sit ? 1 : 0;
+    c2.rowP = this.ph || 0;
+  }
+  dispose() {
+    this.g.removeFromParent();
+    this.g.traverse((o2) => o2.geometry && o2.geometry.dispose());
+  }
+};
+function gliderMesh(I2) {
+  const t2 = I2?.b || "gliderw", [c1, c2, c3] = I2?.vc || ["#e8dcc0", "#a8703a", "#c8a050"];
+  const b2 = new MB();
+  const wood = M3("wood", t2 === "gliderw" ? "#8a5e34" : "#4a3020"), cl = M3(t2 === "dragonwing" ? "leather" : t2 === "batwing" ? "leather" : "weave", c1, { c2, rough: 0.75 }), brass = M3("plate", c3 || "#c8a050", { metal: 1, rough: 0.3 });
+  const S6 = 3.1;
+  for (const s2 of [1, -1]) {
+    const sp = (u2) => new V14(s2 * (0.12 + u2 * S6), 0.16 + Math.sin(u2 * 2.4) * 0.34 - u2 * u2 * 0.18, 0.18 + Math.sin(u2 * 1.7) * 0.2 - u2 * u2 * 0.75);
+    const pts = [];
+    for (let i2 = 0; i2 <= 10; i2++) pts.push(sp(i2 / 10));
+    b2.tube(pts, (u2) => 0.032 * (1 - u2 * 0.6), 0, wood, { seg: 6 });
+    const ribs = t2 === "swanwing" ? 9 : 6;
+    const ch = (u2) => (t2 === "swanwing" ? 1.15 : 1.55) * (1 - u2 * u2 * 0.72) * (0.55 + 0.45 * Math.min(1, u2 * 4 + 0.4));
+    const rows = [];
+    const N2 = ribs * 4;
+    for (let i2 = 0; i2 <= N2; i2++) {
+      const u2 = i2 / N2, a2 = sp(u2), k2 = i2 % 4 / 4;
+      const sc2 = t2 === "swanwing" ? 0 : Math.sin(k2 * Math.PI) * 0.17;
+      const L2 = ch(u2) - sc2;
+      const row = [];
+      for (let j2 = 0; j2 <= 6; j2++) {
+        const q3 = j2 / 6;
+        row.push(new V14(a2.x + s2 * q3 * q3 * 0.1, a2.y - 0.02 + Math.sin(q3 * 2.6) * 0.1 * (1 - u2 * 0.4) - q3 * 0.12, a2.z - q3 * L2));
+      }
+      rows.push(row);
+    }
+    if (t2 !== "swanwing") {
+      for (const f2 of [1, -1]) {
+        const base2 = b2.n;
+        for (let i2 = 0; i2 <= N2; i2++) for (let j2 = 0; j2 <= 6; j2++) {
+          const p2 = rows[i2][j2];
+          b2.v(p2.x, p2.y + (f2 > 0 ? 4e-3 : -4e-3), p2.z, 0, f2, 0, cl, 9, 0, 0, 0, [0, 0, 0, 0], [1, 0, 0, 0]);
+        }
+        for (let i2 = 0; i2 < N2; i2++) for (let j2 = 0; j2 < 6; j2++) {
+          const a2 = base2 + i2 * 7 + j2, c4 = a2 + 7;
+          s2 * f2 > 0 ? b2.idx.push(a2, c4, a2 + 1, a2 + 1, c4, c4 + 1) : b2.idx.push(a2, a2 + 1, c4, a2 + 1, c4 + 1, c4);
+        }
+      }
+      for (let i2 = 0; i2 <= ribs; i2++) {
+        const r2 = rows[i2 * 4];
+        b2.tube(r2.map((p2) => p2.clone().add(new V14(0, 0.012, 0))), (u2) => 0.015 * (1 - u2 * 0.5), 0, wood, { seg: 5 });
+        if (i2 % 2 === 0) b2.rigid(new SphereGeometry(0.03, 8, 6), mtx(r2[0].x, r2[0].y, r2[0].z), 0, brass);
+      }
+    } else {
+      const F2 = M3("feather", c1, { c2, rough: 0.6 });
+      for (let L2 = 0; L2 < 3; L2++) for (let i2 = 0; i2 < 20 - L2 * 2; i2++) {
+        const u2 = (i2 + 0.5) / (20 - L2 * 2);
+        const a2 = sp(u2);
+        const l2 = ch(u2) * [1, 0.62, 0.34][L2];
+        const d2 = new V14(s2 * (0.12 + u2 * 0.5), -0.06, -1).normalize();
+        b2.tube([a2.clone().add(new V14(0, 0.01 * L2, 0)), a2.clone().addScaledVector(d2, l2 * 0.5), a2.clone().addScaledVector(d2, l2)], (q3) => 0.085 * Math.sin(Math.min(1, q3 * 1.5 + 0.25) * 1.9) * (1 - q3 * 0.6) + 4e-3, 0, F2, { seg: 6, flat: 0.12, up: new V14(0, 1, 0), us: 1 });
+      }
+    }
+    b2.tube([new V14(s2 * 0.3, -0.36, 0.3), new V14(s2 * 0.42, -0.05, 0.2), sp(0.16)], () => 0.016, 0, wood, { seg: 5 });
+    b2.tube([new V14(s2 * 0.05, -0.28, -0.9), sp(0.35)], () => 6e-3, 0, M3("leather", "#2a1a10"), { seg: 4 });
+    b2.tube([new V14(s2 * 0.05, -0.28, -0.9), sp(0.7)], () => 6e-3, 0, M3("leather", "#2a1a10"), { seg: 4 });
+  }
+  b2.tube([new V14(-0.42, -0.36, 0.3), new V14(0.42, -0.36, 0.3)], () => 0.02, 0, wood, { seg: 6 });
+  b2.tube([new V14(0, 0.12, 0.75), new V14(0, 0.18, 0), new V14(0, -0.02, -1.9)], (u2) => 0.035 * (1 - u2 * 0.4), 0, wood, { seg: 6 });
+  if (t2 !== "swanwing") {
+    const tl = new CircleGeometry(0.62, 8, Math.PI * 1.18, Math.PI * 0.64);
+    b2.rigid(tl, mtx(0, 0, -1.35, -Math.PI / 2 + 0.06), 0, cl, { dbl: true, e: () => 1 });
+  }
+  b2.rigid(new TorusGeometry(0.11, 0.02, 6, 16), mtx(0, 0.12, 0.62, 0, Math.PI / 2), 0, brass);
+  b2.rigid(new TorusGeometry(0.07, 0.015, 6, 16), mtx(0, 0.12, 0.62), 0, brass);
+  const m2 = mesh(b2, t2 === "swanwing");
+  return m2;
+}
+Player.prototype.glideM = function(on) {
+  if (on) {
+    const I2 = this.c.glider ? ITEMS[this.c.glider] : null;
+    this.glideSt = I2?.st.mspeed || 0.9;
+    const m2 = this.glM = gliderMesh(I2);
+    m2.position.set(0, 1.62, 0.42);
+    this.char.g.add(m2);
+    sfx("cloth", { p: this.pos, v: 1 });
+    this.char.sheathed = true;
+  } else if (this.glM) {
+    const m2 = this.glM;
+    m2.removeFromParent();
+    m2.geometry.dispose();
+    this.glM = null;
+    sfx("cloth", { p: this.pos, v: 0.6 });
+  }
+};
+Player.prototype.mountUp = function(kind) {
+  const c2 = this.c;
+  if (this.mode === "ride") {
+    this.dismount();
+    return;
+  }
+  if (G2.indoor || this.dead || this.mode === "rag" || this.mode === "climb") {
+    synth("deny");
+    return;
+  }
+  const p2 = this.pos;
+  if (!kind) {
+    const deep = (() => {
+      for (let r2 = 0; r2 <= 4; r2 += 2) for (let a2 = 0; a2 < 8; a2++) {
+        const x2 = p2.x + Math.sin(a2 * 0.785) * r2 * 1.6, z2 = p2.z + Math.cos(a2 * 0.785) * r2 * 1.6;
+        if (height(x2, z2) < -0.9) return [x2, z2];
+      }
+      return null;
+    })();
+    kind = deep && (this.mode === "swim" || p2.y < 2.2) ? "boat" : "mount";
+    this.bw = deep;
+  }
+  const id = c2[kind];
+  if (!id) {
+    bus.emit("toast", { k: "no_" + kind });
+    synth("deny");
+    return;
+  }
+  if (G2.combat > 0 && G2.mobs.some((m2) => m2.tg === this && !m2.dead && m2.pos.distanceTo(p2) < 12) && kind !== "boat") {
+    bus.emit("toast", { k: "incombat" });
+    synth("deny");
+    return;
+  }
+  const I2 = ITEMS[id];
+  if (kind === "boat") {
+    let w2 = null;
+    for (let r2 = 0; r2 <= 14 && !w2; r2 += 2) for (let a2 = 0; a2 < 12; a2++) {
+      const x2 = p2.x + Math.sin(a2 * 0.523) * r2, z2 = p2.z + Math.cos(a2 * 0.523) * r2;
+      if ([[0, 0], [2, 0], [-2, 0], [0, 2], [0, -2]].every((o2) => height(x2 + o2[0], z2 + o2[1]) < -0.6)) {
+        w2 = [x2, z2];
+        break;
+      }
+    }
+    if (!w2) {
+      bus.emit("toast", { k: "nowater" });
+      synth("deny");
+      return;
+    }
+    this.pos.set(w2[0], 0.1, w2[1]);
+    this.veh = new Boat(this, I2);
+  } else {
+    if (this.mode === "swim") {
+      synth("deny");
+      return;
+    }
+    this.veh = kind === "cart" ? new Cart(this, I2) : new Mount(this, I2);
+    sfx("mail", { p: p2, v: 0.4 });
+  }
+  this.atk = null;
+  this.char.sheathed = true;
+  this.char.rig.stop();
+  this.lockT = null;
+  this.setMode("ride");
+  this.jumps = 0;
+  this.crouch = false;
+  G2.fx.burst({ x: p2.x, y: p2.y + 0.8, z: p2.z }, 14, { c: "#d8d0c0", s: 0.35, sp: 2.4, l: 0.7, ty: 2, gr: 1.6, dr: 2, a: 0.5 });
+  bus.emit("ride", kind);
+};
+Player.prototype.dismount = function() {
+  if (!this.veh) return;
+  const v4 = this.veh;
+  this.veh = null;
+  this.mode = "air";
+  const s2 = v4.kind === "cart" ? 1.8 : 1.1;
+  let x2 = this.pos.x - Math.cos(this.yaw) * s2, z2 = this.pos.z + Math.sin(this.yaw) * s2;
+  if (v4.kind === "boat") {
+    let b2 = null, bd = 9;
+    for (let r2 = 2; r2 <= 8; r2 += 1.5) for (let a2 = 0; a2 < 16; a2++) {
+      const X4 = this.pos.x + Math.sin(a2 * 0.3927) * r2, Z3 = this.pos.z + Math.cos(a2 * 0.3927) * r2;
+      const g4 = groundY(X4, Z3, 4, 8);
+      if (g4 > 0.15 && r2 < bd) {
+        bd = r2;
+        b2 = [X4, g4, Z3];
+      }
+    }
+    if (b2) {
+      this.pos.set(b2[0], b2[1] + 0.05, b2[2]);
+    } else this.pos.y = -1.2;
+  } else {
+    const h2 = ray(this.pos.x, this.pos.y + 1, this.pos.z, -Math.cos(this.yaw), 0, Math.sin(this.yaw), s2 + 0.4);
+    if (!h2) {
+      this.pos.x = x2;
+      this.pos.z = z2;
+    }
+    this.pos.y = groundY(this.pos.x, this.pos.z, this.pos.y + 1.6, 6) + 0.05;
+  }
+  v4.dispose();
+  this.vel.set(0, 0, 0);
+  this.fallV = 0;
+  this.char.g.rotation.set(0, this.yaw, 0);
+  bus.emit("ride", null);
+};
+Player.prototype.rideAtk = function() {
+  if (this.rA > G2.time || this.veh.kind !== "mount") return;
+  this.rA = G2.time + 0.75;
+  if (this.char.sheathed) this.char.sheathed = false;
+  this.char.rideFree = 1;
+  this.char.rig.action("Sword_Attack", { mask: UPPER, speed: 1.7, cut: 0.4 });
+  this.trail_(1);
+  sfx("swing", { p: this.pos, v: 0.6, r: 0.9 });
+  const d2 = /* @__PURE__ */ new Set();
+  let n4 = 0;
+  const t2 = setInterval(() => {
+    if (++n4 > 9 || !this.veh) {
+      clearInterval(t2);
+      this.char.rideFree = 0;
+      this.endTrail();
+      return;
+    }
+    if (this.tr) {
+      this.char.tip(0.4, v07);
+      this.char.tip(1.5, v17);
+      this.tr.push(v07, v17, G2.time);
+    }
+    if (n4 > 2 && n4 < 7) sweep(this, { rng: 3.4, arc: 230, mul: 1.1 + clamp2(this.veh.spd / 14) * 0.9, phys: this.st.main === "atk", magic: this.st.main !== "atk", el: "phys", kb: 7, lift: 3, heavy: 1 }, d2);
+  }, 45);
+};
+
+// src/main.js
 var q2 = new URLSearchParams(location.search);
 (async () => {
   loadSettings();
@@ -66363,6 +67020,7 @@ var q2 = new URLSearchParams(location.search);
   }
   await boot2((p2) => window.prog = p2);
   window.G = G2;
+  window.ITEMS_ = ITEMS;
   window.__i = input;
   window.Mob = Mob;
   window.set_ = set;
