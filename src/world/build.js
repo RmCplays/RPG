@@ -2,7 +2,7 @@
 import*as T from'three';import{mergeGeometries}from'three/addons/utils/BufferGeometryUtils.js';import{kits,part,A,kitMat}from'../core/assets.js';import{rng,TAU,lerp}from'../core/util.js';import{Char}from'../char/actor.js';import{ITEMS}from'../data/items.js';
 const M=new T.Matrix4(),Q=new T.Quaternion(),E=new T.Euler(),P=new T.Vector3(),S=new T.Vector3();
 const tints={};
-export function mat(name,tint,o){if(!tint&&!o)return A.mats[name];const k=name+tint+JSON.stringify(o||0);if(tints[k])return tints[k];const m=A.mats[name].clone();m.name=name;if(tint)m.color=new T.Color(tint);Object.assign(m,o||{});kitMat(m);return tints[k]=m}
+export function mat(name,tint,o){if(!tint&&!o)return A.mats[name];const k=name+tint+(o?.color?.isColor?o.color.r+'_'+o.color.g+'_'+o.color.b:'')+JSON.stringify(o||0);if(tints[k])return tints[k];const m=A.mats[name].clone();m.name=name;if(tint)m.color=new T.Color(tint);Object.assign(m,o||{});kitMat(m);return tints[k]=m}
 const solid={};export function flat(color,rough=.8,metal=0,emis=0,o={}){const k=[color,rough,metal,emis,JSON.stringify(o)].join();if(solid[k])return solid[k];const{ec,tl,...o2}=o;const m=new T.MeshStandardMaterial({color,roughness:rough,metalness:metal,...o2});if(emis){m.emissive=new T.Color(o.ec||color);m.emissiveIntensity=emis}m.name='flat'+k;if(tl)m.userData.tl=1;kitMat(m);return solid[k]=m}
 const REP=.36;
 export class B{constructor(){this.hi=new Map();this.lo=new Map();this.cols=[];this.tag={}}
