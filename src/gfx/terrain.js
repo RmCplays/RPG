@@ -5,13 +5,13 @@ export async function initTerrainTextures(img,aniso=4){
  const N=new Uint8Array(HN*HN*4),H=world.H;for(let z=0;z<HN;z++)for(let x=0;x<HN;x++){const k=z*HN+x,a=H[k-(x>0)]-H[k+(x<HN-1)],b=H[k-(z>0?HN:0)]-H[k+(z<HN-1?HN:0)],l=Math.sqrt(a*a+16+b*b);N[k*4]=a/l*127+128;N[k*4+1]=b/l*127+128;let c=0;if(x>5&&z>5&&x<HN-6&&z<HN-6)c=(H[k-5]+H[k+5]+H[k-5*HN]+H[k+5*HN])*.25-H[k];N[k*4+2]=Math.max(0,Math.min(255,255-Math.max(0,c)*70));N[k*4+3]=255}
  U.uN.value=dt(N,HN,HN,T.RGBAFormat,T.UnsignedByteType,0,true,true);
  U.uCA.value=dt(world.ctrlA,CN,CN,T.RGBAFormat,T.UnsignedByteType);U.uCB.value=dt(world.ctrlB,CN,CN,T.RGBAFormat,T.UnsignedByteType);U.uTi.value=dt(world.tint,CN,CN,T.RGBAFormat,T.UnsignedByteType);
- const c=document.createElement('canvas');c.width=512;c.height=4096;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0);const d=g.getImageData(0,0,512,4096).data;const A=new T.DataArrayTexture(new Uint8Array(d.buffer),512,512,8);A.format=T.RGBAFormat;A.colorSpace=T.SRGBColorSpace;A.wrapS=A.wrapT=T.RepeatWrapping;A.minFilter=T.LinearMipmapLinearFilter;A.magFilter=T.LinearFilter;A.generateMipmaps=true;A.anisotropy=aniso;A.needsUpdate=true;U.uGround.value=A}
+ const c=document.createElement('canvas');c.width=512;c.height=4096;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0);const d=g.getImageData(0,0,512,4096).data;for(let l=0;l<8;l++){const o=l*512*2048,Ra=o+508*2048,Rb=o+3*2048;[509,510,511,0,1,2].forEach((r,i)=>{const t=(i+1)/7,q=o+r*2048;for(let k=0;k<2048;k++)d[q+k]=d[Ra+k]*(1-t)+d[Rb+k]*t})}const A=new T.DataArrayTexture(new Uint8Array(d.buffer),512,512,8);A.format=T.RGBAFormat;A.colorSpace=T.SRGBColorSpace;A.wrapS=A.wrapT=T.RepeatWrapping;A.minFilter=T.LinearMipmapLinearFilter;A.magFilter=T.LinearFilter;A.generateMipmaps=true;A.anisotropy=aniso;A.needsUpdate=true;U.uGround.value=A}
 export class Terrain{constructor(scene,q){this.group=new T.Group();scene.add(this.group);this.levels=[];
   this.mat=patch(new T.MeshStandardMaterial({roughness:.95,metalness:0}),{key:'terrain',uniforms:{uH:U.uH,uN:U.uN,uCA:U.uCA,uCB:U.uCB,uTi:U.uTi,uGround:U.uGround,uWet:U.uWet,uTime:U.uTime,uSunDir:U.uSunDir},
    vpars:GLSL_H+`attribute float skirt;varying vec3 vW;`,
    vnormal:`vec4 wp0=modelMatrix*vec4(position,1.);objectNormal=vec3(0.,1.,0.);`,
    vbegin:`float s_=length(modelMatrix[0].xyz);float hh=hAt(ivec2(round((wp0.xz+2048.)*.5)));if(any(greaterThan(abs(wp0.xz),vec2(2048.))))hh=-22.;transformed=vec3(position.x,(hh-skirt*s_*1.6-modelMatrix[3].y)/modelMatrix[1].y,position.z);vW=vec3(wp0.x,hh,wp0.z);`,
-   fpars:`precision highp sampler2DArray;uniform sampler2D uN,uCA,uCB,uTi;uniform sampler2DArray uGround;uniform float uWet,uTime;uniform vec3 uSunDir;varying vec3 vW;float gRough;vec3 gN;
+   fpars:`precision highp sampler2DArray;uniform sampler2D uN,uCA,uCB,uTi;uniform sampler2DArray uGround;uniform float uWet,uTime;uniform vec3 uSunDir;varying vec3 vW;float gRough,gLava;vec3 gN;
     float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
     float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
     vec4 gt(vec2 uv,float l){return texture(uGround,vec3(uv,l));}`,
@@ -19,20 +19,23 @@ export class Terrain{constructor(scene,q){this.group=new T.Group();scene.add(thi
     float jn=vn(vW.xz*.55)*.6+vn(vW.xz*1.9)*.4-.5;vec2 juv=uv+vec2(jn,vn(vW.zx*.6)-.5)*.0009;vec4 a=texture2D(uCA,juv),b=texture2D(uCB,juv);vec4 ti=texture2D(uTi,uv);float dist=length(vViewPosition);float far=smoothstep(30.,160.,dist);
     float slope=1.-N.y;float rock=smoothstep(.16,.30,slope+jn*.07)*(1.-a.g*.8);rock=max(rock,smoothstep(.34,.42,slope));
     float wg=1.,wd=smoothstep(.12,.62,a.r+jn*.45),ws=smoothstep(.3,.7,a.g+jn*.3),wn=smoothstep(.3,.65,a.b+jn*.35),wa=smoothstep(.3,.7,a.a+jn*.3),wr=smoothstep(.34,.62,b.r+jn*.38),wc=smoothstep(.4,.6,b.g+jn*.25),wf=smoothstep(.4,.6,b.b+jn*.15);
-    vec4 c=gt(vW.xz*.21,0.);c=mix(c,gt(vW.xz*.047,0.),.35+.4*far);vec3 tint=ti.rgb*1.6;float mv=vn(vW.xz*.021)*.6+vn(vW.xz*.09)*.4;c.rgb*=tint*(.80+.42*mv);
-    #define LAY(w,l,s) if(w>.004){vec4 t=gt(vW.xz*s,l);if(far>.01)t=mix(t,gt(vW.xz*s*.23,l),far*.6);float k=clamp((w*1.6+(t.a-c.a)*.9*(1.-w)-.3)*2.2,0.,1.)*step(.004,w);k=mix(w,k,.65*(1.-far));c=mix(c,t,k);}
+    vec4 c=gt(vW.xz*.21,0.);c=mix(c,gt(vW.xz*.047,0.),.35+.4*far);{vec3 av=textureLod(uGround,vec3(vW.xz*.05,0.),6.).rgb;c.rgb=mix(av,c.rgb,.42);c.a=mix(.5,c.a,.55);}vec3 tint=ti.rgb*1.6;float mv=vn(vW.xz*.021)*.6+vn(vW.xz*.09)*.4;c.rgb*=tint*(.80+.42*mv);
+    float dl=0.,ds=.21;
+    #define LAY(w,l,s) if(w>.004){vec4 t=gt(vW.xz*s,l);if(far>.01)t=mix(t,gt(vW.xz*s*.23,l),far*.6);float k=clamp((w*1.6+(t.a-c.a)*.9*(1.-w)-.3)*2.2,0.,1.)*step(.004,w);k=mix(w,k,.65*(1.-far));c=mix(c,t,k);if(k>.5){dl=l;ds=s;}}
     LAY(wd,1.,.19) LAY(ws,2.,.11) LAY(wa,5.,.09) LAY(wr,1.,.23) LAY(wf,7.,.16)
-    if(rock>.004){vec3 bw=pow(abs(N),vec3(3.));bw/=bw.x+bw.y+bw.z;vec4 r=gt(vW.zy*.10,4.)*bw.x+gt(vW.xz*.10,4.)*bw.y+gt(vW.xy*.10,4.)*bw.z;vec4 r2=gt(vW.zy*.027,4.)*bw.x+gt(vW.xz*.027,4.)*bw.y+gt(vW.xy*.027,4.)*bw.z;r=mix(r,r2,.35+.4*far);r.rgb*=mix(vec3(.92,.88,.82),vec3(1.12,.86,.66),clamp(a.g*1.4+(ti.r-ti.b)*1.1,0.,1.));r.rgb*=mix(1.,.5,wa);r.rgb*=.85+.3*vn(vec2(vW.y*.35,vW.x*.02+vW.z*.02));float k=clamp((rock*1.5+(r.a-c.a)*.7-.25)*2.,0.,1.);k=mix(rock,k,.7);c=mix(c,r,k);}
+    if(rock>.004){vec3 bw=pow(abs(N),vec3(3.));bw/=bw.x+bw.y+bw.z;vec4 r=gt(vW.zy*.10,4.)*bw.x+gt(vW.xz*.10,4.)*bw.y+gt(vW.xy*.10,4.)*bw.z;vec4 r2=gt(vW.zy*.027,4.)*bw.x+gt(vW.xz*.027,4.)*bw.y+gt(vW.xy*.027,4.)*bw.z;r=mix(r,r2,.5+.35*far);{vec3 av=textureLod(uGround,vec3(vW.xz*.02,4.),7.).rgb;r.rgb=mix(av*1.12,r.rgb,.5);float st=vn(vec2(vW.y*.55+vn(vW.xz*.05)*5.,(vW.x+vW.z)*.012));r.rgb*=.80+.42*smoothstep(.25,.75,st);r.rgb*=.92+.16*smoothstep(.45,.55,vn(vec2(vW.y*1.7+vn(vW.xz*.11)*4.,(vW.x-vW.z)*.03)));}r.rgb*=mix(vec3(.92,.88,.82),vec3(1.12,.86,.66),clamp(a.g*1.4+(ti.r-ti.b)*1.1,0.,1.));r.rgb*=mix(1.,.5,wa);r.rgb*=.85+.3*vn(vec2(vW.y*.35,vW.x*.02+vW.z*.02));float k=clamp((rock*1.5+(r.a-c.a)*.7-.25)*2.,0.,1.);k=mix(rock,k,.7);c=mix(c,r,k);if(k>.5)dl=-1.;}
     wn*=1.-smoothstep(.24,.42,slope);LAY(wn,3.,.08)
     LAY(wc,6.,.31) c.rgb=mix(c.rgb,pow(max(c.rgb,vec3(0.)),vec3(.78))*vec3(.98,.93,.85),wc*.75);
     float sh=smoothstep(2.2,.4,vW.y);c.rgb*=mix(1.,.62,sh);if(vW.y<0.)c.rgb*=mix(vec3(1.),vec3(.45,.72,.75),smoothstep(0.,-7.,vW.y));
     c.rgb*=mix(1.,.72,uWet*(1.-wn));gRough=mix(.96,.45,uWet*(1.-wn)*.8);gRough=mix(gRough,.55,sh*.8);gRough=mix(gRough,.72,wn);
     c.rgb*=mix(.62,1.,nt.z);c.rgb*=1.-.30*ti.a*far;diffuseColor.rgb=c.rgb;
+    {float lm=smoothstep(.52,.66,vn(vW.xz*.019+9.3))*smoothstep(.6,.9,a.a)*(1.-smoothstep(.10,.22,slope))*(1.-wr)*(1.-wc);gLava=0.;if(lm>.01){float q=abs(vn(vW.xz*.11)*.7+vn(vW.xz*.41)*.3-.5);gLava=lm*smoothstep(.030,.006,q);diffuseColor.rgb*=1.-.55*lm*smoothstep(.09,.03,q);}}
     #ifdef TBUMP
-    float e=c.a;vec3 dpx=dFdx(vW),dpy=dFdy(vW);float hx=dFdx(e),hy=dFdy(e);vec3 r1=cross(dpy,N),r2_=cross(N,dpx);float det=dot(dpx,r1);vec3 g=sign(det)*(hx*r1+hy*r2_);vec3 q_=abs(det)*N-g*.09*(1.-far);float ql=dot(q_,q_);gN=ql>1e-18?q_*inversesqrt(ql):N;
+    if(dl>=0.){vec2 u0=vW.xz*ds;const float o=4./512.;float h0=gt(u0,dl).a;vec2 gr=(vec2(gt(u0+vec2(o,0.),dl).a,gt(u0+vec2(0.,o),dl).a)-h0)*ds/o;gN=normalize(N-vec3(gr.x,0.,gr.y)*(dl<.5?.03:dl>2.5&&dl<3.5?.04:.085)*(1.-far));}else{
+    float e=c.a;vec3 dpx=dFdx(vW),dpy=dFdy(vW);float hx=dFdx(e),hy=dFdy(e);vec3 r1=cross(dpy,N),r2_=cross(N,dpx);float det=dot(dpx,r1);vec3 g=sign(det)*(hx*r1+hy*r2_);vec3 q_=abs(det)*N-g*.07*(1.-far);float ql=dot(q_,q_);gN=ql>1e-18?q_*inversesqrt(ql):N;}
     #endif
     }`,
-   fnormal:`normal=normalize((viewMatrix*vec4(gN,0.)).xyz);`,frough:`roughnessFactor=gRough;`});
+   fnormal:`normal=normalize((viewMatrix*vec4(gN,0.)).xyz);`,frough:`roughnessFactor=gRough;`,femis:`totalEmissiveRadiance+=vec3(3.2,.62,.06)*gLava*(.75+.25*sin(uTime*1.1+vW.x*.3+vW.z*.21));`});
   this.setQuality(q||{})}
  setQuality({levels=7,seg=64,bump=true}={}){this.mat.defines={...(this.mat.defines||{})};if(bump)this.mat.defines.TBUMP=1;else delete this.mat.defines.TBUMP;this.mat.needsUpdate=true;if(this.levels.length)return;
   // nested grids: each level = 4x4 blocks of B quads; inner 2x2 is skipped for outer levels
