@@ -1,0 +1,10 @@
+// Characters live on this device (IndexedDB, mirrored in localStorage); export/import moves them anywhere
+const DB='rpg_medieval',ST='chars';let db=null;
+const open=()=>new Promise(r=>{if(db)return r(db);try{const q=indexedDB.open(DB,1);q.onupgradeneeded=()=>q.result.createObjectStore(ST,{keyPath:'id'});q.onsuccess=()=>{db=q.result;r(db)};q.onerror=()=>r(null)}catch(e){r(null)}});
+const LK='rpg_chars';const lget=()=>{try{return JSON.parse(localStorage.getItem(LK)||'{}')}catch(e){return{}}};
+export async function listChars(){const d=await open();let a=[];if(d)a=await new Promise(r=>{const q=d.transaction(ST).objectStore(ST).getAll();q.onsuccess=()=>r(q.result||[]);q.onerror=()=>r([])});const l=lget();for(const k in l){const i=a.findIndex(c=>c.id===k);if(i<0)a.push(l[k]);else if((l[k].t||0)>(a[i].t||0))a[i]=l[k]}return a.sort((x,y)=>(y.t||0)-(x.t||0))}
+export async function saveChar(c){c.t=Date.now();const o=JSON.parse(JSON.stringify(c));try{const l=lget();l[c.id]=o;localStorage.setItem(LK,JSON.stringify(l))}catch(e){}const d=await open();if(d)await new Promise(r=>{const t=d.transaction(ST,'readwrite');t.objectStore(ST).put(o);t.oncomplete=t.onerror=()=>r()})}
+export async function delChar(id){const l=lget();delete l[id];try{localStorage.setItem(LK,JSON.stringify(l))}catch(e){}const d=await open();if(d)await new Promise(r=>{const t=d.transaction(ST,'readwrite');t.objectStore(ST).delete(id);t.oncomplete=t.onerror=()=>r()})}
+export function exportChar(c){const s='RPG1:'+btoa(unescape(encodeURIComponent(JSON.stringify(c))));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/plain'}));a.download=(c.name||'heroi').replace(/[^\p{L}\p{N}_-]/gu,'_')+'.rpgsave';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+export function parseChar(txt){const m=txt.trim();if(!m.startsWith('RPG1:'))throw Error('format');const c=JSON.parse(decodeURIComponent(escape(atob(m.slice(5)))));if(!c||typeof c.name!=='string'||!c.look||!c.cls)throw Error('format');c.id='c'+Date.now().toString(36);return c}
+export const persist=()=>{try{navigator.storage?.persist?.()}catch(e){}};
