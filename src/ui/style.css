@@ -65,3 +65,4 @@ body.inui #tc{display:none!important}@media(max-width:640px){.mapw{min-height:46
 .pf{outline:3px solid var(--gold2)!important;outline-offset:2px;border-radius:5px}
 
 .tut{display:inline-block;margin-top:.5em;padding:9px 12px 10px;background:#14100ccc;border:1px solid #6a563e88;border-radius:6px;min-width:215px}.tut h3{margin:0 0 .35em}.tut .tr{display:flex;justify-content:flex-end;align-items:center;gap:10px;min-height:30px;font-weight:600}.tut kbd{min-width:28px;height:26px;padding:0 7px;border-radius:4px;border:1px solid #cdb98c;border-bottom-width:3px;background:#2a2119;color:#fff3d6;font:700 .86em/22px var(--fb);text-align:center}.tut .mk{width:28px;display:grid;place-items:center}.tut .ok{opacity:.55}.tut .ok kbd{border-color:#6fbf6a;color:#9fe89a}
+@media(max-width:960px){body:not(.touch) #vit{width:236px}body:not(.touch) .hb{width:40px;height:40px}}
