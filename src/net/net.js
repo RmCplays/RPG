@@ -23,7 +23,7 @@ class Remote{constructor(pid,I){this.pid=pid;this.kind='player';this.team='playe
 const mask=m=>Math.max(0,MASK.indexOf(m));let cidx=null;const ci=n=>{if(!cidx){cidx={};CN().forEach((k,i)=>cidx[k]=i)}return cidx[n]??-1};
 function mine(){const p=G.player,c=p.char,R=c.rig,b=c.g.rotation;const W=(k,b)=>(c[k]||0)>.4?b:0;const A=R.act;const f=(p.dead?1:0)|(c.sheathed?2:0)|W('blockW',4)|W('climbW',8)|W('hangW',16)|W('glideW',32)|W('aimW',64)|W('twoW',128)|(A.loop?256:0)|(A.hold?512:0)|(R.awT?1024:0)|(c.climbM?2048:0);let pit=0,rol=0;if(p.flip>0)pit=(1-p.flip/.5)*Math.PI*2;if(p.mode==='glide'&&p.gl){rol=p.gl.b*.55;pit=-p.gl.p*.8}if(p.wallT>0)rol=p.wside*.42;
  return[r2(p.pos.x),r2(p.pos.y),r2(p.pos.z),r2(p.yaw),Math.round(p.hp),Math.round(p.maxhp),[f,ci(R.bn),r2(R.base.sp||1),R.ac_||0,A.c?ci(A.c.n):-1,mask(R.mask),r2(A.sp||1),r2(R.ast||0),r2(R.cut||0),r2(c.climbP||0),r2(c.draw||0),r2(c.pitch||0),r2(c.lookYaw||0),p.veh?p.veh.I.id:0,r2(pit),r2(rol),p.glM?G.char.glider||'':0]]}
-const info=()=>{const c=G.char;return{name:c.name,lv:c.lv,cls:c.cls,look:c.look,eq:visEq(c),wp:visWp(c)}};let lastI='';
+const info=()=>{const c=G.char;return{name:c.name,lv:c.lv,cls:c.cls,look:c.look,eq:visEq(c),wp:visWp(c),pet:c.pet||0}};let lastI='';
 // ---- plumbing ----
 const R_=(m,ex)=>{if(!net)return;const s=m;for(const[pid,c]of net.conns)if(pid!==ex)try{c.r?.open&&c.r.send(s)}catch(e){}};
 const U_=(m,pid)=>{const c=net.conns.get(pid);const ch=c?.u?.open?c.u:c?.r;try{ch?.open&&ch.send(m)}catch(e){}};
