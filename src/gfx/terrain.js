@@ -24,7 +24,7 @@ export class Terrain{constructor(scene,q){this.group=new T.Group();scene.add(thi
     LAY(wd,1.,.19) LAY(ws,2.,.11) LAY(wa,5.,.09) LAY(wr,1.,.23) LAY(wf,7.,.16)
     if(rock>.004){vec3 bw=pow(abs(N),vec3(3.));bw/=bw.x+bw.y+bw.z;vec4 r=gt(vW.zy*.10,4.)*bw.x+gt(vW.xz*.10,4.)*bw.y+gt(vW.xy*.10,4.)*bw.z;vec4 r2=gt(vW.zy*.027,4.)*bw.x+gt(vW.xz*.027,4.)*bw.y+gt(vW.xy*.027,4.)*bw.z;r=mix(r,r2,.35+.4*far);r.rgb*=mix(vec3(.92,.88,.82),vec3(1.12,.86,.66),clamp(a.g*1.4+(ti.r-ti.b)*1.1,0.,1.));r.rgb*=mix(1.,.5,wa);r.rgb*=.85+.3*vn(vec2(vW.y*.35,vW.x*.02+vW.z*.02));float k=clamp((rock*1.5+(r.a-c.a)*.7-.25)*2.,0.,1.);k=mix(rock,k,.7);c=mix(c,r,k);}
     wn*=1.-smoothstep(.24,.42,slope);LAY(wn,3.,.08)
-    LAY(wc,6.,.20)
+    LAY(wc,6.,.31) c.rgb=mix(c.rgb,pow(max(c.rgb,vec3(0.)),vec3(.78))*vec3(.98,.93,.85),wc*.75);
     float sh=smoothstep(2.2,.4,vW.y);c.rgb*=mix(1.,.62,sh);if(vW.y<0.)c.rgb*=mix(vec3(1.),vec3(.45,.72,.75),smoothstep(0.,-7.,vW.y));
     c.rgb*=mix(1.,.72,uWet*(1.-wn));gRough=mix(.96,.45,uWet*(1.-wn)*.8);gRough=mix(gRough,.55,sh*.8);gRough=mix(gRough,.72,wn);
     c.rgb*=mix(.62,1.,nt.z);c.rgb*=1.-.30*ti.a*far;diffuseColor.rgb=c.rgb;
