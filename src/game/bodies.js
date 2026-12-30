@@ -3,7 +3,7 @@
 // the part of the overlap that belongs to the other one is stored on it (bx, bz) and taken by its own next step.
 import{G}from'./ctx.js';import{ray,groundY}from'../world/phys.js';
 // [half length along the heading, radius, weight] at size 1; people weigh 1
-const BEAST={horse:[.72,.36,6],cow:[.6,.38,6],pig:[.28,.24,1.4],sheep:[.26,.26,1.2],wolf:[.4,.22,.9],dog:[.24,.15,.5],cat:[.1,.08,.12],deer:[.42,.22,1.5],rabbit:[.05,.08,.06],chicken:[.04,.1,.06],rooster:[.05,.11,.07],
+const BEAST={elk:[.62,.33,4],donkey:[.5,.3,3.5],rat:[.09,.09,.12],horse:[.72,.36,6],cow:[.6,.38,6],pig:[.28,.24,1.4],sheep:[.26,.26,1.2],wolf:[.4,.22,.9],dog:[.24,.15,.5],cat:[.1,.08,.12],deer:[.42,.22,1.5],rabbit:[.05,.08,.06],chicken:[.04,.1,.06],rooster:[.05,.11,.07],
  bear:[.55,.48,5],boar:[.38,.28,1.8],spider:[.12,.42,1],slime:[0,.42,1],bat:[0,.22,.3],eagle:[0,.15,.2],wyvern:[.8,.65,14],dragon:[2.3,1.15,200],golem:[0,1.3,200],skeleton:[0,.3,1]};
 export function shape(b){let s=b.shp;const ride=b.veh||b.v;const k=ride?ride.kind+(ride.k?.c||''):b.size||1;if(s&&s.k===k)return s;let c=BEAST[b.cr?.kind||b.k],hl=0,r=.29,w=1;
  if(ride){if(ride.kind==='mount'){c=BEAST[ride.k.c];const z=ride.k.s;hl=c[0]*z;r=c[1]*z;w=8}else if(ride.kind==='cart'){hl=1;r=.5;w=14}else{hl=0;r=.6;w=30}}
@@ -28,4 +28,4 @@ export function solid(a,dx,dz,o={}){O[0]=dx;O[1]=dz;if(a.bx||a.bz){O[0]+=a.bx;O[
   a.touch=b;a.touchT=G.time}
  return O}
 // townsfolk and animals: step aside from whoever presses against them, never into a wall
-export function settle(n){const p=n.pos,q=solid(n,0,0);const x=q[0],z=q[1],l=Math.hypot(x,z);if(l<1e-4)return;if(ray(p.x,p.y+.6,p.z,x/l,0,z/l,l+.25))return;p.x+=x;p.z+=z;const g=groundY(p.x,p.z,p.y+.8,2);if(Math.abs(g-p.y)<.6){p.y=g;n.gy=g}}
+export function settle(n){if(n.dead)return;const p=n.pos,q=solid(n,0,0);const x=q[0],z=q[1],l=Math.hypot(x,z);if(l<1e-4)return;if(ray(p.x,p.y+.6,p.z,x/l,0,z/l,l+.25))return;p.x+=x;p.z+=z;const g=groundY(p.x,p.z,p.y+.8,2);if(Math.abs(g-p.y)<.6){p.y=g;n.gy=g}}

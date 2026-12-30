@@ -8,7 +8,7 @@
 @font-face{font-family:Cinzel;src:url(assets/fonts/cinzel-latin-ext-700-normal.woff2);font-weight:700;unicode-range:U+0100-02C5,U+1E00-1EFF}
 :root{--ink:#17130f;--pan:rgba(27,22,18,.93);--pan2:#2a221b;--ln:#5b4731;--gold:#e0ac4c;--gold2:#f6d68c;--par:#f1e6d0;--mut:#b6a68c;--red:#c23b2e;--hp:#d23a32;--mp:#3f78e0;--st:#d8b63c;--ok:#7cc35a;--r0:#b8b8b8;--r1:#5fc04a;--r2:#3f8ef0;--r3:#b050f0;--r4:#f09a20;--r5:#f03a4a;--fd:Cinzel,Alegreya,Georgia,'Noto Serif CJK SC','Yu Mincho',serif;--fb:Alegreya,'Segoe UI',system-ui,'Noto Sans CJK SC',sans-serif;--ts:1;--us:1}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;background:#0c0a09;overflow:hidden;color:var(--par);font:400 calc(16px*var(--ts))/1.35 var(--fb);user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none}
-#c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}#ui,#nums{position:fixed;inset:0;pointer-events:none}#ui>*{pointer-events:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}#ui,#nums{position:fixed;inset:0;pointer-events:none}#ui>*{pointer-events:none}#ui>.win{pointer-events:auto}
 body.f-simple{--fd:Alegreya,system-ui,sans-serif}body.f-readable{--fd:Verdana,system-ui,sans-serif;--fb:Verdana,system-ui,sans-serif}
 button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}h1,h2,h3{font-family:var(--fd);font-weight:700;margin:0;text-wrap:balance}
 :focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
