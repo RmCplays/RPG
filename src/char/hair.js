@@ -1,6 +1,6 @@
-import*as T from'three';import{clamp,lerp,smooth,rng,TAU}from'../core/util.js';import{MB,M,mtx}from'./mesh.js';
+import*as T from'three';import{clamp,lerp,smooth,rng,TAU}from'../core/util.js';import{MB,M,mtx}from'./mesh.js';import{hairW}from'./cloth.js';
 const V=T.Vector3;const HC=new V(0,1.712,.05),HR=new V(.0845,.118,.1175);
-const hw=p=>{const t=smooth(1.6,1.46,p.y);return t<=0?[[6,0,0,0],[1,0,0,0]]:[[6,4,5,0],[1-t,t*.75,t*.25,0]]};
+const hw=hairW;
 // out of the head, neck and shoulders
 function push(p,lift){const x=p.x/HR.x,y=(p.y-HC.y)/HR.y,z=(p.z-HC.z)/HR.z;const d=Math.hypot(x,y,z);const m=1+lift;if(d<m&&p.y>1.6){const k=m/d;p.set(x*k*HR.x,HC.y+y*k*HR.y,HC.z+z*k*HR.z)}else if(p.y<=1.62){const r=lerp(.075,.165,smooth(1.54,1.43,p.y))+lift*.06;const rz=lerp(.07,.10,smooth(1.54,1.43,p.y))+lift*.06;const cz=lerp(.02,-.01,smooth(1.56,1.45,p.y));const q=Math.hypot(p.x/r,(p.z-cz)/rz);if(q<1){p.x/=q||1;p.z=cz+(p.z-cz)/(q||1)}}}
 // style: vol, len, dir (flow), curl, part, front, n, extras
