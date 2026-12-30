@@ -99,7 +99,7 @@ export class Player{
   const near=(X,Y,Z,R)=>{for(let r=0;r<=R;r+=.4)for(let a=0;a<(r?12:1);a++)if(go(X+Math.sin(a*TAU/12)*r,Y,Z+Math.cos(a*TAU/12)*r))return true};
   if(door)near(door.x,door.y,door.z,4);if(!b&&q&&q.distanceTo(p)<6&&ok(q.x,q.y,q.z))b=[q.x,q.y,q.z];if(!b)near(p.x,p.y,p.z,7);if(!b&&!G.indoor)for(let r=0;r<=30&&!b;r+=1.5)for(let a=0;a<16;a++){const x=p.x+Math.sin(a*TAU/16)*r,z=p.z+Math.cos(a*TAU/16)*r,g=groundY(x,z,p.y+60,200)+.04;if(ok(x,g,z)){b=[x,g,z];break}}
   this.stuckT=0;if(!b)return;this.gl=null;this.sk=null;this.atk=null;this.place(...b,this.yaw);this.camYaw=cy}
- update_(dt){const c=this.char,R=c.rig,p=this.pos,st=this.st;this.dtl=dt;const inp=G.state==='play'&&!input.ui&&!this.dead;
+ update_(dt){const c=this.char,R=c.rig,p=this.pos,st=this.st;this.dtl=dt;const inp=G.state==='play'&&!input.ui&&!G.wheel&&!this.dead;
   this.inv=Math.max(0,this.inv-dt);this.wallCd-=dt;this.climbCd=(this.climbCd||0)-dt;this.stT=(this.stT||0)-dt;this.stun=Math.max(0,(this.stun||0)-dt);this.ltT=(this.ltT||0)-dt;this.hurtFx=Math.max(0,(this.hurtFx||0)-dt*1.4);for(const k in this.cds)this.cds[k]-=dt;
   let ch=false;for(let i=this.buffs.length-1;i>=0;i--){const b=this.buffs[i];b.t-=dt;if(b.t<=0||(b.barrier!==undefined&&b.barrier<=0)){this.buffs.splice(i,1);ch=true;if(b.id==='stealth'){c.face.uFx.y=0;this.stealth=false}}else if(b.hot)this.hp=Math.min(this.maxhp,this.hp+this.maxhp*b.hot*dt/b.d)}if(ch)this.refresh();
   if(!this.dead){stepStatus(this,dt);const out=G.combat<=0;this.hp=Math.min(this.maxhp,this.hp+st.regen*dt*(out?6:1));this.mp=Math.min(st.maxmp,this.mp+st.mreg*dt*(out?2.4:1));if(this.stT<0&&this.mode!=='climb')this.stm=Math.min(st.maxst,this.stm+dt*(this.blocking?10:34))}G.combat=Math.max(0,G.combat-dt);
@@ -168,7 +168,7 @@ export class Player{
   if(this.mode==='ride'){if(hit('mount')||hit('interact')&&!G.focus){this.dismount();return}if(hit('attack')&&this.veh.kind==='mount'&&!this.atk&&this.rideAtk)this.rideAtk();return}
   if(this.mode==='ground'&&!this.sk&&(hit('attack')||hit('heavy'))&&this.tryExec?.())return;
   if(hit('dodge')&&!(this.rollT>0)&&!this.sk?.root)this.dodge();
-  if(hit('mount')){this.mountUp();return}if(hit('glider')){if(this.mode==='glide')this.setMode('air');else if(this.mode==='air'&&this.canGlide())this.setMode('glide');else if(this.mode==='ground'){this.vel.y=8.5;this.setMode('air');this.jumps=2;this.wantGl=.7;R.play('NinjaJump_Start',{fade:.08,speed:1.5})}}
+  if(hit('mount')){bus.emit('ridewheel');return}if(hit('glider'))this.launch();
   if(this.wantGl>0){this.wantGl-=dt;if(this.vel.y<1&&this.canGlide()){this.setMode('glide');this.wantGl=0}}
   if(this.mode==='ground'){if(set.tcrouch?hit('crouch'):is('crouch')!==this.crouch){if(this.sprinting&&this.spd>6.5&&!(this.slideT>0)){this.slideT=.95;this.slideV=Math.max(9.5,this.spd*1.12);this.useSt(8);sfx('slide',{p:this.pos,v:.5});R.play('Slide_Start',{speed:1.6,fade:.1});this.crouch=false}else this.crouch=set.tcrouch?!this.crouch:is('crouch')}if(this.sprinting)this.crouch=false}
   if(hit('sheath'))this.sheath(!c.sheathed);if(hit('lock')){if(this.lockT)this.lockT=null;else{let b=null,bs=1e9;foes(this,this.pos.x,this.pos.y+1,this.pos.z,26,(t,d)=>{const a=Math.abs(angDiff(this.camYaw,Math.atan2(t.pos.x-this.pos.x,t.pos.z-this.pos.z)));const s=d+a*12;if(a<1.3&&s<bs){bs=s;b=t}});this.lockT=b}}

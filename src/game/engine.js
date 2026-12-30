@@ -19,7 +19,7 @@ function mood(dt){G.mT=(G.mT||0)-dt;if(G.mT>0)return;G.mT=1;if(G.state==='menu'|
 let last=0,acc=0,fT=0,fN=0,dyn=1,pacc=0,slowN=0;G.frame=0;G.fps=60;
 export function frame(now){requestAnimationFrame(frame);const cap=+set.fps;if(cap&&now-last<1000/cap-1.5)return;let raw=Math.min(.1,(now-last)/1000)||.016;last=now;step(raw)}
 export function step(raw){G.frame++;fT+=raw;fN++;if(fT>.5){G.fps=fN/fT;fT=fN=0;if(set.dynres&&g.comp&&G.state==='play'&&!document.hidden){const f=G.fps;if(f<38&&dyn>.55){if(++slowN>3){dyn-=.1;slowN=1;res()}}else if(f>57&&dyn<1){if(--slowN<-14){dyn+=.05;slowN=0;res()}}else slowN=Math.max(0,slowN-.5)}}
- let dt=raw;if(G.paused)dt=0;if(G.hit>0){G.hit-=raw;dt*=.06}if(G.slowT>0){G.slowT-=raw;dt*=.35}dt=Math.min(dt,.05);G.dt=dt;G.time+=dt;pollInput(raw);U.uTime.value=G.time;timeC.value=G.time;
+ let dt=raw;if(G.paused)dt=0;if(G.hit>0){G.hit-=raw;dt*=.06}if(G.slowT>0){G.slowT-=raw;dt*=.35}dt=Math.min(dt,.05);G.dt=dt;G.time+=dt;pollInput(raw);G.wheel?.step(raw);U.uTime.value=G.time;timeC.value=G.time;
  const pl=G.player,cam=g.cam;if(G.state==='play'&&!G.paused){G.tod=(G.tod+dt*24/(set.daylen*60))%24;sky.time=G.tod}else if(G.menuTod!==undefined&&G.state!=='play')sky.time=G.menuTod;
  const f=pl?pl.pos:cam.position;if(!G.indoor)streamStatics(f.x,f.z);else streamStatics(f.x,f.z);
  if(dt>0){pacc+=dt;let n=0;while(pacc>=1/60&&n++<3){P.w.step();pacc-=1/60}if(pacc>.1)pacc=0}
