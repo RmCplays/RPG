@@ -2,7 +2,7 @@
 
 Jogue no navegador: **https://rmcplays.github.io/RPG/**
 
-Mundo aberto medieval em terceira pessoa, com combate em tempo real, parkour, 10 raças, 10 classes, 5000 itens, montarias, veículos, construção, propriedades, masmorras e jogo com amigos.
+Mundo aberto medieval em terceira pessoa, com combate em tempo real, parkour, 10 raças, 12 classes, 5000 itens, montarias, veículos, construção, propriedades, masmorras e jogo com amigos.
 
 ## Desenvolver
 
