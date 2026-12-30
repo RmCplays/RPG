@@ -1,14 +1,14 @@
-import*as T from'three';import{U}from'./shared.js';import{clamp,lerp,smooth}from'../core/util.js';
-const SKY=`uniform vec3 uSunDir,uSunCol,uSky,uHorizon;uniform float uNight,uTime,uCloud,uStorm;varying vec3 vD;
-float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
-float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
-float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<OCT;i++){s+=a*vn(p);p=p*2.03+17.3;a*=.5;}return s;}
-vec3 skyCol(vec3 d){float y=max(d.y,0.);vec3 c=mix(uHorizon,uSky,1.-pow(1.-y,3.2));float s=max(dot(d,uSunDir),0.);c+=uSunCol*(pow(s,6.)*.10+pow(s,48.)*.22)*(1.-uNight*.85);if(d.y<0.)c=mix(uHorizon,uHorizon*.55,smoothstep(0.,-.4,d.y));return c;}
-void main(){vec3 d=normalize(vD);vec3 c=skyCol(d);float s=max(dot(d,uSunDir),0.);c+=uSunCol*smoothstep(.99935,.9997,s)*14.*(1.-uNight)*(1.-uStorm);
+import*as T from'three';import{U,SKYFN,makeNoise}from'./shared.js';import{clamp,lerp,smooth}from'../core/util.js';
+const SKY=`uniform vec3 uSunDir,uSunCol,uSky,uHorizon;uniform float uNight,uTime,uCloud,uStorm;uniform sampler2D uNoise;varying vec3 vD;
+${SKYFN}
+void main(){vec3 d=normalize(vD);vec3 c=skyBase(d,uSunDir,uSunCol,uSky,uHorizon,uNight);if(d.y<0.)c=mix(uHorizon,uHorizon*.5,smoothstep(0.,-.4,d.y));float s=max(dot(d,uSunDir),0.);
 #ifdef FULL
+c+=uSunCol*smoothstep(.99935,.9998,s)*16.*(1.-uNight)*(1.-uStorm);
 if(uNight>.01&&d.y>0.){vec3 q=d*170.;vec3 iq=floor(q);float r=fract(sin(dot(iq,vec3(12.98,78.23,37.71)))*43758.54);vec3 fq=fract(q)-.5;float tw=.6+.4*sin(uTime*2.+r*80.);c+=vec3(.9,.95,1.)*step(.9965,r)*smoothstep(.32,.0,length(fq))*uNight*tw*2.2*smoothstep(0.,.2,d.y);
-vec3 md=normalize(vec3(-uSunDir.x,-uSunDir.y,-uSunDir.z+.25));float m=dot(d,md);float disc=smoothstep(.99885,.9991,m);vec2 mp=(d.xz-md.xz)*42.;c=mix(c,vec3(.92,.95,1.)*(1.35-.45*vn(mp*2.6)),disc*uNight);c+=vec3(.35,.45,.7)*pow(max(m,0.),160.)*.5*uNight;}
-if(d.y>.015){vec2 p=d.xz/(d.y+.12);float cov=mix(.60,.30,uCloud);vec2 w=vec2(uTime*.004,uTime*.0022);float n=fb(p*1.15+w)+.0;float n2=fb(p*1.15+w+uSunDir.xz*.16);float a=smoothstep(cov,cov+.24,n);float lit=clamp((n-n2)*3.2+.62,0.,1.);vec3 dk=mix(uSky,uHorizon,.55)*mix(.72,.42,uStorm);vec3 lt=mix(vec3(1.)*(uSunCol*.62+uHorizon*.45),vec3(.13,.15,.22),uNight);vec3 cc=mix(dk,lt,lit);c=mix(c,cc,a*smoothstep(.015,.2,d.y)*.92);}
+vec3 md=normalize(vec3(-uSunDir.x,-uSunDir.y,-uSunDir.z+.25));float m=dot(d,md);float disc=smoothstep(.99885,.9991,m);vec2 mp=(d.xz-md.xz)*9.;c=mix(c,vec3(.92,.95,1.)*(1.35-.6*texture2D(uNoise,mp).r),disc*uNight);c+=vec3(.35,.45,.7)*pow(max(m,0.),160.)*.5*uNight;}
+{vec4 k=clouds(uNoise,d,uSunDir,uSunCol,uSky,uHorizon,uNight,uStorm,uCloud,uTime,0.);c=mix(c,k.rgb,k.a);}
+#else
+{vec4 k=clouds(uNoise,d,uSunDir,uSunCol,uSky,uHorizon,uNight,uStorm,uCloud,0.,3.);c=mix(c,k.rgb,k.a*.8);}
 #endif
 gl_FragColor=vec4(c,1.);
 #include <tonemapping_fragment>
@@ -16,13 +16,13 @@ gl_FragColor=vec4(c,1.);
 }`;
 const K=[// h, zenith, horizon, sun, sunI, amb
 [-1,0x16203e,0x2f3d5c,0xa9bce6,1.8,1.6],[-.18,0x1a2648,0x3b4766,0xa6b6e0,1.6,1.5],[-.04,0x2a4078,0xc9785a,0xff9a6c,1.1,1.1],[.06,0x3d64a6,0xf0a878,0xff9a52,2.4,.75],[.2,0x3f7cc4,0xd8d3c4,0xffd29a,3.6,.95],[.5,0x3578c8,0xb4d0e6,0xffefd2,4.3,1.05],[1,0x2f70c4,0xaccde8,0xfff5e2,4.6,1.1]].map(k=>[k[0],new T.Color(k[1]),new T.Color(k[2]),new T.Color(k[3]),k[4],k[5]]);
-export class Sky{constructor(scene,r){this.scene=scene;this.r=r;this.time=9;this.cloud=.35;this.storm=0;this.wx={rain:0,snow:0,fog:0};
-  const u=this.u={uSunDir:U.uSunDir,uSunCol:{value:new T.Color()},uSky:U.uSky,uHorizon:U.uHorizon,uNight:U.uNight,uTime:U.uTime,uCloud:{value:.35},uStorm:{value:0}};
+export class Sky{constructor(scene,r){this.scene=scene;makeNoise();this.under=0;this.r=r;this.time=9;this.cloud=.35;this.storm=0;this.wx={rain:0,snow:0,fog:0};
+  const u=this.u={uSunDir:U.uSunDir,uSunCol:{value:new T.Color()},uSky:U.uSky,uHorizon:U.uHorizon,uNight:U.uNight,uTime:U.uTime,uNoise:U.uNoise,uCloud:{value:.35},uStorm:{value:0}};
   const vs=`varying vec3 vD;void main(){vD=position;vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.);gl_Position=p.xyww;}`;
-  this.mesh=new T.Mesh(new T.SphereGeometry(1,32,20),new T.ShaderMaterial({uniforms:u,vertexShader:vs,fragmentShader:SKY,defines:{OCT:5,FULL:1},side:T.BackSide,depthWrite:false,depthFunc:T.LessEqualDepth,toneMapped:true}));this.mesh.frustumCulled=false;this.mesh.renderOrder=1000;scene.add(this.mesh);
+  this.mesh=new T.Mesh(new T.SphereGeometry(1,32,20),new T.ShaderMaterial({uniforms:u,vertexShader:vs,fragmentShader:SKY,defines:{FULL:1},side:T.BackSide,depthWrite:false,depthFunc:T.LessEqualDepth,toneMapped:true}));this.mesh.frustumCulled=false;this.mesh.renderOrder=1000;scene.add(this.mesh);
   this.sun=new T.DirectionalLight(0xffffff,4);this.sun.castShadow=true;scene.add(this.sun,this.sun.target);this.hemi=new T.HemisphereLight(0xffffff,0x665544,1);scene.add(this.hemi);
   scene.fog=new T.FogExp2(0xaaccee,.0011);
-  this.pm=new T.PMREMGenerator(r);this.es=new T.Scene();this.es.add(new T.Mesh(new T.SphereGeometry(10,24,16),new T.ShaderMaterial({uniforms:u,vertexShader:`varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:SKY,defines:{OCT:2},side:T.BackSide,toneMapped:false})));this.lastE=-9;this.dir=new T.Vector3();this.view=1;this.setShadow(2048,70)}
+  this.pm=new T.PMREMGenerator(r);this.es=new T.Scene();this.es.add(new T.Mesh(new T.SphereGeometry(10,24,16),new T.ShaderMaterial({uniforms:u,vertexShader:`varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:SKY,side:T.BackSide,toneMapped:false})));this.lastE=-9;this.dir=new T.Vector3();this.view=1;this.setShadow(2048,70)}
  setShadow(size,dist){const s=this.sun.shadow;this.sun.castShadow=size>0;if(size){s.mapSize.set(size,size);if(s.map){s.map.dispose();s.map=null}const c=s.camera;c.left=c.bottom=-dist;c.right=c.top=dist;c.near=1;c.far=420;c.updateProjectionMatrix();s.bias=-.0004;s.normalBias=.06*dist/60;s.radius=2.2;this.sd=dist}}
  update(dt,cam,focus,indoor=0){const t=this.time/24*Math.PI*2-Math.PI/2;const el=Math.sin(t);const d=this.dir.set(Math.cos(t)*.86,Math.sin(t),.34+.2*Math.cos(t)).normalize();
   let i=0;while(i<K.length-2&&el>K[i+1][0])i++;const a=K[i],b=K[i+1],f=clamp((el-a[0])/(b[0]-a[0]));const st=this.storm,gr=st*.75;
