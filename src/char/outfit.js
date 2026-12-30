@@ -231,14 +231,16 @@ export function skinMat(l){const c=C(l.skin||'#e0ac88');return M(l.race==='drac'
 function run(mb,b,parts,p){for(const[n,o]of parts)X[n](mb,b,p,o||{})}
 // eq: {head,chest,shoulders,hands,legs,feet} each {s:style,c:[palette]} ; returns geometry
 const LONGH=new Set(['shoulder','long','vlong','wavy','curlylong','half','crownbraid','swept','princess','dread','pony','highpony','braid']);
-export function buildChar(look,eq,lod=2){const b=morph(look,lod>1?2:1);const mb=new MB();mb.covers=[];const E=eq||{};b.longHair=LONGH.has(look.hair);b.hooded=!!E.cp||['hood','deephood','coif'].includes(E.head?.s);
- const hd=E.head&&HEAD[E.head.s];if(E.chest&&CHEST[E.chest.s])run(mb,b,CHEST[E.chest.s],E.chest.c);
- const low=E.chest?Math.min(1,...(CHEST[E.chest.s]||[]).filter(q=>q[0]==='skirt'&&!(q[1].open>.15)).map(q=>q[1].y1??.6)):1,long=low<.36;KNEE=low>.5;SHAFT=low<.45?.24:9;
- bootTop=E.feet?Math.min(SHAFT,TOPS[E.feet.s]||0):0;if(E.legs&&LEGS[E.legs.s]){if(!long)LEGS[E.legs.s](mb,b,E.legs.c);else LEGS.tights(mb,b,[E.legs.c[1]||E.legs.c[0]])}else if(!E.legs)mb.shell(b,[(x,y)=>1.0-y,(x,y,z)=>y-.79-Math.abs(x)*.35],.006,M('weave',look.under||'#e8e0d0'),{});
+// The build runs in short steps so the crowd can be prepared over several frames; KNEE, SHAFT and bootTop are set again after each pause, since another build may have run meanwhile
+export function*buildSteps(look,eq,lod=2){const b=morph(look,lod>1?2:1);yield;const mb=new MB();mb.covers=[];const E=eq||{};b.longHair=LONGH.has(look.hair);b.hooded=!!E.cp||['hood','deephood','coif'].includes(E.head?.s);
+ const hd=E.head&&HEAD[E.head.s];if(E.chest&&CHEST[E.chest.s])for(const q of CHEST[E.chest.s]){run(mb,b,[q],E.chest.c);yield}
+ const low=E.chest?Math.min(1,...(CHEST[E.chest.s]||[]).filter(q=>q[0]==='skirt'&&!(q[1].open>.15)).map(q=>q[1].y1??.6)):1,long=low<.36,sh=low<.45?.24:9,bt=E.feet?Math.min(sh,TOPS[E.feet.s]||0):0;const ctx=()=>{KNEE=low>.5;SHAFT=sh;bootTop=bt};
+ ctx();if(E.legs&&LEGS[E.legs.s]){if(!long)LEGS[E.legs.s](mb,b,E.legs.c);else LEGS.tights(mb,b,[E.legs.c[1]||E.legs.c[0]])}else if(!E.legs)mb.shell(b,[(x,y)=>1.0-y,(x,y,z)=>y-.79-Math.abs(x)*.35],.006,M('weave',look.under||'#e8e0d0'),{});
  if(!(E.chest)&&look.sex===1)mb.shell(b,[(x,y)=>1.40-y,(x,y)=>y-1.24,(x)=>.19-Math.abs(x)],.006,M('weave',look.under||'#e8e0d0'),{});
- if(E.feet&&FEET[E.feet.s])FEET[E.feet.s](mb,b,E.feet.c);if(E.hands&&HANDS[E.hands.s])HANDS[E.hands.s](mb,b,E.hands.c);if(E.shoulders&&SHOULDERS[E.shoulders.s]&&!(E.chest&&(CHEST[E.chest.s]||[]).some(q=>q[0]==='pauldron')))run(mb,b,SHOULDERS[E.shoulders.s],E.shoulders.c);
- let hm=null;if(hd)hm=hd(mb,b,E.head.c)||null;buildHair(mb,b,look,{cover:hm&&hm!=='none'?hm:null,none:hm==='none',noBeard:hm==='none'&&!['jester'].includes(E.head?.s),lod:lod>1?0:1});racial(mb,b,look);
- mb.body(b,skinMat(look),mb.covers);return{geo:mb.geometry(),b}}
+ yield;ctx();if(E.feet&&FEET[E.feet.s])FEET[E.feet.s](mb,b,E.feet.c);yield;ctx();if(E.hands&&HANDS[E.hands.s])HANDS[E.hands.s](mb,b,E.hands.c);if(E.shoulders&&SHOULDERS[E.shoulders.s]&&!(E.chest&&(CHEST[E.chest.s]||[]).some(q=>q[0]==='pauldron')))run(mb,b,SHOULDERS[E.shoulders.s],E.shoulders.c);
+ yield;ctx();let hm=null;if(hd)hm=hd(mb,b,E.head.c)||null;yield;ctx();buildHair(mb,b,look,{cover:hm&&hm!=='none'?hm:null,none:hm==='none',noBeard:hm==='none'&&!['jester'].includes(E.head?.s),lod:lod>1?0:1});yield;racial(mb,b,look);
+ mb.body(b,skinMat(look),mb.covers);yield;return{geo:mb.geometry(),b}}
+export function buildChar(look,eq,lod=2){const g=buildSteps(look,eq,lod);let r;while(!(r=g.next()).done);return r.value}
 export function applyFace(u,l,b){const f=l.sex===1,ey=f?1.687:1.681,my=f?1.614:1.606;const S=(k,d=.5)=>l[k]??d;u.uEye.set(.0365+(S('eyeX')-.5)*.006,ey+(S('eyeY')-.5)*.006,.86+S('eyeS')*.34+(f?.06:0),(S('eyeT')-.45)*1.1);u.uEye2.x=.72+S('eyeO')*.55;u.uEye2.w=l.pupil?1:0;u.uIris.set(l.eye||'#4a7a9a');u.uFx.z=l.eyeGlow||0;u.uFx.w=l.liner??(f?1:0);
  u.uLip.set(my+(S('mouthY')-.5)*.006,.78+S('mouthW')*.44,(l.shadow??0),(S('browT')-.5)*2);u.uHead.set(1,.62+S('lipF')*.76+(f?.12:0),(S('smile')-.5)*2);u.uLipC.set(l.lip||'#a8605a');u.uBrow.set(ey+.0185+(S('browY')-.5)*.008,(l.browW??.5)*2.1*(f?.75:1.05),S('browA')*1.6,.036+(S('browX')-.5)*.008);u.uBrowC.set(l.browC||l.hairC||'#3a2416');
  u.uPaint.set(l.paint||0,l.paintA??1,l.scar||0,l.paintE||0);u.uPaintC.set(l.paintC||'#8a1a1a');u.uShadowC.set(l.shadowC||'#4a2a4a');u.uSkin2.set(S('blush',.35),S('freck',0),S('age',0),BEARDS[l.beard]?.st||0)}
