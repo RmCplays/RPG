@@ -10,11 +10,13 @@ const ih=(x,z)=>{let h=(Math.imul(x+32768,374761393)+Math.imul(z+32768,668265263
 // how much lava shows at a point, 0 to 1 (mirrors the ground shader)
 export function lavaAt(x,z){const a=ctrl(world.ctrlA,x,z,3);if(a<.6)return 0;let lm=ss(.52,.66,vi(x*.019+9.3,z*.019+9.3))*ss(.6,.9,a);if(lm<.01)return 0;normal(x,z,n_);lm*=(1-ss(.1,.22,1-n_.y))*(1-ss(.34,.62,ctrl(world.ctrlB,x,z,0)))*(1-ss(.4,.6,ctrl(world.ctrlB,x,z,1)))*ss(1.1,1.9,height(x,z));return lm*ss(.03,.006,Math.abs(vi(x*.11,z*.11)*.7+vi(x*.41,z*.41)*.3-.5))}
 export class Terrain{constructor(scene,q){this.group=new T.Group();scene.add(this.group);this.levels=[];
-  this.mat=patch(new T.MeshStandardMaterial({roughness:.95,metalness:0}),{key:'terrain',uniforms:{uH:U.uH,uN:U.uN,uCA:U.uCA,uCB:U.uCB,uTi:U.uTi,uGround:U.uGround,uMask:U.uMask,uPlz:U.uPlz,uWet:U.uWet,uTime:U.uTime,uSunDir:U.uSunDir},
+  this.mat=patch(new T.MeshStandardMaterial({roughness:.95,metalness:0}),{key:'terrain',uniforms:{uH:U.uH,uN:U.uN,uCA:U.uCA,uCB:U.uCB,uTi:U.uTi,uGround:U.uGround,uMask:U.uMask,uPlz:U.uPlz,uWet:U.uWet,uSmall:U.uSmall,uCanopy:U.uCanopy,uShd:U.uShd,uTime:U.uTime,uSunDir:U.uSunDir},
    vpars:GLSL_H+`attribute float skirt;varying vec3 vW;`,
    vnormal:`vec4 wp0=modelMatrix*vec4(position,1.);objectNormal=vec3(0.,1.,0.);`,
    vbegin:`float s_=length(modelMatrix[0].xyz);float hh=hAt(ivec2(round((wp0.xz+2048.)*.5)));if(any(greaterThan(abs(wp0.xz),vec2(2048.))))hh=-22.;transformed=vec3(position.x,(hh-skirt*s_*1.6-modelMatrix[3].y)/modelMatrix[1].y,position.z);vW=vec3(wp0.x,hh,wp0.z);`,
-   fpars:`precision highp sampler2DArray;uniform sampler2D uN,uCA,uCB,uTi,uMask;uniform vec4 uPlz[10];uniform sampler2DArray uGround;uniform float uWet,uTime;uniform vec3 uSunDir;varying vec3 vW;float gRough,gLava;vec3 gN;
+   fpars:`precision highp sampler2DArray;uniform sampler2D uSmall,uCanopy;uniform float uShd;
+#define uCamY cameraPosition.y
+uniform sampler2D uN,uCA,uCB,uTi,uMask;uniform vec4 uPlz[10];uniform sampler2DArray uGround;uniform float uWet,uTime;uniform vec3 uSunDir;varying vec3 vW;float gRough,gLava;vec3 gN;
     float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
     float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
     float ih(vec2 p){uvec2 q=uvec2(ivec2(p)+32768);uint h=q.x*374761393u+q.y*668265263u;h=(h^(h>>13u))*1274126177u;h^=h>>16u;return float(h&65535u)/65535.;}
@@ -36,7 +38,7 @@ export class Terrain{constructor(scene,q){this.group=new T.Group();scene.add(thi
     LAY(wc,6.,.36) LAY(wp,8.,.31) c.rgb*=mix(1.,.80,max(wc,wp)); {float g=smoothstep(.55,.78,vn(vW.xz*.45)*.6+vn(vW.xz*1.7)*.4)*max(wc,wp)*(1.-core*.75);c.rgb=mix(c.rgb,c.rgb*vec3(.62,.78,.42),g);c.rgb*=mix(1.,.80+.34*vn(vW.xz*.19),max(wc,max(wp,wr)));}
     c.rgb*=1.-.42*smoothstep(.45,1.,mk.y)*(1.-max(wc,wp)*.4);
     float pud=(1.-smoothstep(.20,.27,vn(vW.xz*.13+2.)+jn*.10+slope*3.-uWet*.22))*max(wr,wc*.5*uWet)*core*(1.-far*.6);
-    float sh=smoothstep(2.2,.4,vW.y);c.rgb*=mix(1.,.62,sh);if(vW.y<0.)c.rgb*=mix(vec3(1.),vec3(.45,.72,.75),smoothstep(0.,-7.,vW.y));
+    float sh=smoothstep(2.2,.4,vW.y);c.rgb*=mix(1.,.62,sh);if(vW.y<0.){c.rgb*=mix(vec3(1.),vec3(.62,.80,.78),smoothstep(0.,-9.,vW.y));if(uCamY<0.){float c1=texture2D(uSmall,vW.xz*.17+uTime*.035).z,c2=texture2D(uSmall,vW.zx*.21-uTime*.029).z;c.rgb*=.86+smoothstep(.55,1.05,c1+c2*.72)*2.6*exp(vW.y*.11)*(1.-smoothstep(18.,60.,dist));}}
     c.rgb*=mix(1.,.72,uWet*(1.-wn));gRough=mix(.96,.45,uWet*(1.-wn)*.8);gRough=mix(gRough,.55,sh*.8);gRough=mix(gRough,.72,wn);if(pud>.01){float wet=smoothstep(.0,.5,pud);c.rgb*=mix(1.,.50,wet);gRough=mix(gRough,.10,smoothstep(.35,.8,pud));}
     c.rgb*=mix(.62,1.,nt.z);c.rgb*=1.-.30*ti.a*far;diffuseColor.rgb=c.rgb;
     {float lm=smoothstep(.52,.66,vi(vW.xz*.019+9.3))*smoothstep(.6,.9,a.a)*(1.-smoothstep(.10,.22,slope))*(1.-wr)*(1.-wc)*smoothstep(1.1,1.9,vW.y);gLava=0.;if(lm>.01){float q=abs(vi(vW.xz*.11)*.7+vi(vW.xz*.41)*.3-.5);gLava=lm*smoothstep(.030,.006,q);diffuseColor.rgb*=1.-.55*lm*smoothstep(.09,.03,q);}}
@@ -45,7 +47,8 @@ export class Terrain{constructor(scene,q){this.group=new T.Group();scene.add(thi
     float e=c.a;vec3 dpx=dFdx(vW),dpy=dFdy(vW);float hx=dFdx(e),hy=dFdy(e);vec3 r1=cross(dpy,N),r2_=cross(N,dpx);float det=dot(dpx,r1);vec3 g=sign(det)*(hx*r1+hy*r2_);vec3 q_=abs(det)*N-g*.07*(1.-far);float ql=dot(q_,q_);gN=ql>1e-18?q_*inversesqrt(ql):N;}
     #endif
     }`,
-   fnormal:`normal=normalize((viewMatrix*vec4(gN,0.)).xyz);`,frough:`roughnessFactor=gRough;`,femis:`totalEmissiveRadiance+=vec3(3.2,.62,.06)*gLava*(.75+.25*sin(uTime*1.1+vW.x*.3+vW.z*.21));`});
+   fnormal:`normal=normalize((viewMatrix*vec4(gN,0.)).xyz);`,
+   flight:`{float d_=length(vViewPosition),k_=smoothstep(uShd*.72,uShd*1.15,d_);if(k_>.01){vec2 o_=uSunDir.xz/max(uSunDir.y,.16),q_=(vW.xz+2048.)/4096.;float s_=(texture2D(uCanopy,q_+o_*5./4096.).r*.6+texture2D(uCanopy,q_+o_*9.5/4096.).r*.75);s_=max(s_,max(texture2D(uCanopy,q_+o_*2.5/4096.).g,texture2D(uCanopy,q_+o_*6./4096.).g));reflectedLight.directDiffuse*=1.-min(s_,.92)*k_;}}`,frough:`roughnessFactor=gRough;`,femis:`totalEmissiveRadiance+=vec3(3.2,.62,.06)*gLava*(.75+.25*sin(uTime*1.1+vW.x*.3+vW.z*.21));`});
   this.setQuality(q||{})}
  setQuality({levels=7,seg=64,bump=true}={}){this.mat.defines={...(this.mat.defines||{})};if(bump)this.mat.defines.TBUMP=1;else delete this.mat.defines.TBUMP;this.mat.needsUpdate=true;if(this.levels.length)return;
   // nested grids: each level = 4x4 blocks of B quads; inner 2x2 is skipped for outer levels

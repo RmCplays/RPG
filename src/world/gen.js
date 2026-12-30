@@ -38,7 +38,7 @@ const wt=new Float32Array(7);
 export function biomeWeights(x,z,out=wt){const wx=x+120*n2.fbm(x/380,z/380,3),wz=z+120*n2.fbm(x/380+50,z/380+9,3);let s=0;for(let i=0;i<7;i++){const b=BIOMES[i],d=Math.hypot(wx-b.x,wz-b.z)/b.r;const w=Math.exp(-d*d*5.2);out[i]=w;s+=w}for(let i=0;i<7;i++)out[i]/=s||1;return out}
 export function biomeAt(x,z){const w=biomeWeights(x,z);let m=0;for(let i=1;i<7;i++)if(w[i]>w[m])m=i;return m}
 const segD=(px,pz,ax,az,bx,bz)=>{const dx=bx-ax,dz=bz-az,t=clamp(((px-ax)*dx+(pz-az)*dz)/(dx*dx+dz*dz||1));return[Math.hypot(px-ax-dx*t,pz-az-dz*t),t]};
-function catmull(P,step){const o=[];for(let i=0;i<P.length-1;i++){const a=P[Math.max(0,i-1)],b=P[i],c=P[i+1],d=P[Math.min(P.length-1,i+2)],n=Math.ceil(Math.hypot(c[0]-b[0],c[1]-b[1])/step);for(let k=0;k<n;k++){const t=k/n,t2=t*t,t3=t2*t;o.push([0,1].map(j=>.5*(2*b[j]+(c[j]-a[j])*t+(2*a[j]-5*b[j]+4*c[j]-d[j])*t2+(3*b[j]-a[j]-3*c[j]+d[j])*t3)))}}o.push(P[P.length-1]);return o}
+export function catmull(P,step){const o=[];for(let i=0;i<P.length-1;i++){const a=P[Math.max(0,i-1)],b=P[i],c=P[i+1],d=P[Math.min(P.length-1,i+2)],n=Math.ceil(Math.hypot(c[0]-b[0],c[1]-b[1])/step);for(let k=0;k<n;k++){const t=k/n,t2=t*t,t3=t2*t;o.push([0,1].map(j=>.5*(2*b[j]+(c[j]-a[j])*t+(2*a[j]-5*b[j]+4*c[j]-d[j])*t2+(3*b[j]-a[j]-3*c[j]+d[j])*t3)))}}o.push(P[P.length-1]);return o}
 // poiH: fixed heights of the points of interest, so bases already built on plots stay on the ground when the relief changes
 export async function generate(progress=()=>{},poiH=null){
  const G=new Float32Array(GN*GN),half=WS/2;const rivD=new Float32Array(GN*GN).fill(1e9);
