@@ -12,7 +12,7 @@ export function leafMat2(){if(lm)return lm;lm=new T.MeshStandardMaterial({map:te
  #endif
  vLf=9.;
  #ifndef UNDER
- if(lodk>.5){float k=smoothstep(uLod.x,uLod.x+uLod.y,distance(ip,uCam));vLf=lodk<1.5?1.-k:-1.+k;}
+ if(lodk>.5){float k=smoothstep(uLod.x,uLod.x+uLod.y,distance(ip,uCam));vLf=lodk<1.5?1.-k:(k>.999?9.:-1.+k);}
  #endif
  vIH=fract(sin(floor(ip.x*3.)*12.9898+floor(ip.z*3.)*78.233)*43758.5453);float ph=ip.x*.13+ip.z*.17;transformed.x+=sin(uTime*1.3+ph)*.05*sw*sw*uWind.x+sin(uTime*3.7+position.y*2.+position.x*3.+ph)*.03*uWind.z;transformed.z+=cos(uTime*1.1+ph)*.04*sw*sw*uWind.x+cos(uTime*3.3+position.z*3.+ph)*.025*uWind.z;transformed.y+=sin(uTime*2.9+position.x*2.3+position.z*2.7+ph)*.018*uWind.z;}`+SNOW.vbegin,
  fpars:SNOW.fpars+'uniform vec3 uAmb;varying float vIH,vLf;',
@@ -39,7 +39,7 @@ function conifer(o){const mk=lod=>{const r=rng(o.seed*571+3),b=new Bld(),L=new L
    // the branch texture runs left to right, so the card is laid along the branch
    const o_=L.p.length/3,w=l*(lo?1.0:.80),px=P[Math.min(4,t*5|0)].x,pz=P[Math.min(4,t*5|0)].z;for(const[s,f,u,v]of[[-1,0,.004,.996],[-1,1,.496,.996],[1,1,.496,.504],[1,0,.004,.504]]){const x=px+ax.x*l*f+sd.x*w/2*s,yy=y+ax.y*l*f+sd.y*w/2*s-(f&&!lo?.10*l:0)*Math.abs(s)*.6,z=pz+ax.z*l*f+sd.z*w/2*s;L.p.push(x,yy,z);let nx=x-C.x,ny=.55*o.w+(yy-y)*.5,nz=z-C.z;const q_=Math.hypot(nx,ny,nz)||1;L.n.push(nx/q_,ny/q_,nz/q_);L.u.push(u,v);const sh=(f?1.08:.48)*kk*(.74+.32*t);L.c.push(tn[0]*sh,tn[1]*sh,tn[2]*sh)}L.ix.push(o_,o_+1,o_+2,o_,o_+2,o_+3)}}const out=b.parts();out.push({geo:L.geo(),mat:leafMat2()});return out};return[mk(0),mk(1)]}
 const green=(a,b)=>(h)=>[lerp(a[0],b[0],h),lerp(a[1],b[1],h),lerp(a[2],b[2],h)];
-export function buildTrees(N){const tag=(L,k)=>L.forEach(p=>{if(p.mat===lm)p.geo.setAttribute('lodk',new T.BufferAttribute(new Float32Array(p.geo.attributes.position.count).fill(k),1))});const set=(n,[a,b])=>{if(/Tree|Pine/.test(n)){tag(a,1);tag(b,2)}N[n]=a;N[n+'_L1']=b};const G1=green([.60,.70,.56],[.84,.84,.60]),G2=green([.52,.62,.46],[.78,.76,.48]);const round=t=>.55+.62*Math.sin(Math.PI*clamp(t*.86+.10));
+export function buildTrees(N){const set=(n,[a,b])=>{N[n]=a;N[n+'_L1']=b};const G1=green([.60,.70,.56],[.84,.84,.60]),G2=green([.52,.62,.46],[.78,.76,.48]);const round=t=>.55+.62*Math.sin(Math.PI*clamp(t*.86+.10));
  // broad oaks, ash, birch-like and young trees
  set('CommonTree_1',grow({seed:1,h:11,w:4.3,r:.36,b1:13,b2:4,cs:.30,cards:430,cz:1.75,leaf:0,shape:round,tint:G1}));
  set('CommonTree_2',grow({seed:2,h:13.5,w:3.7,r:.33,b1:15,b2:4,cs:.28,cards:430,cz:1.65,leaf:[0,1],shape:round,tint:G2,a0:1.0,a1:.4,up:.16}));
@@ -65,3 +65,6 @@ export function buildTrees(N){const tag=(L,k)=>L.forEach(p=>{if(p.mat===lm)p.geo
  N.Wheat_1=(()=>{const r=rng(5),b=new Bld();for(let i=0;i<9;i++){const a=r()*TAU,x=(r()-.5)*.4,z=(r()-.5)*.4,h=.75+.25*r(),w=.02,c=Math.cos(a),s=Math.sin(a),lx=(r()-.5)*.25,lz=(r()-.5)*.25,k=.8+.4*r();b.tint=[1.25*k,1.05*k,.55*k];for(const[W,y0,y1]of[[w*.5,0,h*.8],[w*1.7,h*.72,h]]){const P=(u,y)=>[x+u*c+lx*y*y,y,z-u*s+lz*y*y];const g=[P(-W,y0),P(W,y0),P(W*.6,y1),P(-W*.6,y1)];b.q(g[0],g[1],g[2],g[3],14,{});b.q(g[1],g[0],g[3],g[2],14,{})}}return b.parts()})();
  {const L=new Leaves(),r=rng(77),C={x:0,y:-.2,z:0,r:.9,ry:.9};for(let i=0;i<9;i++){const a=i/9*TAU+r()*.4,l=.62+.28*r(),e=.75+.35*r(),sd=V(Math.cos(a),0,-Math.sin(a)),k=.8+.4*r(),w=l*.42;const p=(f)=>V(Math.sin(a)*Math.cos(e)*l*f,Math.sin(e)*l*f-.62*l*f*f,Math.cos(a)*Math.cos(e)*l*f);const row=[0,.5,1].map(f=>{const q=p(f),o=L.p.length/3;for(const s of[-1,1]){L.p.push(q.x+sd.x*w/2*s,q.y-.05*f,q.z+sd.z*w/2*s);L.n.push(Math.sin(a)*.4,.9,Math.cos(a)*.4);L.u.push(.004+.492*f,s<0?.996:.504);const c=(f?.75+.5*f:.45)*k;L.c.push(1.0*c,1.22*c,.62*c)}return o});for(const o of[row[0],row[1]])L.ix.push(o,o+1,o+3,o,o+3,o+2)}N.Fern_S=[{geo:L.geo(),mat:leafMat2()}]}
  for(const[k,n]of[[1,5],[2,2]]){const b=new Bld(),r=rng(k*9);for(let i=0;i<n;i++){const s=(k===1?.05:.17)+.09*r()*k;b.tint=[.92,.90,.86].map(v=>v*(.8+.35*r()));b.blob(15,s*1.3,s*.85,s,(r()-.5)*.6*k,-s*.25,(r()-.5)*.6*k,r()*9,7,3)}N['Stone_'+k]=b.parts()}}
+
+// same leaves with a mark that says which detail level they belong to (the shader fades one into the other)
+export const lodTag=(L,k)=>L.map(p=>{if(p.mat!==lm)return p;const g=new T.BufferGeometry();for(const n in p.geo.attributes)g.setAttribute(n,p.geo.attributes[n]);g.setIndex(p.geo.index);g.setAttribute('lodk',new T.BufferAttribute(new Float32Array(g.attributes.position.count).fill(k),1));return{...p,geo:g}});
