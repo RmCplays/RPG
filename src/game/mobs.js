@@ -59,6 +59,7 @@ export class Mob{
   else if(this.char){const two=TWOH.has(this.wt);if(r<.22&&!E)a={k:'mel',h:.85,d:1.5,an:'a3',mul:1.7,arc:110,heavy:1,kb:6,lsp:3};else if(r<.62)a={k:'mel',h:two?.62:.5,d:two?1.15:.95,an:'a1',mul:1,arc:140,lsp:2.6,chain:r<.45};else a={k:'mel',h:two?.62:.5,d:two?1.15:.95,an:'a2',mul:1,arc:140,lsp:2.6}}
   else if(c==='golem'||c==='dragon')a={k:'mel',h:.9,d:1.7,an:'m1',mul:1.3,arc:150,kb:9,slam:c==='golem',lsp:0};
   else if(c==='slime')a={k:'mel',h:.6,d:1.2,an:'m1',mul:1,arc:140,lsp:4,hop:4};
+  else if(c==='bear')a={k:'mel',h:.62,d:1.3,an:'m'+(r<.5?1:2),mul:1,arc:130,lsp:2.4,kb:4};
   else a={k:'mel',h:.42,d:.95,an:'m'+(r<.5?1:2),mul:1,arc:120,lsp:c==='wolf'||c==='boar'?6:3,hop:c==='wolf'?3:0};
   a.h*=slowq;a.t=0;this.atkS=a;this.state='atk';if(a.an!=='aim')this.act(a.an,a.h*(this.char&&(a.an==='a1'||a.an==='a2')?1.25:1.7));else{this.an='aim';this.ac=(this.ac+1)&255}if(a.heavy||a.big||a.slam)this.glint();if(a.slam)this.warn=G.fx.ring({x:t.pos.x,y:t.pos.y,z:t.pos.z,r:3.4,c:'#ff5030',l:a.h,mode:1})}
  glint(){const q=v0.set(this.pos.x+Math.sin(this.yaw)*.4,this.pos.y+this.h*.85,this.pos.z+Math.cos(this.yaw)*.4);G.fx.p(true,q.x,q.y,q.z,{c:'#ff4030',s:.55*Math.max(1,this.size*.8),l:.4,ty:4});synth('click',{p:this.pos,v:.8})}
