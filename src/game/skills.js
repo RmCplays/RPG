@@ -1,5 +1,5 @@
 // One executor for every class skill, driven by its data (kind, element, radius...)
-import*as T from'three';import{G}from'./ctx.js';import{EL}from'../data/defs.js';import{UPPER}from'../char/rig.js';import{sweep,area,shoot,zone,foes,hurt,bolt,addStatus}from'./combat.js';import{groundY,ray}from'../world/phys.js';import{height}from'../world/gen.js';import{sfx,synth}from'../core/audio.js';import{clamp,TAU,angDiff,bus}from'../core/util.js';import{set}from'../core/settings.js';
+import*as T from'three';import{G}from'./ctx.js';import{trace}from'./contact.js';import{EL}from'../data/defs.js';import{UPPER}from'../char/rig.js';import{sweep,area,shoot,zone,foes,hurt,bolt,addStatus}from'./combat.js';import{groundY,ray}from'../world/phys.js';import{height}from'../world/gen.js';import{sfx,synth}from'../core/audio.js';import{clamp,TAU,angDiff,bus}from'../core/util.js';import{set}from'../core/settings.js';
 const V=T.Vector3,v0=new V(),v1=new V();
 const snd=el=>({fire:'fire',ice:'ice',light:'light',holy:'holy',shadow:'shadow',nature:'heal',wind:'whoosh',arcane:'arrow',poison:'shadow',blood:'shadow',earth:'boom'})[el]||'whoosh';
 const mag=a=>a.st?.main==='matk';
@@ -22,7 +22,7 @@ export function cast(a,S,mul=1,t=null,fake=false){const el=S.el||'phys',C=EL[el]
  case'heal':case'summon':case'stealth':{k.d=.55;k.rel=.2;k.slow=.5;act(a,'Spell_Simple_Shoot',{mask:UPPER,speed:.8,in:.06});break}
  case'flurry':{k.d=S.n*.1+.15;k.tick=.1;k.root=1;a.inv=Math.max(a.inv||0,k.d+.1);k.ox=p.x;k.oz=p.z;break}}}
 const dir=(a,k,o)=>{if(a.aimDir)return a.aimDir(o,k.t&&!k.t.dead?k.t:null,v1);if(k.t&&!k.t.dead)return v1.set(k.t.pos.x-o.x,k.t.pos.y+k.t.h*.6-o.y,k.t.pos.z-o.z).normalize();return v1.set(Math.sin(a.yaw),0,Math.cos(a.yaw))};
-export function skillStep(a,dt){const k=a.sk;if(!k)return;const S=k.S,p=a.pos,el=S.el||'phys',C=EL[el],f=k.fake;k.tm+=dt;const o=k.o;const hitA=(x,y,z,r,e={})=>f?0:area(a,x,y,z,r,{...o,...e});const end=()=>{a.sk=null;a.endTrail&&a.endTrail()};const tr=()=>{if(a.tr){const L=(a.st?.reach||2.5)*.62;a.char.tip(L*.35,v0);a.char.tip(L,v1);a.tr.push(v0,v1,G.time)}};
+export function skillStep(a,dt){const k=a.sk;if(!k)return;const S=k.S,p=a.pos,el=S.el||'phys',C=EL[el],f=k.fake;k.tm+=dt;const o=k.o;const hitA=(x,y,z,r,e={})=>f?0:area(a,x,y,z,r,{...o,...e});const end=()=>{a.sk=null;a.endTrail&&a.endTrail()};const tr=()=>{if(a.tr)trace(a,a.tr)};
  if(k.rel&&k.tm>=k.rel&&!k.rd){k.rd=1;k.now=1}else k.now=0;
  switch(S.k){
  case'melee':tr();if(k.tm>=k.h&&k.tm<k.h+.16){if(!f)sweep(a,{...o,rng:S.rng*(a.char?.size||1),arc:S.arc,kb:S.kb??3,lift:S.kb>8?4:1},k.done);if(!k.x){k.x=1;if(S.sl){const Q={x:p.x,y:p.y+1.1,z:p.z};G.fx.slash(Q,a.yaw,{r:S.rng*1.1,roll:S.sl>1?.7:.12,c:el==='phys'?'#ff6a50':C,l:.32});if(S.sl>1)G.fx.slash(Q,a.yaw,{r:S.rng*1.1,roll:-.7,d:-1,c:C,l:.32})}const q={x:p.x+Math.sin(a.yaw)*1.4,y:p.y+1.1,z:p.z+Math.cos(a.yaw)*1.4};if(el!=='phys')G.fx.impact(q,el,1.1);G.fx.ring({x:p.x,y:p.y,z:p.z,r:S.rng,c:C,l:.35,grow:1,mode:0});synth(snd(el),{p,v:.6});G.fx.shake(.2)}}break;
