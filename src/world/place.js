@@ -62,7 +62,7 @@ function camp(p){const r=rng(p.x*31+p.z),y=p.h,R=p.r,big={x:p.x,z:p.z};const at=
  if(['bandit','goblin','orc','skeleton','cult','ruin'].includes(p.kind))places.camps.push({id:p.id,kind:p.kind,x:p.x,y,z:p.z,r:R,lvl:p.lvl})}
 import{defineArena,buildArena,inArena}from'./arena.js';import{defineIsles,buildIsles}from'./isles.js';export const getS=()=>S;
 const TREES={common:['CommonTree_1','CommonTree_2','CommonTree_3','CommonTree_4','CommonTree_5'],pinecommon:['Pine_1','Pine_2','CommonTree_3','CommonTree_2','Pine_4','Pine_5'],twisted:['TwistedTree_1','TwistedTree_2','TwistedTree_3','TwistedTree_4','TwistedTree_5','CommonTree_1'],pine:['Pine_1','Pine_2','Pine_3','Pine_4','Pine_5'],dead:['DeadTree_1','DeadTree_2','DeadTree_3','DeadTree_4','DeadTree_5'],swamp:['DeadTree_1','CommonTree_4','DeadTree_2','CommonTree_2','DeadTree_4']};
-const TS={T:.62,P:1.25,C:1.1,D:.72};const ORES=[['copper',0,12],['iron',4,26],['silver',14,36],['gold',22,46],['mithril',30,54],['ruby',36,60],['obsidian',42,60]];
+const TS={T:1,P:1,C:1,D:1};const ORES=[['copper',0,12],['iron',4,26],['silver',14,36],['gold',22,46],['mithril',30,54],['ruby',36,60],['obsidian',42,60]];
 const n3=new T.Vector3();
 // flower meadows, fern beds, cacti and palms: decorative clusters per cell
 function patches(cx,cz,CS){const X0=cx*CS,Z0=cz*CS;const id=(k,s)=>hash2(cx*57+k*13+s*101,cz*83+k*7+s*37);

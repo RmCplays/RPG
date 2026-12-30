@@ -6,7 +6,7 @@ export const loadGLB=p=>gltf.loadAsync(url(p));
 export async function fetchBin(p,on){const r=await fetch(url(p));if(!r.ok)throw Error(p+' '+r.status);const len=+r.headers.get('content-length')||0;if(!r.body||!len)return r.arrayBuffer();const rd=r.body.getReader(),c=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;c.push(value);n+=value.length;on&&on(n/len)}const o=new Uint8Array(n);let k=0;for(const x of c){o.set(x,k);k+=x.length}return o.buffer}
 export const gunzip=async b=>new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 const toF=(a,n)=>{const c=a.count,o=new Float32Array(c*n);for(let i=0;i<c;i++)for(let k=0;k<n;k++)o[i*n+k]=a.getComponent(i,k);return new T.BufferAttribute(o,n)};
-const SNOW={uniforms:{uAmb:U.uAmb,uCA:U.uCA,uWet:U.uWet,uTime:U.uTime,uWind:U.uWind,uSunDir:U.uSunDir,uSunCol:U.uSunCol},
+export const SNOW={uniforms:{uAmb:U.uAmb,uCA:U.uCA,uWet:U.uWet,uTime:U.uTime,uWind:U.uWind,uSunDir:U.uSunDir,uSunCol:U.uSunCol},
  vpars:'varying vec3 vWp;varying vec3 vWn;uniform float uTime;uniform vec3 uWind;',
  vbegin:`vec4 wp_=vec4(transformed,1.);vec3 wn_=objectNormal;
  #ifdef USE_INSTANCING
@@ -14,7 +14,7 @@ const SNOW={uniforms:{uAmb:U.uAmb,uCA:U.uCA,uWet:U.uWet,uTime:U.uTime,uWind:U.uW
  #endif
  wp_=modelMatrix*wp_;vWp=wp_.xyz;vWn=normalize(mat3(modelMatrix)*wn_);`,
  fpars:'uniform sampler2D uCA;uniform float uWet,uTime;uniform vec3 uSunDir,uSunCol;varying vec3 vWp;varying vec3 vWn;float snowA;'};
-const snowF=k=>`{vec2 u=(vWp.xz+2048.)/4096.;snowA=(abs(vWp.x)<2048.&&vWp.y>-50.)?smoothstep(.35,.7,texture2D(uCA,u).b)*smoothstep(${k},.85,normalize(vWn).y):0.;diffuseColor.rgb=mix(diffuseColor.rgb*mix(1.,.78,uWet),vec3(.86,.91,.97),snowA);}`;
+export const snowF=k=>`{vec2 u=(vWp.xz+2048.)/4096.;snowA=(abs(vWp.x)<2048.&&vWp.y>-50.)?smoothstep(.35,.7,texture2D(uCA,u).b)*smoothstep(${k},.85,normalize(vWn).y):0.;diffuseColor.rgb=mix(diffuseColor.rgb*mix(1.,.78,uWet),vec3(.86,.91,.97),snowA);}`;
 const ROCKF=`{vec4 q_=texture2D(uCA,(vWp.xz+2048.)/4096.);float l_=dot(diffuseColor.rgb,vec3(.3,.5,.2));vec3 g_=mix(vec3(l_),diffuseColor.rgb,.3)*vec3(1.06,1.,.93)*2.1+.012;g_=mix(g_,(l_*1.6+.10)*vec3(1.3,.98,.62)*1.5,smoothstep(.3,.7,q_.g));g_=mix(g_,(l_*1.2+.015)*vec3(1.05,.9,.86),smoothstep(.3,.7,q_.a));float ms=smoothstep(.55,.95,normalize(vWn).y)*(1.-smoothstep(.2,.5,q_.g+q_.a+q_.b));diffuseColor.rgb=mix(g_,vec3(.13,.19,.05)*(.7+l_*4.),ms*.55);}`;
 const BARK='{float l_=dot(diffuseColor.rgb,vec3(.4,.45,.15));diffuseColor.rgb=mix(vec3(l_)*vec3(1.25,.95,.7),diffuseColor.rgb,.35)*1.45;}';
 export function kitMat(m){const bk=/Bark/.test(m.name),rk=m.name==='Rocks';m.envMapIntensity=1;if(m.name.includes('RoundTiles'))m.roughness=.85;m.side=T.FrontSide;return patch(m,{key:rk?'rock':bk?'bark':m.userData.tl?'kittl':'kit',...SNOW,...(m.userData.tl?{fpars:SNOW.fpars+'uniform vec3 uAmb;',femis:'totalEmissiveRadiance+=diffuseColor.rgb*(uSunCol*.14+uAmb*.35);'}:{}),fcolor:(rk?ROCKF:bk?BARK:'')+snowF('.45')})}
