@@ -2,17 +2,21 @@
 import*as T from'three';import{U,patch}from'./shared.js';import{SNOW,snowF,url}from'../core/assets.js';import{bmat,Bld}from'./bmat.js';import{rng,TAU,lerp,clamp}from'../core/util.js';
 let lm=null,tex=null;
 export async function loadLeaves(an=4){const i=new Image();i.src=url('leaf.webp');await i.decode();tex=new T.Texture(i);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=an;tex.generateMipmaps=true;tex.minFilter=T.LinearMipmapLinearFilter;tex.needsUpdate=true;tex.flipY=false}
-export function leafMat2(){if(lm)return lm;lm=new T.MeshStandardMaterial({map:tex,vertexColors:true,side:T.DoubleSide,alphaTest:.4,roughness:1,metalness:0});lm.name='Leaf2';lm.envMapIntensity=.45;return patch(lm,{key:'leaf2',uniforms:{...SNOW.uniforms,uAmb:U.uAmb},
- vpars:SNOW.vpars+'varying float vIH;',vbegin:`{float sw=clamp(position.y*.09,0.,1.5);vec3 ip=vec3(0.);
+export function leafMat2(){if(lm)return lm;lm=new T.MeshStandardMaterial({map:tex,vertexColors:true,side:T.DoubleSide,alphaTest:.4,roughness:1,metalness:0});lm.name='Leaf2';lm.envMapIntensity=.45;return patch(lm,{key:'leaf2',uniforms:{...SNOW.uniforms,uAmb:U.uAmb,uLod:U.uLod,uCam:U.uCam},
+ vpars:SNOW.vpars+'varying float vIH,vLf;attribute float lodk;uniform vec2 uLod;uniform vec3 uCam;',vbegin:`{float sw=clamp(position.y*.09,0.,1.5);vec3 ip=vec3(0.);
  #ifdef USE_INSTANCING
  ip=instanceMatrix[3].xyz;
  #endif
  #ifdef UNDER
  ip=uPl.xyz;
  #endif
+ vLf=9.;
+ #ifndef UNDER
+ if(lodk>.5){float k=smoothstep(uLod.x,uLod.x+uLod.y,distance(ip,uCam));vLf=lodk<1.5?1.-k:-1.+k;}
+ #endif
  vIH=fract(sin(floor(ip.x*3.)*12.9898+floor(ip.z*3.)*78.233)*43758.5453);float ph=ip.x*.13+ip.z*.17;transformed.x+=sin(uTime*1.3+ph)*.05*sw*sw*uWind.x+sin(uTime*3.7+position.y*2.+position.x*3.+ph)*.03*uWind.z;transformed.z+=cos(uTime*1.1+ph)*.04*sw*sw*uWind.x+cos(uTime*3.3+position.z*3.+ph)*.025*uWind.z;transformed.y+=sin(uTime*2.9+position.x*2.3+position.z*2.7+ph)*.018*uWind.z;}`+SNOW.vbegin,
- fpars:SNOW.fpars+'uniform vec3 uAmb;varying float vIH;',
- fcolor:`{float cd=length(vViewPosition);if(cd<2.6){float q=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))));if(q>smoothstep(.5,2.6,cd))discard;}vec2 px=vMapUv*1024.;float ml=max(0.,.5*log2(max(dot(dFdx(px),dFdx(px)),dot(dFdy(px),dFdy(px)))));diffuseColor.a*=1.+ml*.32;float a_=diffuseColor.a;diffuseColor.rgb*=mix(vec3(.88,.96,.86),vec3(1.18,1.06,.86),vIH);diffuseColor.rgb*=.84+.32*fract(sin(floor(vWp.x*.05)*12.9+floor(vWp.z*.05)*78.2)*4375.5);}`+snowF('.12'),
+ fpars:SNOW.fpars+'uniform vec3 uAmb;varying float vIH,vLf;',
+ fcolor:`{if(vLf<1.){float q=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))));if(vLf>=0.?q>vLf:q<-vLf)discard;}float cd=length(vViewPosition);if(cd<2.6){float q=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))));if(q>smoothstep(.5,2.6,cd))discard;}vec2 px=vMapUv*1024.;float ml=max(0.,.5*log2(max(dot(dFdx(px),dFdx(px)),dot(dFdy(px),dFdy(px)))));diffuseColor.a*=1.+ml*.32;float a_=diffuseColor.a;diffuseColor.rgb*=mix(vec3(.88,.96,.86),vec3(1.18,1.06,.86),vIH);diffuseColor.rgb*=.84+.32*fract(sin(floor(vWp.x*.05)*12.9+floor(vWp.z*.05)*78.2)*4375.5);}`+snowF('.12'),
  fnormal:`normal=normalize(vNormal);`,
  fend:`{vec3 V=normalize(cameraPosition-vWp);float b=pow(max(dot(-V,uSunDir),0.),3.);gl_FragColor.rgb+=diffuseColor.rgb*uSunCol*(b*.20+.02)*vec3(1.1,1.1,.62)*(1.-snowA);gl_FragColor.rgb+=diffuseColor.rgb*uAmb*.09*(1.-snowA);}`})}
 class Leaves{constructor(){this.p=[];this.n=[];this.u=[];this.c=[];this.ix=[]}
@@ -35,7 +39,7 @@ function conifer(o){const mk=lod=>{const r=rng(o.seed*571+3),b=new Bld(),L=new L
    // the branch texture runs left to right, so the card is laid along the branch
    const o_=L.p.length/3,w=l*(lo?1.0:.80),px=P[Math.min(4,t*5|0)].x,pz=P[Math.min(4,t*5|0)].z;for(const[s,f,u,v]of[[-1,0,.004,.996],[-1,1,.496,.996],[1,1,.496,.504],[1,0,.004,.504]]){const x=px+ax.x*l*f+sd.x*w/2*s,yy=y+ax.y*l*f+sd.y*w/2*s-(f&&!lo?.10*l:0)*Math.abs(s)*.6,z=pz+ax.z*l*f+sd.z*w/2*s;L.p.push(x,yy,z);let nx=x-C.x,ny=.55*o.w+(yy-y)*.5,nz=z-C.z;const q_=Math.hypot(nx,ny,nz)||1;L.n.push(nx/q_,ny/q_,nz/q_);L.u.push(u,v);const sh=(f?1.08:.48)*kk*(.74+.32*t);L.c.push(tn[0]*sh,tn[1]*sh,tn[2]*sh)}L.ix.push(o_,o_+1,o_+2,o_,o_+2,o_+3)}}const out=b.parts();out.push({geo:L.geo(),mat:leafMat2()});return out};return[mk(0),mk(1)]}
 const green=(a,b)=>(h)=>[lerp(a[0],b[0],h),lerp(a[1],b[1],h),lerp(a[2],b[2],h)];
-export function buildTrees(N){const set=(n,[a,b])=>{N[n]=a;N[n+'_L1']=b};const G1=green([.60,.70,.56],[.84,.84,.60]),G2=green([.52,.62,.46],[.78,.76,.48]);const round=t=>.55+.62*Math.sin(Math.PI*clamp(t*.86+.10));
+export function buildTrees(N){const tag=(L,k)=>L.forEach(p=>{if(p.mat===lm)p.geo.setAttribute('lodk',new T.BufferAttribute(new Float32Array(p.geo.attributes.position.count).fill(k),1))});const set=(n,[a,b])=>{if(/Tree|Pine/.test(n)){tag(a,1);tag(b,2)}N[n]=a;N[n+'_L1']=b};const G1=green([.60,.70,.56],[.84,.84,.60]),G2=green([.52,.62,.46],[.78,.76,.48]);const round=t=>.55+.62*Math.sin(Math.PI*clamp(t*.86+.10));
  // broad oaks, ash, birch-like and young trees
  set('CommonTree_1',grow({seed:1,h:11,w:4.3,r:.36,b1:13,b2:4,cs:.30,cards:430,cz:1.75,leaf:0,shape:round,tint:G1}));
  set('CommonTree_2',grow({seed:2,h:13.5,w:3.7,r:.33,b1:15,b2:4,cs:.28,cards:430,cz:1.65,leaf:[0,1],shape:round,tint:G2,a0:1.0,a1:.4,up:.16}));

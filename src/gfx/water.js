@@ -41,7 +41,7 @@ void main(){vec3 E=vW-uCam;float dist=length(E);vec3 V=-E/dist;float bed=terrain
   if(uWet>.25&&dist<34.){for(int k=0;k<2;k++){vec2 q=p*(1.7+float(k)*.9)+float(k)*7.3,c=floor(q),o=fract(q)-.5;float r=h1(c),ag=fract(uTime*1.3+r*9.);vec2 dv=o-(vec2(h1(c+3.1),h1(c+8.7))-.5)*.5;float l=length(dv)+1e-3,x=l-ag*.42;g-=dv/l*sin(x*46.)*exp(-x*x*190.)*(1.-ag)*.42*uWet;}}}
  vec3 N=normalize(vec3(-g.x,1.,-g.y));if(!up)N=-N;float nv=clamp(dot(N,V),0.,1.);
  float day=1.-uNight;vec3 lit=uSunCol*(.16+.34*max(uSunDir.y,0.))+uAmb*.42;
- float murk=smoothstep(760.,420.,length(p-vec2(-1010.,1180.)));vec3 ab=mix(mix(vec3(.42,.115,.135),vec3(.34,.085,.062),sea),vec3(.62,.50,.95),murk),sc=mix(mix(vec3(.018,.072,.062),vec3(.008,.068,.088),sea),vec3(.050,.052,.018),murk);
+ float murk=smoothstep(760.,420.,length(p-vec2(-1010.,1180.)));vec3 ab=mix(mix(vec3(.42,.115,.135),vec3(.34,.085,.062),sea),vec3(.62,.50,.95),murk),sc=mix(mix(vec3(.020,.056,.043),vec3(.008,.053,.068),sea),vec3(.050,.052,.018),murk);
  float shade=1.;vec3 col;vec2 uvS=vec2(0.);float vz=1.,sdep=dep;
 #ifdef SCENE
  uvS=gl_FragCoord.xy/uRes;vz=linZ(gl_FragCoord.z);
@@ -88,7 +88,7 @@ void main(){vec3 E=vW-uCam;float dist=length(E);vec3 V=-E/dist;float bed=terrain
  #include <colorspace_fragment>
 }`;
 export class Water{constructor(scene,sky){const g=new T.BufferGeometry(),p=[],ix=[];const R=[0];let r=.7;while(r<4300){R.push(r);r=r*1.062+.12}const S=112;for(const q of R)for(let i=0;i<S;i++){const a=i/S*Math.PI*2;p.push(Math.cos(a)*q,0,Math.sin(a)*q)}for(let k=0;k<R.length-1;k++)for(let i=0;i<S;i++){const a=k*S+i,b=k*S+(i+1)%S,c=a+S,d=b+S;ix.push(a,b,c,b,d,c)}g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(ix);flowMap();
-  this.mat=new T.ShaderMaterial({transparent:true,depthWrite:true,side:T.DoubleSide,forceSinglePass:true,fog:false,defines:{WQ:2},uniforms:{...U,uCloud:sky.u.uCloud,uStorm:sky.u.uStorm,uSunCol:U.uSunCol,fogColor:{value:new T.Color()},fogDensity:{value:.001},tW:{value:smallWaves()},uRip:{value:RIP},tCol:{value:null},tDep:{value:null},uRes:{value:new T.Vector2(1,1)},uProj:{value:new T.Matrix4()},uNear:{value:.1},uFar:{value:6000}},
+  this.mat=new T.ShaderMaterial({transparent:true,depthWrite:true,side:T.DoubleSide,forceSinglePass:true,fog:false,defines:{WQ:2},uniforms:{...U,uCloud:sky.u.uCloud,uStorm:sky.u.uStorm,uSunCol:U.uSunCol,fogColor:{value:new T.Color()},fogDensity:{value:.001},tW:(U.uSmall.value=smallWaves(),U.uSmall),uRip:{value:RIP},tCol:{value:null},tDep:{value:null},uRes:{value:new T.Vector2(1,1)},uProj:{value:new T.Matrix4()},uNear:{value:.1},uFar:{value:6000}},
    vertexShader:`${WAVE}uniform float uTime;varying vec3 vW;varying float vH;void main(){vec4 w=modelMatrix*vec4(position,1.);float d=length(position.xz);vH=wv(w.xz,uTime).z*smoothstep(900.,120.,d);w.y+=vH;vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,fragmentShader:FRAG});
   const m=this.mesh=new T.Mesh(g,this.mat);m.frustumCulled=false;m.renderOrder=5;scene.add(m);this.rt=null;
   // a copy of everything drawn so far (colour and depth) lets the water bend and mirror it
