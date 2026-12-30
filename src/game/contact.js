@@ -11,6 +11,8 @@ export const matter=t=>{const k=t.cr?.kind;if(t.kind==='golem'||k==='golem')retu
 const len=m=>{const g=m.geometry;if(g.userData.top===undefined){g.computeBoundingBox();g.userData.top=g.boundingBox.max.y}return g.userData.top};
 // both ends of what strikes: the blade, or forearm and fist
 export function ends(a,off,o,e){const c=a.char,m=off?c.wpn.off:c.wpn.main;const t=m?.userData.v?.t;if(!m||t==='claws'||t==='shield'||t==='bow'||t==='crossbow'||c.sheathed){c.bone(off?9:22,o);c.bone(off?10:23,e);const l=e.distanceTo(o)||1;return e.addScaledVector(d1.subVectors(e,o),(t==='claws'?.3:.12)/l)}const L=len(m);c.tip(L*.1,o,off);c.tip(L*.98,e,off);return e}
+// the trace in the air follows the outer half of the real blade
+export function trace(a,tr,off){ends(a,off,A,B);A.lerp(B,.42);tr.push(A,B,G.time)}
 const STAT=G.cstat={touch:0,late:0,wall:0};
 // nearest points of two segments (c1 on p1q1, c2 on p2q2)
 function segs(p1,q1,p2,q2){d1.subVectors(q1,p1);d2.subVectors(q2,p2);r_.subVectors(p1,p2);const a=d1.lengthSq(),e=d2.lengthSq(),f=d2.dot(r_);let s=0,t=0;if(e<1e-7)s=clamp(-d1.dot(r_)/(a||1));else{const c=d1.dot(r_),b=d1.dot(d2),q=a*e-b*b;s=q>1e-7?clamp((b*f-c*e)/q):0;t=(b*s+f)/e;if(t<0){t=0;s=clamp(-c/(a||1))}else if(t>1){t=1;s=clamp((b-c)/(a||1))}}c1.copy(p1).addScaledVector(d1,s);c2.copy(p2).addScaledVector(d2,t);return c1.distanceTo(c2)}
