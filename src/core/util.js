@@ -2,6 +2,8 @@ export const clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x;
 export const lerp=(a,b,t)=>a+(b-a)*t;
 export const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t)};
 export const damp=(a,b,l,dt)=>lerp(a,b,1-Math.exp(-l*dt));
+// damp towards a target that moves from b0 to b during the frame: the distance kept does not depend on the frame rate
+export const dampTo=(a,b0,b,l,dt)=>{if(!(dt>1e-6))return a;const v=(b-b0)/dt;return Math.abs(b-b0)>3?damp(a,b,l,dt):b-v/l+(a-b0+v/l)*Math.exp(-l*dt)};
 export const TAU=Math.PI*2;
 export const angDiff=(a,b)=>{let d=(b-a)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;return d};
 export const dampAng=(a,b,l,dt)=>a+angDiff(a,b)*(1-Math.exp(-l*dt));
