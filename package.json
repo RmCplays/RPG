@@ -1,6 +1,6 @@
 {
  "name": "rpg-medieval",
- "version": "0.1.23",
+ "version": "0.1.24",
  "description": "RPG medieval de ação para navegador",
  "scripts": {
   "build": "node tools/build.mjs",
