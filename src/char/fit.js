@@ -1,0 +1,19 @@
+// Keeps carried things outside the body: measures the dressed character in rest pose and finds, for each item, the closest
+// place and tilt where no vertex enters the clothes. Runs once per item and outfit; the arms are checked every frame.
+import*as T from'three';import{BODY}from'./mesh.js';
+const S=.035,K=(a,b)=>(Math.floor(a/S)+200)*512+Math.floor(b/S)+100;
+// u,v: axes of the map; n: axis that points away from the body, with its sign
+export const SIDE={back:{u:0,v:1,n:2,s:-1,b:[1,2,3,4,5,6,7,8,20,21,33,37,41,43,45,47,49,51,53,55,57,58,59,60,61,62,63,64,65]},hipL:{u:2,v:1,n:0,s:1,b:[1,2,3,33,34,41,42,43,44,45,46,47,48,49,50],q:1},hipR:{u:2,v:1,n:0,s:-1,b:[1,2,3,37,38,41,42,49,50,51,52,53,54,55,56],q:-1},arm:{u:0,v:2,n:1,s:1,b:[9,10]}};
+function relief(geo,side){const R=geo.userData.rel||(geo.userData.rel={});if(R[side])return R[side];const D=SIDE[side],P=geo.attributes.position.array,I=geo.attributes.skinIndex.array,W=geo.attributes.skinWeight.array,m=new Map();const ok=new Uint8Array(80);for(const b of D.b)ok[b]=1;for(let i=0,n=P.length/3;i<n;i++){let bi=0,bw=-1;for(let k=0;k<4;k++)if(W[i*4+k]>bw){bw=W[i*4+k];bi=I[i*4+k]}if(!ok[bi])continue;const x=P[i*3],y=P[i*3+1];if(side==='back'&&(Math.abs(x)>.36||y<.55))continue;if(D.q&&x*D.q<.03)continue;const d=P[i*3+D.n]*D.s,k=K(P[i*3+D.u],P[i*3+D.v]);const o=m.get(k);if(o===undefined||o<d)m.set(k,d)}
+ const g=new Map();for(const[k,d]of m)for(const a of[-512,0,512])for(const b of[-1,0,1]){const o=g.get(k+a+b);if(o===undefined||o<d)g.set(k+a+b,d)}return R[side]=g}
+const v=new T.Vector3(),q=new T.Quaternion(),A=new T.Vector3(),mt=new T.Matrix4(),inv=new T.Matrix4();
+// extra: more geometry worn there, already in rest space [{geo,mtx}]; layer: room for a cape
+export function fit(body,geo,at,side,scale,wide,o={}){const L=at[1],b=at[0],D=SIDE[side],rel=relief(body,side),P=geo.attributes.position.array,B=BODY.bones[b],bp=[B.wp.x,B.wp.y,B.wp.z];const N=P.length/3,step=Math.max(1,Math.floor(N/900));const pts=[];mt.copy(L.rest);const sm=new T.Matrix4().makeScale(scale,scale,scale);mt.multiply(sm);for(let i=0;i<N;i+=step){v.fromArray(P,i*3).applyMatrix4(mt);pts.push(v.x,v.y,v.z)}
+ const org=v.setFromMatrixPosition(L.rest).toArray();const ax=D.n===2?0:D.n===0?2:0;A.set(ax===0?1:0,0,ax===2?1:0);const wS=(p,i)=>i===1?p:bp[i]+(p-bp[i])/wide;let best=null;const m=o.margin??.012;
+ for(let t=-4;t<=4;t++){const an=t*(o.tilt??.06);q.setFromAxisAngle(A,an);let need=-9,sum=0,c=0;for(let i=0;i<pts.length;i+=3){v.set(pts[i]-org[0],pts[i+1]-org[1],pts[i+2]-org[2]).applyQuaternion(q);const p=[v.x+org[0],v.y+org[1],v.z+org[2]];let d=rel.get(K(wS(p[D.u],D.u),wS(p[D.v],D.v)));if(o.over)d=Math.max(d??-9,o.over(p));if(d===undefined||d<-8)continue;const w=D.n===1?d:(d*D.s-bp[D.n])*wide*D.s+bp[D.n]*D.s;const g=w+m-p[D.n]*D.s;if(g>need)need=g;sum+=g;c++}if(!c){if(!best)best={an:0,need:0,sc:9};continue}const sc=(need-sum/c)+Math.abs(an)*.05+Math.max(0,need)*.3;if(!best||sc<best.sc)best={an,need,sc}}
+ const nd=Math.max(o.min??-.03,best.need);const off=[0,0,0];off[D.n]=nd*D.s;const M=new T.Matrix4().makeTranslation(org[0]+off[0],org[1]+off[1],org[2]+off[2]).multiply(new T.Matrix4().makeRotationAxis(A,best.an)).multiply(new T.Matrix4().makeTranslation(-org[0],-org[1],-org[2])).multiply(L.rest);
+ inv.compose(B.wp,B.wq,v.set(1,1,1)).invert();const out=new T.Matrix4().multiplyMatrices(inv,M);
+ if(side==='back'){// nearest-to-body depth of the item, for the arms and the cape
+  const f=new Map();mt.copy(M).multiply(sm);for(let i=0;i<N;i++){v.fromArray(P,i*3).applyMatrix4(mt);const k=K(v.x,v.y),o_=f.get(k);if(o_===undefined||o_<v.z)f.set(k,v.z)}const g=new Map(f);for(const[k,d]of f)for(const a of[-512,-1,1,512]){const o_=g.get(k+a);if(o_===undefined||o_<d)g.set(k+a,d)}out.front=g}
+ return out}
+export const frontAt=(f,x,y)=>f.get(K(x,y));
