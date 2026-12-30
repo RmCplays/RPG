@@ -15,7 +15,7 @@ gl_FragColor=vec4(c,1.);
 #include <colorspace_fragment>
 }`;
 const K=[// h, zenith, horizon, sun, sunI, amb
-[-1,0x16203e,0x2f3d5c,0xa9bce6,1.8,1.6],[-.18,0x1a2648,0x3b4766,0xa6b6e0,1.6,1.5],[-.04,0x2a4078,0xc9785a,0xff9a6c,1.1,1.1],[.06,0x3d64a6,0xf0a878,0xff9a52,2.4,.75],[.2,0x3f7cc4,0xd8d3c4,0xffd29a,3.6,.95],[.5,0x3578c8,0xb4d0e6,0xffefd2,4.3,1.05],[1,0x2f70c4,0xaccde8,0xfff5e2,4.6,1.1]].map(k=>[k[0],new T.Color(k[1]),new T.Color(k[2]),new T.Color(k[3]),k[4],k[5]]);
+[-1,0x1a2033,0x333d50,0xa9bce6,1.8,1.6],[-.18,0x1f2739,0x3e475a,0xa6b6e0,1.6,1.5],[-.04,0x3b4a6c,0xc08a6e,0xff9a6c,1.1,1.1],[.06,0x4a6a9a,0xe6b088,0xff9a52,2.4,.75],[.2,0x4c7db4,0xdcd4c2,0xffca8c,4.1,.92],[.5,0x4a80bd,0xc2d4e2,0xffe3b8,4.9,.98],[1,0x4278ba,0xb9d0e2,0xffecca,5.1,1.02]].map(k=>[k[0],new T.Color(k[1]),new T.Color(k[2]),new T.Color(k[3]),k[4],k[5]]);
 export class Sky{constructor(scene,r){this.scene=scene;makeNoise();this.under=0;this.r=r;this.time=9;this.cloud=.35;this.storm=0;this.wx={rain:0,snow:0,fog:0};
   const u=this.u={uSunDir:U.uSunDir,uSunCol:{value:new T.Color()},uSky:U.uSky,uHorizon:U.uHorizon,uNight:U.uNight,uTime:U.uTime,uNoise:U.uNoise,uCloud:{value:.35},uStorm:{value:0}};
   const vs=`varying vec3 vD;void main(){vD=position;vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.);gl_Position=p.xyww;}`;
