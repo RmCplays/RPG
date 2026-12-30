@@ -1,0 +1,3 @@
+import*as T from'three';import{Creature,CR}from'./char/creature.js';import{initPhys}from'./world/phys.js';
+const s=new T.Scene();s.background=new T.Color('#9ab0c0');const r=new T.WebGLRenderer({canvas:document.getElementById('c'),antialias:true,preserveDrawingBuffer:true});r.setSize(innerWidth,innerHeight);r.toneMapping=T.ACESFilmicToneMapping;const c=new T.PerspectiveCamera(20,innerWidth/innerHeight,.1,200);s.add(new T.HemisphereLight('#cfe0ff','#806040',2));const l=new T.DirectionalLight('#fff0d0',3);l.position.set(3,6,5);s.add(l);
+Object.assign(window,{T,Creature,CR,s,r,c});initPhys().then(()=>window.ready=1);
