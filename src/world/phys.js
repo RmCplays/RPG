@@ -16,3 +16,10 @@ export function streamStatics(x,z,force){// colliders near the focus
 const ray0={origin:{x:0,y:0,z:0},dir:{x:0,y:0,z:0}};let RY=null;
 export function ray(ox,oy,oz,dx,dy,dz,max,normal=false){if(!RY)RY=new RAPIER.Ray({x:0,y:0,z:0},{x:0,y:1,z:0});RY.origin.x=ox;RY.origin.y=oy;RY.origin.z=oz;RY.dir.x=dx;RY.dir.y=dy;RY.dir.z=dz;if(normal)return P.w.castRayAndGetNormal(RY,max,true,undefined,grp(0xffff,G_STATIC));const h=P.w.castRay(RY,max,true,undefined,grp(0xffff,G_STATIC));return h}
 export function groundY(x,z,from=1000,max=2000){const h=ray(x,from,z,0,-1,0,max);const t=Math.abs(x)<2048&&Math.abs(z)<2048?height(x,z):-1e3;if(h){const y=from-h.timeOfImpact;return y>t-.5||from<t?y:t}return t}
+// ---- player space checks: a body slightly slimmer than the controller capsule, feet at y ----
+let CAP=null,CAPS=null;const RI={x:0,y:0,z:0,w:1},SF=grp(0xffff,G_STATIC),c0={x:0,y:0,z:0},c1={x:0,y:0,z:0};
+export function capFree(x,y,z){if(!CAP)CAP=new RAPIER.Capsule(.5,.22);c0.x=x;c0.y=y+.92;c0.z=z;return P.w.intersectionWithShape(c0,RI,CAP,undefined,SF)===null}
+export function sweepFree(x,y,z,X,Y,Z){const d=Math.hypot(X-x,Y-y,Z-z);if(d<1e-4)return true;if(!CAPS)CAPS=new RAPIER.Capsule(.5,.18);c0.x=x;c0.y=y+.92;c0.z=z;c1.x=(X-x)/d;c1.y=(Y-y)/d;c1.z=(Z-z)/d;return P.w.castShape(c0,RI,c1,CAPS,0,d,false,undefined,SF)===null}
+export function segFree(x,y,z,X,Y,Z){const d=Math.hypot(X-x,Y-y,Z-z);return d<1e-4||!ray(x,y,z,(X-x)/d,(Y-y)/d,(Z-z)/d,d)}
+// inside a building whose door never opens: returns the spot in front of its door
+export function sealAt(x,y,z){const cx=Math.floor(x/CS),cz=Math.floor(z/CS);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const a=P.cells.get((cx+i)*4096+cz+j);if(a)for(const o of a)if(o.seal){const c=Math.cos(o.ry),s=Math.sin(o.ry),dx=(x-o.x)/o.s,dz=(z-o.z)/o.s,lx=dx*c-dz*s,lz=dx*s+dz*c,ly=(y-o.y)/o.s;for(const q of o.seal){const cc=Math.cos(q.or),ss=Math.sin(q.or),ex=lx-q.x,ez=lz-q.z;const u=Math.abs(ex*cc-ez*ss);if(ly>-1&&ly<Math.max(q.y1,q.y1+q.rf[0]-u*q.rf[1]-.2)&&u<q.hx&&Math.abs(ex*ss+ez*cc)<q.hz){const d=o.door||[q.x,q.z+q.hz+1.6];return{x:o.x+(d[0]*c+d[1]*s)*o.s,y:o.y,z:o.z+(-d[0]*s+d[1]*c)*o.s}}}}}return null}
