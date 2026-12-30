@@ -14,4 +14,6 @@ node tools/version.mjs "$V"; node tools/build.mjs; sed -i "s#src=\"game.js[^\"]*
 node tools/serve.mjs 8124 & S=$!; trap 'kill $S' EXIT; sleep 1
 timeout 90 node tools/smoke.cjs "http://localhost:8124/?pre=low" /tmp/smoke.png | tee /tmp/smoke.log
 if ! grep -q ready /tmp/smoke.log || grep -q "ERR\|^C " /tmp/smoke.log; then echo ABORTED; exit 1; fi
-git add -A; git commit -qm "$1"; git push origin HEAD:main
+git add -A; git commit -qm "$1"
+# someone else published during the test: join their work and go again
+if ! git push origin HEAD:main; then N=$((${N:-0}+1)); [ $N -gt 5 ] && { echo "ABORTED: push refused"; exit 1; }; kill $S; trap - EXIT; N=$N exec bash "$0" "$1"; fi

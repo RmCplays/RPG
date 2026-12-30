@@ -1,0 +1,5 @@
+/* photo mode */
+.phb{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:8px 16px;align-items:center;background:#14100ce0;border:1px solid var(--ln);border-radius:8px;padding:9px 16px;pointer-events:auto!important;max-width:94vw;z-index:5}.phb span{display:flex;gap:5px;align-items:center;color:var(--par)}.phb kbd{min-width:26px;height:26px;padding:0 7px;border-radius:4px;border:1px solid #cdb98c;border-bottom-width:3px;background:#2a2119;color:#fff3d6;font:700 .84em/22px var(--fb);text-align:center}.phf{position:fixed;inset:0;background:#fff;z-index:95;pointer-events:none;animation:phf .45s forwards}@keyframes phf{from{opacity:.85}to{opacity:0}}
+body.photo .tb,body.photo .exq,body.photo .fishui{display:none!important}
+/* map while walking: see-through, so the way ahead stays visible */
+.win.walk{background:none}.win .mapw,.win>.body>.pan{transition:opacity .25s}.win.walk .mapw{opacity:.72}.win.walk>.body>.pan{opacity:.35}
