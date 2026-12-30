@@ -39045,7 +39045,7 @@ var PAT, VP, VB, FP, FC, FN, FE, timeC, rim, hairDepth;
 var init_mat = __esm({
   "src/char/mat.js"() {
     init_three_module();
-    PAT = { plain: 0, skin: 1, weave: 2, leather: 3, chain: 4, scale: 5, plate: 6, quilt: 7, fur: 8, damask: 9, stripes: 10, tartan: 11, hair: 12, wood: 13, bone: 14, rune: 15, lizard: 16, gem: 17, silk: 18, feather: 19, stone: 20, starry: 21 };
+    PAT = { plain: 0, skin: 1, weave: 2, leather: 3, chain: 4, scale: 5, plate: 6, quilt: 7, fur: 8, damask: 9, stripes: 10, tartan: 11, hair: 12, wood: 13, bone: 14, rune: 15, lizard: 16, gem: 17, silk: 18, feather: 19, stone: 20, starry: 21, wool: 22, strips: 23 };
     VP = `
 #ifdef REST
 attribute vec3 aR;
@@ -39072,36 +39072,41 @@ void face(inout vec3 c,inout float rg,inout float mt){
  if(uSkin2.y>0.){float f=smoothstep(.72,.8,vns(q.xy*420.))*exp(-pow(ell(vec2(ax-.03,q.y-(uEye.y-.03)),vec2(.04,.02)),2.));c*=1.-f*.4*uSkin2.y*fr;}
  if(uSkin2.z>0.){float w=fbn(vec2(ax*90.,q.y*260.));float a=smoothstep(.03,.0,abs(q.y-uEye.y-.036))*fr;c*=1.-uSkin2.z*(.22*smoothstep(.55,.75,w)*fr+a*.18*step(.5,fract(q.y*150.)));}
  // stubble / beard shadow
- float my=uLip.x;float bd=smoothstep(.016,-.004,q.y-(my+.012)+max(0.,ax-.03)*-.75)*smoothstep(1.535,1.56,q.y)*fr;bd=max(bd,smoothstep(.0,.006,.0075-abs(q.y-my-.0125))*smoothstep(.034,.024,ax)*fr);c=mix(c,uBrowC*.8,bd*uSkin2.w*(.35+.5*vns(q.xy*900.)));
+ float my=uLip.x;float bd=smoothstep(.016,-.004,q.y-(my+.012)+max(0.,ax-.03)*-.75)*smoothstep(1.535,1.56,q.y)*fr;bd=max(bd,smoothstep(.0,.006,.0075-abs(q.y-my-.0125))*smoothstep(.034,.024,ax)*fr);c=mix(c,uBrowC*.8,bd*uSkin2.w*(.30+.22*vns(q.xy*520.)+.14*fbn(q.xy*70.)));
  // paint and tattoos
  float P=uPaint.x;float pm=0.;vec2 e=vec2(ax-uEye.x,q.y-uEye.y);
  if(P>.5){if(P<1.5)pm=smoothstep(.014,.011,abs(q.y-uEye.y+.002));else if(P<2.5)pm=smoothstep(.006,.0045,abs(ax-uEye.x))*step(q.y,uEye.y+.045)*step(uEye.y-.06,q.y);else if(P<3.5)pm=smoothstep(.004,.003,abs(fract((q.y-uEye.y)*55.+ax*18.)-.5)*.018)*step(q.y,uEye.y-.012)*step(uEye.y-.05,q.y)*step(.03,ax);else if(P<4.5)pm=step(0.,q.x)*fr;else if(P<5.5)pm=smoothstep(1.,.92,ell(e,vec2(.032,.022)));else if(P<6.5){float a=atan(e.y,e.x),r=length(e);pm=smoothstep(.0035,.002,abs(r-.026-.007*sin(a*3.+1.)))*step(-.5,sin(a*2.));}else if(P<7.5)pm=smoothstep(.007,.005,ax)*step(uEye.y+.012,q.y)+smoothstep(.0035,.002,abs(length(vec2(ax,q.y-uEye.y-.05))-.014));else if(P<8.5)pm=smoothstep(.5,.6,vns(q.xy*70.+3.))*.9;else if(P<9.5)pm=smoothstep(.005,.0035,ax)*step(q.y,my-.006);else pm=max(smoothstep(1.,.9,ell(e+vec2(0.,.004),vec2(.024,.02))),smoothstep(.004,.003,abs(fract(ax*70.)-.5)*.014)*step(abs(q.y-my),.012)*step(ax,.04));pm*=fr*uPaint.y;c=mix(c,uPaintC*(.85+.3*n),pm*.92);pE+=pm*uPaint.w;}
  float S=uPaint.z;if(S>.5){vec2 s;if(S<1.5)s=vec2(q.x-uEye.x-.002+(q.y-uEye.y)*.18,q.y-uEye.y);else if(S<2.5)s=vec2(q.y-(uEye.y-.028)-(q.x+.05)*.35,q.x+.052);else if(S<3.5)s=vec2(q.y-(uEye.y-.012)-q.x*.12,q.x);else s=vec2(q.x+.018+(q.y-my)*.3,q.y-my);float L=S<1.5?.05:S<2.5?.026:S<3.5?.05:.018;float k=smoothstep(.0022,.0006,abs(s.x+.001*sin(s.y*400.)))*smoothstep(L,L*.8,abs(s.y))*fr;c=mix(c,c*vec3(1.05,.62,.58),k*.8);pH-=k*.0009;}
  // eyebrows
  {vec2 b=vec2(ax-uBrow.w,q.y-uBrow.x);float t=clamp((b.x+.02)/.04,0.,1.);float arch=uBrow.z*(sin(t*3.14)*.006)+(t-.35)*uLip.w*.012;float th=uBrow.y*.0052*(1.-t*.62)*(smoothstep(0.,.12,t));float d=abs(b.y-arch);float m=step(.0004,th)*smoothstep(th+1e-5,th*.35,d)*step(-.021,b.x)*step(b.x,.021);float hair=.6+.4*vns(vec2(q.x*1500.+q.y*600.,q.y*350.));c=mix(c,uBrowC*(.7+.5*hair),m*fr*step(.01,uBrow.y)*.93);}
+ // modelling of the sockets, nose and mouth area, so the face holds up in flat light
+ {vec2 e=vec2(ax-uEye.x,q.y-uEye.y);float so=exp(-pow(ell(e-vec2(-.001,.006),vec2(.024,.0105)),2.));c=mix(c,c*vec3(.70,.56,.52),so*.62*fr);float in2=exp(-pow(ell(vec2(ax-.0165,q.y-uEye.y-.002),vec2(.006,.013)),2.));c=mix(c,c*vec3(.72,.58,.54),in2*.5*fr);float ub=exp(-pow(ell(e+vec2(.0,.0125),vec2(.018,.0045)),2.));c=mix(c,c*vec3(.86,.74,.74),ub*.5*fr);
+  float ns=exp(-pow(ell(vec2(ax-.0145,q.y-uEye.y+.026),vec2(.0045,.022)),2.));c*=1.-.16*ns*fr;float nw=exp(-pow(ell(vec2(ax-.0062,q.y-uEye.y+.0555),vec2(.0042,.0026)),2.));c=mix(c,c*vec3(.34,.22,.2),nw*.85*fr);float nl=exp(-pow((ax-.021-(uEye.y-.050-q.y)*.38)/.0028,2.))*smoothstep(.052,.058,uEye.y-q.y)*smoothstep(.082,.068,uEye.y-q.y);c*=1.-.13*nl*fr;
+  float hl=exp(-pow(ax/.0045,2.))*smoothstep(.045,.03,uEye.y-q.y)*step(q.y,uEye.y+.01);c*=1.+.10*hl*fr;c=mix(c,c*vec3(1.06,.86,.80),smoothstep(.03,.0,abs(q.y-uEye.y+.047))*smoothstep(.024,.006,ax)*.5*fr);}
  // eyes
- {vec2 p=vec2(ax-uEye.x,q.y-uEye.y);p.y-=p.x*uEye.w*.35;p/=uEye.z;float w=.0165;float t=clamp(p.x/w,-1.,1.);float up=.0082*(1.-pow(abs(t+.08),2.2))*uEye2.x,lo=-.0056*(1.-t*t)*(.4+.6*uEye2.x);float in_=step(abs(p.x),w)*smoothstep(-.0004,.0006,up-p.y)*smoothstep(-.0004,.0006,p.y-lo);in_*=fr;
+ {vec2 p=vec2(ax-uEye.x,q.y-uEye.y);p.y-=p.x*uEye.w*.35;p/=uEye.z;float w=.0165;float t=clamp(p.x/w,-1.,1.);float up=.0070*(1.-pow(abs(t+.08),2.2))*uEye2.x,lo=-.0056*(1.-t*t)*(.4+.6*uEye2.x);float in_=step(abs(p.x),w)*smoothstep(-.0004,.0006,up-p.y)*smoothstep(-.0004,.0006,p.y-lo);in_*=fr;
   float sg=q.x>0.?1.:-1.;vec2 ip=vec2(p.x-uEye2.y*sg*.004+.0006,p.y-.0008-uEye2.z*.003);float r=length(ip);
-  vec3 sc=vec3(.86,.85,.83)*(1.-.35*smoothstep(-.002,.007,p.y+.001));float ir=.0068;float an=atan(ip.y,ip.x);vec3 ic=uIris*(.55+.9*smoothstep(.0,ir,r))*(.8+.35*sin(an*22.+sin(an*7.)*2.));ic*=1.+.9*smoothstep(.0,-.005,ip.y);ic=mix(ic,uIris*.12,smoothstep(ir*.78,ir,r));
-  float pr=uEye2.w>.5?ell(ip,vec2(.0013,.0056)):r/.0031;ic=mix(vec3(.01),ic,smoothstep(.85,1.05,pr));vec3 ec=mix(ic,sc,smoothstep(ir*.95,ir*1.08,r));if(uSkin2.x<-.5)ec=uIris;ec+=vec3(1.)*smoothstep(.0018,.0011,length(ip-vec2(-.002*sg,.0028)))*.9;
+  vec3 sc=vec3(.60,.575,.55)*(1.-.55*smoothstep(-.002,.007,p.y+.001))*(1.-.35*smoothstep(w*.55,w,abs(p.x)));float ir=.0064;float an=atan(ip.y,ip.x);vec3 ic=mix(uIris,vec3(dot(uIris,vec3(.33))),.22)*(.38+.55*smoothstep(.0,ir,r))*(.8+.35*sin(an*22.+sin(an*7.)*2.));ic*=1.+.9*smoothstep(.0,-.005,ip.y);ic=mix(ic,uIris*.12,smoothstep(ir*.78,ir,r));
+  float pr=uEye2.w>.5?ell(ip,vec2(.0013,.0056)):r/.0031;ic=mix(vec3(.01),ic,smoothstep(.85,1.05,pr));vec3 ec=mix(ic,sc,smoothstep(ir*.95,ir*1.08,r));if(uSkin2.x<-.5)ec=uIris;ec+=vec3(.75)*smoothstep(.0014,.0008,length(ip-vec2(-.002*sg,.0028)))*.9;
   float lid=smoothstep(.0021,.0004,abs(p.y-up))*step(abs(p.x),w*1.06);float wing=smoothstep(.0017,.0004,abs(p.y-(p.x-w)*.55-.0006))*step(w*.8,p.x)*step(p.x,w*1.35);float crease=smoothstep(.0016,.0002,abs(p.y-up-.0042))*step(abs(p.x),w);float sh=smoothstep(.013,.002,p.y-up)*step(up,p.y)*smoothstep(w*1.35,w*.7,abs(p.x));
   c=mix(c,uShadowC,sh*uLip.z*fr*.75);c*=1.-crease*.28*fr;c=mix(c,vec3(.035,.025,.022),max(lid,wing*uFx.w)*fr*.93);c*=1.-.25*smoothstep(.0014,.0003,abs(p.y-lo))*step(abs(p.x),w*.95)*fr;
   c=mix(c,ec,in_);rg=mix(rg,.08,in_);pE+=in_*uFx.z*smoothstep(ir*1.05,ir*.9,r);pH+=in_*.0006;}
  // lips
- {float w=.0235*uLip.y;float t=clamp(ax/w,0.,1.);float up=(.0062*(1.-pow(t,1.6))-.0022*smoothstep(.22,0.,t))*uBrow.z*0.+(.0058*(1.-pow(t,1.7))-.002*exp(-t*t*40.))*uHead.y,lo=-.0078*(1.-t*t)*uHead.y;float y=q.y-my-t*t*uHead.z*.004;float m=smoothstep(-.0006,.0008,up-y)*smoothstep(-.0008,.0012,y-lo)*step(ax,w)*fr;c=mix(c,uLipC*(.9+.25*smoothstep(0.,-.006,y)),m*.86);rg=mix(rg,.36,m);float ln=smoothstep(.0013,.0003,abs(y))*step(ax,w*1.04)*fr;c=mix(c,uLipC*.22,ln*.85);pH+=m*.0014*(1.-smoothstep(.0,.0045,abs(abs(y)-.003)))-ln*.0012;c*=1.-.16*exp(-pow(ell(vec2(ax,q.y-my+.0135),vec2(.014,.0035)),2.))*fr;}
+ {float w=.0235*uLip.y;float t=clamp(ax/w,0.,1.);float up=(.0062*(1.-pow(t,1.6))-.0022*smoothstep(.22,0.,t))*uBrow.z*0.+(.0058*(1.-pow(t,1.7))-.002*exp(-t*t*40.))*uHead.y,lo=-.0078*(1.-t*t)*uHead.y;float y=q.y-my-t*t*uHead.z*.004;float m=smoothstep(-.0006,.0008,up-y)*smoothstep(-.0008,.0012,y-lo)*step(ax,w)*fr;c=mix(c,mix(uLipC,c,.38)*(.86+.22*smoothstep(0.,-.006,y)),m*.80);rg=mix(rg,.46,m);float ln=smoothstep(.0013,.0003,abs(y))*step(ax,w*1.04)*fr;c=mix(c,uLipC*.16,ln*.92);rg=mix(rg,1.,ln);pH+=m*.0008*(1.-smoothstep(.0,.0045,abs(abs(y)-.003)));c*=1.-.16*exp(-pow(ell(vec2(ax,q.y-my+.0135),vec2(.014,.0035)),2.))*fr;}
 }
+float crease(vec2 p){vec2 q=vec2(p.x*7.+p.y*3.,p.y*13.-p.x*4.);q+=vns(p*9.)*1.4;float a=1.-abs(2.*vns(q)-1.);return a*a*a*smoothstep(.25,.75,vns(p*5.+9.));}
 void pattern(inout vec3 c,inout float rg,inout float mt){pH=0.;pE=0.;vec3 an=abs(vRn);float id=vM.x;float ax=abs(vR.x);bool arm=ax>.2&&vR.y>1.25;vec2 u;if(arm)u=an.y>an.z?vR.xz:vR.xy;else if(an.y>.8)u=vR.xz;else u=an.z>an.x?vR.xy:vR.zy;
  float tm=vE.y>0.?smoothstep(vE.y,vE.y*.86,vE.x):0.;float w=fbn(u*22.);
  if(id<.5){c*=.93+.14*w;}
- else if(id<1.5){float n=fbn(u*60.);c*=.95+.1*n;c=mix(c,c*vec3(1.1,.86,.82),smoothstep(.5,.8,fbn(u*7.+2.))*.35);if(vR.y>1.52*1.&&ax<.14)face(c,rg,mt);else if(uPaint.x>5.5&&uPaint.x<7.5&&uPaint.y>0.){float s=sin(u.y*70.+sin(u.x*60.)*2.6)*sin(u.x*44.+u.y*20.);float m=smoothstep(.12,.05,abs(s))*step(.22,ax);c=mix(c,uPaintC,m*.7*uPaint.y);pE+=m*uPaint.w;}}
- else if(id<2.5){vec2 g=u*430.;float a=sin(g.x)*sin(g.y);c*=.9+.12*w+.07*a;pH=a*.00016+w*.0012;rg=.92;c=mix(c,vC2,tm);pH+=tm*.0012;}
- else if(id<3.5){float n=fbn(u*48.),k=vns(u*180.);c*=.74+.42*n;c*=1.-.25*smoothstep(.62,.8,k)*n;pH=n*.0016+k*.0003;rg=.52+.25*n;c=mix(c,vC2*(.85+.3*n),tm);if(vE.y>0.){float st=smoothstep(.0022,.0012,abs(vE.x-vE.y*1.35))*step(.45,fract((u.x+u.y)*70.));c=mix(c,vC2*1.25,st*.8);pH+=tm*.002+st*.0008;}}
- else if(id<4.5){vec2 g=u*vec2(95.,82.);g.x+=.5*mod(floor(g.y),2.);vec2 f=fract(g)-.5;float r=length(f*vec2(1.,1.12));float ring=smoothstep(.16,.02,abs(r-.36));c*=.16+1.05*ring;pH=ring*.0022;mt=.85*ring;rg=.42;c=mix(c,vC2,tm*.95);if(tm>.5){mt=vM.y;}}
+ else if(id<1.5){float n=fbn(u*60.);c*=.95+.1*n;c=mix(c,c*vec3(1.1,.86,.82),smoothstep(.5,.8,fbn(u*7.+2.))*.35);{float ay=abs(vR.y-1.441);float rd=arm?max(exp(-pow((ax-.46)/.03,2.))*smoothstep(.0,-.6,vRn.z),smoothstep(.76,.86,ax)*.8):max(exp(-pow((vR.y-.53)/.05,2.))*smoothstep(0.,.7,vRn.z),smoothstep(.09,.02,vR.y));rd=max(rd,smoothstep(.078,.09,ax)*step(1.6,vR.y)*step(ax,.14));c=mix(c,c*vec3(1.08,.76,.68),rd*.55);c*=1.-.10*smoothstep(.55,.85,fbn(u*19.));float ln=fbn(vec2(u.x*300.,u.y*300.));pH=ln*.0003;rg=.52+.14*n;}if(vR.y>1.52*1.&&ax<.14)face(c,rg,mt);else if(uPaint.x>5.5&&uPaint.x<7.5&&uPaint.y>0.){float s=sin(u.y*70.+sin(u.x*60.)*2.6)*sin(u.x*44.+u.y*20.);float m=smoothstep(.12,.05,abs(s))*step(.22,ax);c=mix(c,uPaintC,m*.7*uPaint.y);pE+=m*uPaint.w;}}
+ else if(id<2.5){vec2 g=u*430.;float a=sin(g.x)*sin(g.y);float cr=crease(u);c*=.80+.22*w+.07*a+.06*cr;pH=a*.00016+w*.0012+cr*.0024;rg=.93;c=mix(c,vC2*(.8+.25*w),tm);pH+=tm*.0014;c*=1.-.35*smoothstep(.0035,.0,abs(vE.x-vE.y))*step(.001,vE.y);}
+ else if(id<3.5){float n=fbn(u*48.),k=vns(u*180.),b=fbn(u*11.+4.),cr=crease(u*.8+3.);c*=.58+.34*n+.42*b;c=mix(c,c*vec3(1.35,1.18,.98)+.012,smoothstep(.56,.78,b)*.55);c*=1.-.25*smoothstep(.62,.8,k)*n;float sc=smoothstep(.985,1.,vns(vec2(u.x*34.+u.y*9.,u.y*210.)));c+=c*sc*.5;pH=n*.0016+k*.0003+cr*.0016;rg=.46+.3*n;if(vE.x<1.)c=mix(c,c*1.5+.02,smoothstep(.007,.001,vE.x)*(.35+.4*n));c=mix(c,vC2*(.85+.3*n),tm);if(vE.y>0.){float st=smoothstep(.0018,.0009,abs(vE.x-vE.y*1.35))*step(.45,fract((u.x+u.y)*70.));c=mix(c,vC2*.6+c*.9,st*.6);pH+=tm*.002+st*.0008;}}
+ else if(id<4.5){vec2 g=u*vec2(118.,102.);g.x+=.5*mod(floor(g.y),2.);vec2 f=fract(g)-.5;float r=length(f*vec2(1.,1.12));float ring=smoothstep(.16,.02,abs(r-.36));vec2 fg=fwidth(u*vec2(118.,102.));ring=mix(ring,.40+.22*vns(u*70.),smoothstep(.55,1.15,max(fg.x,fg.y))*.85);c*=(.17+.95*ring)*(.76+.5*w);pH=ring*.0022;mt=.85*ring;rg=.42;c=mix(c,vC2,tm*.95);if(tm>.5){mt=vM.y;}}
  else if(id<5.5){vec2 g=u*vec2(34.,26.);float row=floor(g.y);g.x+=.5*mod(row,2.);vec2 f=vec2(fract(g.x)-.5,fract(g.y));float d=length(vec2(f.x,f.y-.62)*vec2(1.,.82));float s=smoothstep(.56,.46,d)*step(f.y,.62)+step(.62,f.y);float e=smoothstep(.40,.54,d)*step(f.y,.62);float v=h21(vec2(floor(g.x),row));c*=(.62+.5*f.y)*(.86+.28*v);c*=1.-.5*e;pH=(1.-f.y)*.004*s-e*.002;c=mix(c,vC2,tm);}
  else if(id<6.5){float n=fbn(u*16.),s=vns(vec2(u.x*600.,u.y*22.));c*=.84+.2*n+.06*s;rg=clamp(vM.z+.16*(n-.5)+.1*s,.05,1.);float l=smoothstep(.0026,.0009,abs(vE.x-vE.y*1.0));c=mix(c,vC2,tm);pH=tm*.003-l*.002;c*=1.-l*.5;if(vE.y>0.){float d=vE.x-vE.y*2.1;float g=smoothstep(.0011,.0004,abs(d));c*=1.-g*.3;pH-=g*.0008;}c*=1.-.35*smoothstep(.62,.85,fbn(u*34.+9.))*vE.z;}
- else if(id<7.5){vec2 g=mat2(.707,.707,-.707,.707)*u*24.;vec2 f=abs(fract(g)-.5);float d=min(f.x,f.y);float e=1.-smoothstep(0.,.09,.5-max(f.x,f.y));c*=.78+.3*(1.-e)+.05*sin(u.x*900.);pH=smoothstep(.5,.1,max(f.x,f.y))*.006;rg=.9;c=mix(c,vC2,tm);float st=smoothstep(.09,.06,length(.5-f));c=mix(c,vC2,st);mt=mix(mt,vM.y,st);}
+ else if(id<7.5){vec2 g=mat2(.707,.707,-.707,.707)*u*19.;vec2 f=abs(fract(g)-.5);float d=min(f.x,f.y);float e=1.-smoothstep(0.,.09,.5-max(f.x,f.y));float q_=1.-max(f.x,f.y)*2.;c*=(.62+.42*smoothstep(0.,.55,q_)+.16*(w-.5))*(1.-.28*(1.-smoothstep(.0,.05,q_)));pH=sqrt(max(q_,0.))*.0085;rg=.9;c=mix(c,vC2*(.8+.3*w),tm);if(vM.y>.1){float st=smoothstep(.10,.07,length(.5-f));c=mix(c,vC2,st);mt=mix(0.,vM.y,st);rg=mix(rg,.35,st);pH+=st*.003;}else mt=0.;}
  else if(id<8.5){float a=vns(vec2(u.x*260.,u.y*46.)),b=vns(vec2(u.x*120.+7.,u.y*26.));c*=.55+.75*(a*.6+b*.4);pH=a*.004+b*.005;rg=.95;}
- else if(id<9.5){vec2 g=u*13.;vec2 f=fract(g+vec2(.5*mod(floor(g.y),2.),0.))-.5;float r=length(f),a=atan(f.y,f.x);float m=smoothstep(.03,.0,r-.28-.12*cos(a*4.))*(1.-smoothstep(.03,.0,r-.12-.05*cos(a*4.+3.14)))+smoothstep(.02,.0,abs(r-.44))*.7;c=mix(c*(.88+.16*w),vC2,m*.8);rg=mix(.75,.42,m);pH=m*.0008+w*.0008;c=mix(c,vC2,tm);pH+=tm*.0015;}
+ else if(id<9.5){vec2 g=u*13.;vec2 f=fract(g+vec2(.5*mod(floor(g.y),2.),0.))-.5;float r=length(f),a=atan(f.y,f.x);float m=smoothstep(.03,.0,r-.28-.12*cos(a*4.))*(1.-smoothstep(.03,.0,r-.12-.05*cos(a*4.+3.14)))+smoothstep(.02,.0,abs(r-.44))*.7;c=mix(c*(.80+.26*w),vC2,m*.42);rg=mix(.8,.55,m);pH=m*.0008+w*.0008;c=mix(c,vC2,tm);pH+=tm*.0015;}
  else if(id<10.5){float s=smoothstep(.42,.5,abs(fract((arm?vR.x:u.x)*11.)-.5)*2.);c=mix(c,vC2,step(.5,s))*(.88+.2*w);pH=w*.001;rg=.85;c=mix(c,vC2,tm);}
  else if(id<11.5){vec2 g=u*8.;vec2 b=step(.55,fract(g)),l=smoothstep(.03,.015,abs(fract(g+.2)-.5));c=mix(c,c*.45,b.x*.5+b.y*.5);c=mix(c,vC2,max(l.x,l.y)*.75);c*=.9+.12*sin((u.x+u.y)*1500.);rg=.92;pH=w*.0008;}
  else if(id<12.5){vec2 h=vE.zw;float u_=fract(h.x),sd=floor(h.x),lit=1.;
@@ -39116,8 +39121,11 @@ void pattern(inout vec3 c,inout float rg,inout float mt){pH=0.;pE=0.;vec3 an=abs
  else if(id<18.5){float s=vns(vec2(u.x*16.,u.y*5.));c*=.78+.4*s;rg=.34;mt=max(mt,.08);pH=s*.002;c=mix(c,vC2,tm);pH+=tm*.0012;}
  else if(id<19.5){vec2 g=u*vec2(26.,14.);g.x+=.5*mod(floor(g.y),2.);vec2 f=fract(g)-.5;c*=.62+.6*(f.y+.5);c*=1.-.35*smoothstep(.05,.0,abs(f.x));pH=(.5-abs(f.x))*.004;c=mix(c,vC2,smoothstep(.1,-.4,f.y)*.6);}
  else if(id<20.5){float n=fbn(u*18.);c*=.6+.6*n;pH=n*.006;rg=.9;}
+ else if(id>21.5&&id<22.5){float a=vns(u*vec2(330.,330.)),b=vns(u*vec2(90.,210.)),d=fbn(u*9.+2.),cr=crease(u*.9+7.);c*=.60+.22*a+.18*b+.30*d+.07*cr;pH=a*.0011+b*.0007+cr*.003;rg=.97;c=mix(c,vC2*(.75+.35*a),tm);pH+=tm*.002;}
+ else if(id>22.5){vec2 q=vE.zw;float n=fbn(vR.xy*52.+vR.z*31.),b=fbn(vR.xy*13.+vR.z*17.+4.);float ed=min(q.x,1.-q.x);c*=.55+.36*n+.42*b;c*=.62+.38*smoothstep(.0,.16,ed);c=mix(c,c*1.55+.015,smoothstep(.07,.03,ed)*n*.8);rg=.5+.25*n;vec2 g=vec2(q.x*2.,q.y*46.);g.x+=.0;vec2 f=(fract(g)-.5)*vec2(1.3,1.);float d=length(f);float st=smoothstep(.27,.22,d)*vM.y;c*=1.-.45*smoothstep(.42,.24,d)*(1.-st)*step(.01,vM.y);c=mix(c,vC2,st);mt=st*.9;rg=mix(rg,.34,st);pH=n*.0015+st*sqrt(max(0.,1.-d*d*13.))*.0035;}
  else {float n=fbn(u*12.+uTimeC*.03);c=mix(c,vC2,n*n);float s=step(.985,h21(floor(u*210.)));pE+=s*(.6+.4*sin(uTimeC*3.+u.x*90.))*1.5;c+=s;rg=.5;}
- pE*=1.;}
+ // worn and lived in: darker in the hollows, dust and mud toward the ground
+ if(id>1.5&&id<11.5||id>17.5&&id<18.5||id>21.5){float k=fbn(vR.xy*5.+vR.z*3.);c*=.84+.3*k;float md=smoothstep(.42,.02,vR.y+.10*(k-.5))*(mt>.5?.35:.62);c=mix(c,vec3(.10,.072,.047)*(.7+.6*w),md);rg=mix(rg,.95,md);}}
 `;
     FC = `float pRg=vM.z,pMt=vM.y;vec3 pC=diffuseColor.rgb;pattern(pC,pRg,pMt);if(uFx.y>0.){float dn=fbn(vR.xy*38.+vR.z*21.);if(dn<uFx.y)discard;if(dn<uFx.y+.05)pE+=3.;}diffuseColor.rgb=pC;`;
     FN = `{vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);vec3 R1=cross(sy,normal),R2=cross(normal,sx);float dt=dot(sx,R1)*(gl_FrontFacing?1.:-1.);vec2 dh=vec2(dFdx(pH),dFdy(pH));float fw=length(fwidth(vR));dh*=clamp(.006/(fw+1e-5),0.,1.);vec3 g=sign(dt)*(dh.x*R1+dh.y*R2);vec3 q_=abs(dt)*normal-g;float ql=dot(q_,q_);if(ql>1e-18)normal=q_*inversesqrt(ql);}`;
@@ -39126,7 +39134,7 @@ void pattern(inout vec3 c,inout float rg,inout float mt){pH=0.;pE=0.;vec3 an=abs
 vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition);float vx=dFdx(vE.w),vy=dFdy(vE.w),ux=dFdx(vE.z),uy=dFdy(vE.z);vec3 tg=px*uy-py*ux;float tl=length(tg);if(tl>1e-9){tg/=tl;vec3 H_=normalize(directionalLights[0].direction+normalize(vViewPosition));float sh=fbn(vec2(vE.z*40.,2.))-.5;float td=dot(normalize(tg+normal*sh*.35),H_);float sp=pow(max(0.,1.-td*td),36.)*max(0.,dot(normal,directionalLights[0].direction)*.8+.2);totalEmissiveRadiance+=(pC*.55+.035)*directionalLights[0].color*sp*.16;}
 #endif
 }
-totalEmissiveRadiance+=(vM.x>14.5&&vM.x<15.5||vM.x>20.5?vC2:pC)*vM.w*(vM.x>14.5&&vM.x<15.5?pE:1.)*1.6+pC*(vM.x>16.5&&vM.x<17.5||vM.x>20.5?pE:0.);if(vM.x<1.5||vM.x>15.5&&vM.x<16.5)totalEmissiveRadiance+=pC*pE*1.4;if(uFx.y>0.)totalEmissiveRadiance+=uFxC*max(0.,pE-2.)*2.;totalEmissiveRadiance+=uFxC*uFx.x;float rm_=pow(1.-max(dot(normalize(vViewPosition),normal),0.),3.);totalEmissiveRadiance+=diffuseColor.rgb*(rm_+.34+.22*max(normal.y,0.))*uRimI+vec3(.010,.011,.014)*uRimI*(rm_*2.+.35);`;
+totalEmissiveRadiance+=(vM.x>14.5&&vM.x<15.5||vM.x>20.5&&vM.x<21.5?vC2:pC)*vM.w*(vM.x>14.5&&vM.x<15.5?pE:1.)*1.6+pC*(vM.x>16.5&&vM.x<17.5||vM.x>20.5&&vM.x<21.5?pE:0.);if(vM.x<1.5||vM.x>15.5&&vM.x<16.5)totalEmissiveRadiance+=pC*pE*1.4;if(uFx.y>0.)totalEmissiveRadiance+=uFxC*max(0.,pE-2.)*2.;totalEmissiveRadiance+=uFxC*uFx.x;float rm_=pow(1.-max(dot(normalize(vViewPosition),normal),0.),3.);totalEmissiveRadiance+=diffuseColor.rgb*(rm_*1.2+.62+.40*max(normal.y,0.))*uRimI+vec3(.010,.011,.014)*uRimI*(rm_*2.+.35);`;
     timeC = { value: 0 };
     rim = { value: 0.22 };
     hairDepth = () => {
@@ -39163,6 +39171,61 @@ async function loadBody(on2) {
     const si = f2(Uint8Array, m3.si, 1), sw2 = f2(Uint8Array, m3.sw, 1);
     BODY.mesh[k2] = { p: p2, i: i2, si, sw: sw2, nv: m3.n };
   }
+  for (const k2 of ["male", "female"]) BODY.mesh[k2 + 2] = refine(BODY.mesh[k2 + 1]);
+}
+function refine(m3) {
+  const { p: p2, i: I3, si, sw: sw2, nv } = m3, n4 = normals(p2, I3);
+  const reg = new Uint8Array(nv);
+  for (let v8 = 0; v8 < nv; v8++) {
+    const x2 = Math.abs(p2[v8 * 3]), y2 = p2[v8 * 3 + 1];
+    reg[v8] = y2 > 0.12 && (y2 < 1.55 || x2 > 0.13) && !(y2 > 1.2 && x2 > 0.735) ? 1 : 0;
+  }
+  const P7 = [...p2], S11 = [...si], W5 = [...sw2], E8 = /* @__PURE__ */ new Map();
+  let c2 = nv;
+  const mid2 = (a2, b2) => {
+    if (!reg[a2] || !reg[b2]) return -1;
+    const k2 = a2 < b2 ? a2 * 65536 + b2 : b2 * 65536 + a2;
+    let v8 = E8.get(k2);
+    if (v8 !== void 0) return v8;
+    const A7 = a2 * 3, B4 = b2 * 3;
+    const d2 = [p2[B4] - p2[A7], p2[B4 + 1] - p2[A7 + 1], p2[B4 + 2] - p2[A7 + 2]];
+    const u2 = d2[0] * n4[A7] + d2[1] * n4[A7 + 1] + d2[2] * n4[A7 + 2], w2 = -(d2[0] * n4[B4] + d2[1] * n4[B4 + 1] + d2[2] * n4[B4 + 2]);
+    for (let z2 = 0; z2 < 3; z2++) P7.push((p2[A7 + z2] + p2[B4 + z2]) / 2 - (u2 * n4[A7 + z2] + w2 * n4[B4 + z2]) / 8 * 1.15);
+    const acc = {};
+    for (const q5 of [a2, b2]) for (let z2 = 0; z2 < 4; z2++) if (sw2[q5 * 4 + z2]) acc[si[q5 * 4 + z2]] = (acc[si[q5 * 4 + z2]] || 0) + sw2[q5 * 4 + z2] / 2;
+    const t3 = Object.entries(acc).sort((x2, y2) => y2[1] - x2[1]).slice(0, 4);
+    let sm = 0;
+    for (const x2 of t3) sm += x2[1];
+    let left = 255;
+    for (let z2 = 0; z2 < 4; z2++) {
+      const e2 = t3[z2];
+      S11.push(e2 ? +e2[0] : 0);
+      const q5 = e2 ? Math.min(left, Math.round(e2[1] / sm * 255)) : 0;
+      W5.push(q5);
+      left -= q5;
+    }
+    if (left > 0) W5[W5.length - 4] += left;
+    E8.set(k2, c2);
+    return c2++;
+  };
+  const O2 = [];
+  for (let t3 = 0; t3 < I3.length; t3 += 3) {
+    const a2 = I3[t3], b2 = I3[t3 + 1], q5 = I3[t3 + 2], x2 = mid2(a2, b2), y2 = mid2(b2, q5), z2 = mid2(q5, a2), k2 = (x2 >= 0) + (y2 >= 0) + (z2 >= 0);
+    if (k2 === 3) O2.push(a2, x2, z2, x2, b2, y2, z2, y2, q5, x2, y2, z2);
+    else if (k2 === 0) O2.push(a2, b2, q5);
+    else {
+      const poly = [a2];
+      if (x2 >= 0) poly.push(x2);
+      poly.push(b2);
+      if (y2 >= 0) poly.push(y2);
+      poly.push(q5);
+      if (z2 >= 0) poly.push(z2);
+      const s02 = poly.findIndex((v8) => v8 >= nv);
+      const r3 = poly.slice(s02).concat(poly.slice(0, s02));
+      for (let j2 = 1; j2 < r3.length - 1; j2++) O2.push(r3[0], r3[j2], r3[j2 + 1]);
+    }
+  }
+  return { p: new Float32Array(P7), i: new Uint16Array(O2), si: new Uint8Array(S11), sw: new Uint8Array(W5), nv: c2 };
 }
 function normals(p2, idx2) {
   const n4 = new Float32Array(p2.length);
@@ -39191,7 +39254,7 @@ function morph(look2, lod = 1) {
   const race = look2.race || "human";
   const mus = S11("muscle") + (race === "orc" ? 0.7 : race === "dwarf" ? 0.5 : race === "elf" || race === "delf" ? -0.25 : race === "drac" ? 0.5 : 0), fat = S11("weight") + (race === "dwarf" ? 0.35 : race === "halfling" ? 0.2 : 0), sh2 = S11("shoulders") + (race === "orc" ? 0.6 : race === "dwarf" ? 0.5 : 0), wa = S11("waist"), hi = S11("hips"), ch = S11("chest"), lg3 = S11("thighs");
   const eyY = f2 ? 1.687 : 1.681, moY = f2 ? 1.614 : 1.606;
-  const jaw = S11("jaw") + (race === "orc" ? 0.7 : race === "elf" || race === "delf" ? -0.35 : race === "dwarf" ? 0.35 : 0), chin = S11("chin"), cheek = S11("cheek") + (race === "elf" || race === "delf" ? 0.4 : 0), nw = S11("noseW") + (race === "orc" ? 0.9 : race === "dwarf" ? 0.5 : 0), nl = S11("noseL") + (race === "dwarf" ? 0.4 : race === "orc" ? -0.5 : race === "halfling" ? -0.2 : 0), nb2 = S11("noseB"), nt = S11("noseT"), br = S11("brow") + (race === "orc" ? 0.9 : 0), hw2 = S11("headW"), hh = S11("headH"), es = S11("earS"), lp2 = S11("lipF"), ck = S11("cheekF") + fat * 0.4;
+  const jaw = S11("jaw") + (race === "orc" ? 0.7 : race === "elf" || race === "delf" ? -0.35 : race === "dwarf" ? 0.35 : 0), chin = S11("chin"), cheek = S11("cheek") + (race === "elf" || race === "delf" ? 0.4 : 0), nw = S11("noseW") + (race === "orc" ? 0.9 : race === "dwarf" ? 0.5 : 0), nl = S11("noseL") + (race === "dwarf" ? 0.4 : race === "orc" ? -0.5 : race === "halfling" ? -0.2 : 0), nb2 = S11("noseB"), nt = S11("noseT"), br = S11("brow") + (race === "orc" ? 0.9 : 0), hw2 = S11("headW"), hh = S11("headH"), es = S11("earS"), lp2 = S11("lipF"), ck2 = S11("cheekF") + fat * 0.4;
   const point = race === "elf" ? 1 : race === "delf" ? 1 : race === "orc" ? 0.55 : race === "tief" ? 0.75 : race === "halfling" ? 0.4 : race === "vamp" ? 0.35 : 0;
   for (let i2 = 0; i2 < p2.length; i2 += 3) {
     let x2 = p2[i2], y2 = p2[i2 + 1], z2 = p2[i2 + 2];
@@ -39222,6 +39285,44 @@ function morph(look2, lod = 1) {
         y2 += 0;
         d2 += sh2 * 0.012 * g2(ax - 0.2, 0.07);
       }
+      {
+        const mu = clamp2(1.15 + mus * 1.1 - fat * 0.7, 0.15, 2.6) * (f2 ? 0.38 : 1), up3 = y2 > 1.2;
+        if (ax < 0.2) {
+          const T_2 = 1 - smooth(0.15, 0.2, ax);
+          y2 += (f2 ? 0.012 : 0.022) * g2(ax - 0.085, 0.05) * smooth(1.42, 1.48, y2) * T_2;
+          if (nz2 > 0) {
+            d2 += mu * 0.012 * g2(y2 - 1.355, 0.05) * g2(ax - 0.085, 0.065) * (f2 ? 0 : 1);
+            d2 -= mu * 6e-3 * g2(ax, 0.012) * smooth(1.24, 1.3, y2) * (1 - smooth(1.4, 1.44, y2)) * (f2 ? 0 : 1);
+            d2 -= mu * 5e-3 * g2(y2 - 1.285, 0.016) * g2(ax - 0.08, 0.06) * (f2 ? 0 : 1);
+            const ab = smooth(1, 1.05, y2) * (1 - smooth(1.22, 1.27, y2));
+            d2 += ab * mu * 45e-4 * (g2(ax - 0.035, 0.022) * (0.6 + 0.4 * Math.cos((y2 - 1.05) * 88)));
+            d2 -= ab * mu * 4e-3 * g2(ax, 8e-3);
+            d2 -= 7e-3 * g2(ax - 0.112, 0.018) * smooth(1.41, 1.45, y2) * (1 - smooth(1.47, 1.49, y2));
+            d2 += 7e-3 * g2(y2 - 1.462, 0.012) * smooth(0.02, 0.05, ax) * (1 - smooth(0.15, 0.19, ax));
+          } else {
+            d2 -= mu * 7e-3 * g2(ax, 0.016) * smooth(1, 1.06, y2) * (1 - smooth(1.42, 1.48, y2));
+            d2 += mu * 6e-3 * g2(ax - 0.04, 0.025) * g2(y2 - 1.12, 0.12);
+            d2 += mu * 0.01 * g2(ax - 0.1, 0.045) * g2(y2 - 1.36, 0.07);
+            d2 += mu * 6e-3 * g2(ax - 0.12, 0.04) * g2(y2 - 1.24, 0.07);
+          }
+          if (y2 > 0.95 && !f2) {
+            x2 += s2 * ax * (0.055 * g2(y2 - 1.31, 0.09) - 0.075 * g2(y2 - 1.08, 0.07));
+          } else if (f2 && y2 > 0.95) x2 += -s2 * ax * 0.05 * g2(y2 - 1.12, 0.07);
+        }
+        if (up3 && ax > 0.17) {
+          d2 += mu * 0.011 * g2(ax - 0.245, 0.05) * Math.max(0.25, ny * 0.6 + 0.5);
+          const bi = g2(ax - 0.345, 0.05), tr = g2(ax - 0.33, 0.065);
+          d2 += mu * (bi * 8e-3 * Math.max(0, nz2) + tr * 8e-3 * Math.max(0, -nz2));
+          d2 -= mu * 3e-3 * g2(ax - 0.27, 0.016) * Math.max(0, Math.abs(nz2));
+          d2 += mu * 7e-3 * g2(ax - 0.53, 0.05);
+          d2 -= 3e-3 * g2(ax - 0.455, 0.02);
+        }
+        if (y2 < 0.95) {
+          d2 += mu * (8e-3 * g2(y2 - 0.7, 0.1) * Math.max(0, nz2) + 7e-3 * g2(y2 - 0.6, 0.05) * g2(ax - 0.065, 0.02) * Math.max(0, nz2) + 7e-3 * g2(y2 - 0.72, 0.11) * Math.max(0, -nz2) + 0.013 * g2(y2 - 0.385, 0.06) * Math.max(0, -nz2) + 3e-3 * g2(y2 - 0.36, 0.09) * Math.max(0, nz2));
+          d2 += 4e-3 * g2(y2 - 0.525, 0.025) * Math.max(0, nz2) * g2(ax - 0.092, 0.03);
+          if (nz2 < 0) d2 += 0.012 * g2(y2 - 0.91, 0.05) * g2(ax - 0.075, 0.05);
+        }
+      }
       x2 += nx * d2;
       y2 += ny * d2;
       z2 += nz2 * d2;
@@ -39230,6 +39331,28 @@ function morph(look2, lod = 1) {
       const jw = g2(y2 - 1.585, 0.035) * smooth(0.02, 0.06, ax);
       x2 += s2 * jw * jaw * 0.011;
       z2 += jw * jaw * 2e-3;
+      if (face2 > 0) {
+        const so = g2(y2 - (eyY + 1e-3), 0.013) * g2(ax - 0.036, 0.02) * face2;
+        z2 -= so * (f2 ? 36e-4 : 48e-4);
+        const so2 = g2(y2 - (eyY + 4e-3), 0.012) * g2(ax - 0.017, 8e-3) * face2;
+        z2 -= so2 * 42e-4;
+        z2 += g2(y2 - (eyY + 0.019), 9e-3) * g2(ax - 0.03, 0.026) * face2 * (f2 ? 12e-4 : 36e-4);
+        const cb0 = g2(y2 - (eyY - 0.03), 0.012) * g2(ax - 0.054, 0.018) * face2;
+        x2 += s2 * cb0 * 32e-4;
+        z2 += cb0 * 36e-4;
+        const hol = g2(y2 - (moY + 0.012), 0.018) * g2(ax - 0.056, 0.014) * face2;
+        x2 -= s2 * hol * (f2 ? 3e-3 : 38e-4);
+        z2 -= hol * 3e-3;
+        const brd = g2(y2 - (eyY - 0.01), 0.022) * g2(ax, 85e-4) * smooth(0.09, 0.13, z2);
+        z2 += brd * 42e-4;
+        const al = g2(y2 - (eyY - 0.05), 8e-3) * g2(ax - 0.014, 7e-3) * smooth(0.1, 0.13, z2);
+        x2 += s2 * al * 12e-4;
+        const jl = g2(y2 - 1.566, 0.014) * g2(ax - 0.045, 0.022) * face2;
+        x2 += s2 * jl * (f2 ? 1e-3 : 45e-4);
+        y2 -= jl * 2e-3;
+        const cn2 = g2(y2 - 1.566, 0.013) * g2(ax, 0.018) * face2;
+        z2 += cn2 * (f2 ? 2e-3 : 45e-4);
+      }
       const c2 = g2(y2 - 1.572, 0.02) * g2(ax, 0.035) * face2;
       y2 -= c2 * chin * 9e-3;
       z2 += c2 * (chin * 6e-3 + jaw * 3e-3);
@@ -39237,8 +39360,8 @@ function morph(look2, lod = 1) {
       x2 += s2 * cb * cheek * 5e-3;
       z2 += cb * cheek * 4e-3;
       const cf = g2(y2 - (moY + 0.012), 0.028) * g2(ax - 0.055, 0.024) * face2;
-      x2 += s2 * cf * ck * 7e-3;
-      z2 += cf * ck * 4e-3;
+      x2 += s2 * cf * ck2 * 7e-3;
+      z2 += cf * ck2 * 4e-3;
       const no = g2(y2 - (eyY - 0.046), 0.019) * g2(ax, 0.021) * smooth(0.1, 0.135, z2);
       x2 += x2 * no * nw * 0.42;
       z2 += no * nl * 0.01;
@@ -39465,7 +39588,10 @@ var init_mesh = __esm({
         };
         o: for (let t3 = 0; t3 < I3.length; t3 += 3) {
           const a2 = I3[t3], q5 = I3[t3 + 1], c2 = I3[t3 + 2];
-          for (const d2 of D4) if (d2[a2] > 0.012 && d2[q5] > 0.012 && d2[c2] > 0.012) continue o;
+          const nk = p2[a2 * 3 + 1] > 1.462 && p2[a2 * 3 + 1] < 1.6 && Math.abs(p2[a2 * 3]) < 0.098;
+          if (!nk) {
+            for (const d2 of D4) if (d2[a2] > 0.012 && d2[q5] > 0.012 && d2[c2] > 0.012) continue o;
+          }
           this.idx.push(vert(a2), vert(q5), vert(c2));
         }
         return this;
@@ -48944,7 +49070,7 @@ function capeRest(C6, prof) {
     const e2 = profAt(prof, Math.max(0.98, Math.min(1.46, y2))) || { a: 0.2, d: 0.14 };
     const x2 = (C6.x || 0) + u2 * w2;
     const q5 = clamp2(Math.abs(x2) / (e2.a + 0.06), 0, 1);
-    const z2 = -(e2.d + 0.016) * Math.max(j2 < 2 ? 0.35 : 0.72, Math.sqrt(1 - q5 * q5 * q5 * q5)) - (y2 > 1.22 && y2 < 1.44 ? 0.02 : 0) - 0.05 * v8 * v8 - 0.018 * Math.cos(u2 * TAU * 3) * smooth(0.12, 0.6, v8);
+    const z2 = -(e2.d + (y2 < 1.04 ? 0.03 : 0.018)) * Math.max(j2 < 2 ? 0.35 : 0.72, Math.sqrt(1 - q5 * q5 * q5 * q5)) - (y2 > 1.22 && y2 < 1.44 ? 0.02 : 0) - 0.05 * v8 * v8 - 0.018 * Math.cos(u2 * TAU * 3) * smooth(0.12, 0.6, v8);
     R4[k2] = x2;
     R4[k2 + 1] = y2 - (j2 === 0 ? Math.abs(u2) * 0.03 : 0);
     R4[k2 + 2] = j2 === 0 ? z2 * 0.92 : z2;
@@ -48996,7 +49122,7 @@ function capeStep(ch, dt2) {
         if (z2 > m3) m3 = z2;
       }
       const base2 = 0.19 + 0.07 * clamp2((0.66 - q5.y) / 0.46);
-      v22.z = Math.min(v22.z, -(m3 + (q5.d - base2) + 0.03));
+      v22.z = Math.min(v22.z, -(m3 + (q5.d - base2) + 0.055));
     }
     E8.push([v22.x, v22.y, v22.z, a2, d2]);
   }
@@ -49160,6 +49286,7 @@ var init_cloth = __esm({
         this.use = 3;
       }
       step(ch, dt2, near2) {
+        this.bf = ch.backF;
         const r3 = this.r, wm2 = ch.g.matrixWorld, s2 = ch.size || 1, out = r3.skel.boneMatrices, w2 = r3.sc[1].x, leg = r3.kL;
         mi.copy(wm2).invert();
         const gq = ch.g.quaternion;
@@ -49277,8 +49404,12 @@ var init_cloth = __esm({
         if (!e2) return false;
         const a2 = e2.a + 0.012, d2 = e2.d + 0.012;
         const x2 = v1.x / a2, z2 = v1.z / d2, q5 = Math.hypot(x2, z2);
-        if (q5 >= 1) return false;
-        if (c2.s === 0 || Math.abs(v1.x) < a2 * 0.75) v1.z = (z2 <= 0.25 ? -1 : 1) * d2 * Math.sqrt(1 - x2 * x2 * 0.96);
+        const h3 = this.bf && v1.z < 0 ? frontAt(this.bf, v1.x, v1.y) : void 0;
+        if (h3 !== void 0 && -h3 - 0.014 < d2) {
+          if (v1.z >= h3 + 0.014) return false;
+          v1.z = h3 + 0.014;
+        } else if (q5 >= 1) return false;
+        else if (c2.s === 0 || Math.abs(v1.x) < a2 * 0.75) v1.z = (z2 <= 0.25 ? -1 : 1) * d2 * Math.sqrt(1 - x2 * x2 * 0.96);
         else {
           v1.x /= q5 || 1;
           v1.z /= q5 || 1;
@@ -49578,7 +49709,7 @@ function buildHair(mb, b2, look2, o2 = {}) {
     };
     const mo = b2.moY;
     const R4 = rng(5);
-    const n4 = Math.round((bd.n || 0) * 2 * lod);
+    const n4 = Math.round((bd.n || 0) * (bd.len < 0.06 && bd.w > 0.05 ? 3.4 : 2) * lod);
     for (let i2 = 0; i2 < n4; i2++) {
       const t3 = R4() * 2 - 1, ax = Math.abs(t3);
       if (bd.noChin && ax < 0.55) {
@@ -49825,15 +49956,19 @@ function skinMat(l2) {
 function run(mb, b2, parts, p2) {
   for (const [n4, o2] of parts) X2[n4](mb, b2, p2, o2 || {});
 }
-function buildChar(look2, eq, lod = 1) {
-  const b2 = morph(look2, 1);
+function buildChar(look2, eq, lod = 2) {
+  const b2 = morph(look2, lod > 1 ? 2 : 1);
   const mb = new MB();
   mb.covers = [];
   const E8 = eq || {};
+  b2.longHair = LONGH.has(look2.hair);
+  b2.hooded = !!E8.cp || ["hood", "deephood", "coif"].includes(E8.head?.s);
   const hd2 = E8.head && HEAD[E8.head.s];
   if (E8.chest && CHEST[E8.chest.s]) run(mb, b2, CHEST[E8.chest.s], E8.chest.c);
-  const long = E8.chest && (CHEST[E8.chest.s] || []).some((q5) => q5[0] === "skirt" && (q5[1].y1 || 1) < 0.3);
-  bootTop = E8.feet ? TOPS[E8.feet.s] || 0 : 0;
+  const low = E8.chest ? Math.min(1, ...(CHEST[E8.chest.s] || []).filter((q5) => q5[0] === "skirt" && !(q5[1].open > 0.15)).map((q5) => q5[1].y1 ?? 0.6)) : 1, long = low < 0.36;
+  KNEE = low > 0.5;
+  SHAFT = low < 0.45 ? 0.24 : 9;
+  bootTop = E8.feet ? Math.min(SHAFT, TOPS[E8.feet.s] || 0) : 0;
   if (E8.legs && LEGS[E8.legs.s]) {
     if (!long) LEGS[E8.legs.s](mb, b2, E8.legs.c);
     else LEGS.tights(mb, b2, [E8.legs.c[1] || E8.legs.c[0]]);
@@ -49844,7 +49979,7 @@ function buildChar(look2, eq, lod = 1) {
   if (E8.shoulders && SHOULDERS[E8.shoulders.s] && !(E8.chest && (CHEST[E8.chest.s] || []).some((q5) => q5[0] === "pauldron"))) run(mb, b2, SHOULDERS[E8.shoulders.s], E8.shoulders.c);
   let hm = null;
   if (hd2) hm = hd2(mb, b2, E8.head.c) || null;
-  buildHair(mb, b2, look2, { cover: hm && hm !== "none" ? hm : null, none: hm === "none", noBeard: hm === "none" && !["jester"].includes(E8.head?.s), lod: lod ? 0 : 1 });
+  buildHair(mb, b2, look2, { cover: hm && hm !== "none" ? hm : null, none: hm === "none", noBeard: hm === "none" && !["jester"].includes(E8.head?.s), lod: lod > 1 ? 0 : 1 });
   racial(mb, b2, look2);
   mb.body(b2, skinMat(look2), mb.covers);
   return { geo: mb.geometry(), b: b2 };
@@ -49869,6 +50004,9 @@ function applyFace(u2, l2, b2) {
   u2.uSkin2.set(S11("blush", 0.35), S11("freck", 0), S11("age", 0), BEARDS[l2.beard]?.st || 0);
 }
 function partGeo(slot2, v8, sex = 0) {
+  KNEE = true;
+  SHAFT = 9;
+  bootTop = 0;
   const b2 = morph({ sex }, 1);
   const mb = new MB();
   mb.covers = [];
@@ -49883,7 +50021,7 @@ function partGeo(slot2, v8, sex = 0) {
   else if (slot2 === "shoulders") run(mb, b2, SHOULDERS[s2] || [], c2);
   return mb.geometry(false);
 }
-var V5, mir, L_, torsoW, NECK, arm, hem, mat, X2, PL, CHEST, bootTop, TOPS, legs, kneecap, LG, LEGS, shoe, footCov, boot, FEET, glv, HANDS, SHOULDERS, HY, HZ, dome, brim, horn, COV, faceHole, HEAD;
+var V5, mir, L_, torsoW, NECK, arm, hem, TC, HS, tone, SOFT, leaC, mat, blend2, LEA, X2, PL, CHEST, bootTop, KNEE, SHAFT, TOPS, legs, kneecap, LG, LEGS, shoe, footCov, boot, FEET, glv, HANDS, SHOULDERS, HY, HZ, dome, brim, horn, COV, faceHole, HEAD, LONGH;
 var init_outfit = __esm({
   "src/char/outfit.js"() {
     init_three_module();
@@ -49910,7 +50048,29 @@ var init_outfit = __esm({
       return (x2, y2, z2) => e2 - Math.abs(x2);
     };
     hem = (h3) => (x2, y2, z2) => y2 - h3;
-    mat = (p2, i2, o2 = {}) => M(o2.pat || "weave", p2[i2 ?? 0] ?? p2[0], { c2: p2[o2.i2 ?? 1] ?? p2[0], metal: o2.metal, rough: o2.rough, emis: o2.emis });
+    TC = new Color();
+    HS = {};
+    tone = (c2, k2 = 0.6) => {
+      TC.set(c2);
+      TC.getHSL(HS, SRGBColorSpace);
+      const l2 = k2 === 0.62 ? Math.max(HS.l, 0.2) : HS.l;
+      TC.setHSL(HS.h, HS.s * k2 * (l2 > 0.7 ? 0.8 : 1), clamp2(l2 < 0.5 ? 0.05 + l2 * 0.98 : 0.54 + (l2 - 0.5) * 0.55, 0.15, 0.8), SRGBColorSpace);
+      TC.r *= 1.03;
+      TC.b *= 0.95;
+      return [TC.r, TC.g, TC.b];
+    };
+    SOFT = { weave: 0.58, leather: 0.62, quilt: 0.44, wool: 0.45, stripes: 0.6, tartan: 0.6, damask: 0.68, fur: 0.6, strips: 0.6, silk: 0.78, feather: 0.75 };
+    leaC = (c2) => {
+      TC.set(c2);
+      TC.getHSL(HS, SRGBColorSpace);
+      return HS.l > 0.46 || HS.s > 0.72 || HS.s > 0.28 && (HS.h < 0.02 || HS.h > 0.12) ? "#58391f" : c2;
+    };
+    mat = (p2, i2, o2 = {}) => {
+      const pt2 = o2.pat || "weave", k2 = o2.metal > 0.3 && pt2 !== "strips" && pt2 !== "quilt" ? 0.36 : SOFT[pt2], a0 = p2[i2 ?? 0] ?? p2[0], a2 = (pt2 === "leather" || pt2 === "strips") && i2 === 3 ? leaC(a0) : pt2 === "chain" ? blend2(a0, "#84888d", 0.62) : a0, b2 = p2[o2.i2 ?? 1] ?? p2[0];
+      return M(pt2, k2 ? tone(a2, k2) : a2, { c2: k2 ? tone(b2, k2).map((x2, j2) => x2 * 0.7 + 0.3 * tone(a2, k2)[j2] * 0.8) : b2, metal: o2.metal, rough: o2.rough, emis: o2.emis });
+    };
+    blend2 = (a2, b2, t3) => "#" + new Color(a2).lerp(new Color(b2), t3).getHexString();
+    LEA = (c2, o2 = {}) => M("leather", tone(leaC(c2), 0.62), { ...o2, c2: o2.c2 ? tone(o2.c2, 0.7) : void 0 });
     X2 = {
       torso(mb, b2, p2, o2) {
         const m3 = mat(p2, o2.c, o2);
@@ -49937,7 +50097,7 @@ var init_outfit = __esm({
       belt(mb, b2, p2, o2) {
         const y2 = o2.y ?? 1.035, s2 = sect(b2, y2), h3 = o2.h ?? 0.022, t3 = o2.off ?? 0.026;
         const g4 = new CylinderGeometry(1, 1, h3 * 2, 36, 2, true);
-        const m3 = M(o2.pat || "leather", p2[o2.c ?? 3] ?? "#4a2d1a", { c2: p2[2] ?? "#c9a24a", rough: 0.6 });
+        const m3 = mat([(o2.c ?? 3) === 3 ? leaC(p2[3] ?? "#4a2d1a") : p2[o2.c], p2[2] ?? "#c9a24a"], 0, { pat: o2.pat || "leather", rough: 0.6 });
         mb.rigid(g4, mtx(0, y2, s2.c, 0, 0, 0, s2.a + t3, 1, s2.b + t3), torsoW, m3, { dbl: true, e: (a2, u2, v8) => Math.min(v8, 1 - v8) * h3 * 2, trim: 4e-3 });
         if (o2.buckle !== 0) {
           const mm2 = M("plate", p2[2] ?? "#d8b048", { metal: 0.95, rough: 0.28 });
@@ -49945,7 +50105,7 @@ var init_outfit = __esm({
           if (o2.big) mb.rigid(new CylinderGeometry(0.036, 0.04, 0.012, 18), mtx(0, y2, s2.f + t3 + 2e-3, Math.PI / 2), torsoW, mm2);
         }
         if (o2.pouch) mir((q5) => {
-          mb.rigid(new BoxGeometry(0.055, 0.062, 0.03, 2, 2, 2), mtx(q5 * (s2.a + t3 + 0.014), y2 - 0.04, s2.c + 0.05, 0, q5 * 0.75, -q5 * 0.2), 1, M("leather", p2[3] ?? "#4a2d1a", { rough: 0.7 }), {});
+          mb.rigid(new BoxGeometry(0.055, 0.062, 0.03, 2, 2, 2), mtx(q5 * (s2.a + t3 + 0.014), y2 - 0.04, s2.c + 0.05, 0, q5 * 0.75, -q5 * 0.2), 1, LEA(p2[3] ?? "#4a2d1a", { rough: 0.7 }), {});
           mb.rigid(new SphereGeometry(65e-4, 6, 5), mtx(q5 * (s2.a + t3 + 0.034), y2 - 0.034, s2.c + 0.066), 1, M("plate", p2[2] ?? "#d8b048", { metal: 0.9, rough: 0.3 }));
         });
       },
@@ -49955,7 +50115,7 @@ var init_outfit = __esm({
         mb.tube([0, 1, 2, 3, 4].map((i2) => new V5(-0.09 - 0.01 * i2, 1.03 - i2 * 0.075, s2.f + 0.03 + 4e-3 * i2)), (t3) => 0.026 * (0.6 + 0.6 * t3), (x2) => x2.y > 1 ? torsoW(x2) : skirtW(x2), mat(p2, o2.c ?? 1, { pat: "silk", rough: 0.5 }), { seg: 6, flat: 0.25 });
       },
       strap(mb, b2, p2, o2) {
-        const m3 = M("leather", p2[3] ?? "#4a2d1a", { c2: p2[2], rough: 0.6 });
+        const m3 = LEA(p2[3] ?? "#4a2d1a", { rough: 0.6 });
         const N5 = 16, q5 = o2.s || 1;
         const pts = [], nr = [];
         for (let i2 = 0; i2 <= N5; i2++) {
@@ -50004,7 +50164,7 @@ var init_outfit = __esm({
           if (o2.fur) furTufts(mb, 24, (i2, r3) => {
             const a2 = r3() * TAU, e2 = r3() * 1.3;
             return new V5(q5 * (0.2 + 0.075 * Math.cos(e2) * Math.abs(Math.cos(a2)) * 1.1), 1.44 + 0.075 * Math.sin(e2), -0.03 + 0.09 * Math.sin(a2) * Math.cos(e2));
-          }, bn, p2[o2.fc ?? 1]);
+          }, bn, tone(p2[o2.fc ?? 1], 0.6));
         });
       },
       gorget(mb, b2, p2, o2) {
@@ -50017,7 +50177,7 @@ var init_outfit = __esm({
         mb.rigid(g4, mtx(0, 1.505 + h3 * 0.4, -4e-3, -0.18, 0, 0, 1, 1, 1), () => [[4, 5, 0, 0], [0.75, 0.25, 0, 0]], mat(p2, o2.c ?? 0, { pat: "weave", ...o2 }), { dbl: true, e: (a2, u2, v8) => (1 - v8) * h3, trim: 0.012 });
       },
       fur(mb, b2, p2, o2) {
-        const m3 = p2[o2.c ?? 1];
+        const m3 = tone(p2[o2.c ?? 1], 0.6);
         furTufts(mb, o2.n || 64, (i2, r3) => {
           const a2 = (r3() * 1.9 - 0.95) * Math.PI;
           const R4 = 0.125 + 0.03 * r3();
@@ -50053,7 +50213,7 @@ var init_outfit = __esm({
           const rows = 14, cols = 6, base2 = mb.n;
           const m3 = mat(p2, o2.c ?? 0, { pat: "weave", ...o2 });
           for (let r3 = 0; r3 <= rows; r3++) {
-            const y2 = lerp2(1.45, y1, r3 / rows);
+            const y2 = lerp2(o2.y0 ?? 1.45, y1, r3 / rows);
             const s2 = sect(b2, Math.max(0.93, Math.min(1.42, y2)));
             const sk = y2 < 0.93 ? 0.93 - y2 : 0;
             for (let c2 = 0; c2 <= cols; c2++) {
@@ -50069,8 +50229,8 @@ var init_outfit = __esm({
             f2 > 0 ? mb.idx.push(a2, a2 + W5, a2 + 1, a2 + 1, a2 + W5, a2 + W5 + 1, a2, a2 + 1, a2 + W5, a2 + 1, a2 + W5 + 1, a2 + W5) : mb.idx.push(a2, a2 + 1, a2 + W5, a2 + 1, a2 + W5 + 1, a2 + W5, a2, a2 + W5, a2 + 1, a2 + 1, a2 + W5, a2 + W5 + 1);
           }
           if (o2.emblem && f2 > 0) {
-            const s2 = sect(b2, 1.32);
-            emblem(mb, o2.emblem, 0, 1.31, s2.f + (o2.off ?? 0.03) + 4e-3, p2[o2.ec ?? 2]);
+            const ey = o2.ey ?? 1.31, s2 = sect(b2, ey);
+            emblem(mb, o2.emblem, 0, ey, s2.f + (o2.off ?? 0.03) + 4e-3, p2[o2.ec ?? 2]);
           }
         }
       },
@@ -50154,6 +50314,134 @@ var init_outfit = __esm({
       apron(mb, b2, p2, o2) {
         X2.tabard(mb, b2, p2, { front: 1, w: 0.135, y1: 0.52, pat: "leather", c: o2.c ?? 3, off: 0.024 });
       },
+      // cape over the shoulders with the hood lying on the back
+      cowl(mb, b2, p2, o2) {
+        const m3 = mat([blend2(p2[o2.c ?? 0] ?? p2[0], "#625c50", 0.34), blend2(p2[o2.i2 ?? 1] ?? p2[0], "#4a443a", 0.4)], 0, { pat: "wool", ...o2, i2: 1 });
+        const hx = o2.x ?? 0.315, h3 = o2.h ?? 1.315;
+        mb.shell(b2, [(x2, y2, z2) => Math.max(1.5 - y2, Math.abs(x2) - 0.125), (x2, y2, z2) => y2 - h3 + 0.035 * Math.cos(x2 * 9) - (z2 > 0 ? 0.02 : 0) - 0.012 * Math.sin(x2 * 31 + z2 * 20), (x2) => hx - Math.abs(x2)], (x2, y2, z2) => (o2.off ?? 0.047) + 0.02 * smooth(1.45, 1.32, y2) + 0.014 * smooth(0.16, 0.3, Math.abs(x2)) + 6e-3 * Math.sin(x2 * 42 + y2 * 9) * smooth(1.46, 1.36, y2), m3, { trim: o2.trim ?? 0.012, rim: 0.014, cover: false });
+        const big = (b2.hooded ? 0 : b2.longHair ? 0.35 : 1) * (o2.bag ?? 1);
+        const N5 = 30, K5 = 11, base2 = mb.n;
+        for (let i2 = 0; i2 <= N5; i2++) {
+          const a2 = i2 / N5 * TAU, sn = Math.sin(a2), cs = Math.cos(a2), bk2 = smooth(-0.25, 0.85, -cs), fr2 = smooth(0.35, 1, cs);
+          for (let k2 = 0; k2 <= K5; k2++) {
+            const t3 = k2 / K5;
+            const ro = 0.05 + bk2 * (0.055 + 0.05 * big) + 0.01 * Math.abs(sn);
+            const rx = 0.074 + ro * Math.pow(t3, 0.8) * (1 - 0.25 * bk2 * t3), rz = 0.07 + ro * Math.pow(t3, 0.72);
+            const rip = (Math.sin(t3 * 15.5 + sn * 2.2 + 0.6) * 65e-4 + Math.sin(t3 * 7 + a2 * 3) * 3e-3) * (0.35 + bk2) * (t3 > 0.02 && t3 < 1 ? 1 : 0.2);
+            let y2 = 1.532 - 0.028 * fr2 + 0.018 * bk2 + (0.026 + 0.02 * bk2 * big) * Math.sin(Math.min(1, t3 * 1.5 + 0.08) * Math.PI * 0.62) - Math.pow(t3, 1.7) * (0.062 + 0.115 * bk2 * big + 0.02 * fr2);
+            const rr = 1 + rip * 7;
+            y2 += rip * 0.7;
+            const x2 = sn * rx * rr * (1 + 0.1 * bk2 * Math.sin(t3 * 3)), z2 = -4e-3 + cs * rz * rr - bk2 * 0.012;
+            mb.v(x2, y2, z2, 0, 1, 0, m3, (1 - t3) * 0.02 + 0.02, 0, 0, 0, [4, 5, 0, 0], [0.62 + 0.3 * t3, 0.38 - 0.3 * t3, 0, 0]);
+          }
+        }
+        const W5 = K5 + 1;
+        for (let i2 = 0; i2 < N5; i2++) for (let k2 = 0; k2 < K5; k2++) {
+          const A7 = base2 + i2 * W5 + k2, B4 = A7 + 1, c2 = A7 + W5, d2 = c2 + 1;
+          mb.idx.push(A7, B4, c2, c2, B4, d2, A7, c2, B4, c2, d2, B4);
+        }
+        const P7 = mb.pos, Nn = mb.nrm, q5 = (i2, k2) => {
+          const v8 = (base2 + (i2 + N5) % N5 * W5 + clamp2(k2, 0, K5)) * 3;
+          return new V5(P7[v8], P7[v8 + 1], P7[v8 + 2]);
+        };
+        for (let i2 = 0; i2 <= N5; i2++) for (let k2 = 0; k2 <= K5; k2++) {
+          const n4 = q5(i2, k2 + 1).sub(q5(i2, k2 - 1)).cross(q5(i2 + 1, k2).sub(q5(i2 - 1, k2))).normalize();
+          const v8 = (base2 + i2 * W5 + k2) * 3;
+          Nn[v8] = n4.x;
+          Nn[v8 + 1] = n4.y;
+          Nn[v8 + 2] = n4.z;
+        }
+      },
+      // hanging leather strips with studs
+      strips(mb, b2, p2, o2) {
+        const y0 = o2.y0 ?? 1, s2 = sect(b2, y0), of = o2.off ?? 0.034, fl = o2.flare ?? 0.075;
+        const m3 = mat([(o2.c ?? 3) === 3 ? leaC(p2[3] ?? "#4a2d1a") : p2[o2.c], p2[o2.i2 ?? 2] ?? "#b8a070"], 0, { pat: "strips", metal: o2.stud === 0 ? 0 : 0.9, rough: 0.6 });
+        const n4 = o2.n || 17, rows = 5, w0 = o2.w ?? 1.16;
+        for (let l2 = 0; l2 < (o2.layers ?? 1); l2++) for (let i2 = 0; i2 < n4; i2++) {
+          const a2 = (i2 + 0.5 * l2 + 0.5) / n4 * TAU;
+          if (o2.front && Math.cos(a2) < -0.2) continue;
+          const y1 = (o2.y1 ?? 0.62) + (l2 ? 0.1 : 0) + 0.018 * Math.sin(i2 * 2.7), base2 = mb.n;
+          const da = Math.PI / n4 * w0;
+          const lift = i2 % 2 * 5e-3 + l2 * 9e-3;
+          for (let r3 = 0; r3 <= rows; r3++) {
+            const t3 = r3 / rows, y2 = lerp2(y0, y1, t3);
+            const A7 = Math.max(s2.a, lerp2(s2.a, sect(b2, 0.93).a, Math.min(1, t3 * 3))) + of + fl * Math.pow(t3, 0.9) + lift, B4 = s2.b + of + fl * 1.1 * Math.pow(t3, 0.9) + lift;
+            const tip3 = r3 === rows ? 0.72 : 1;
+            for (let c2 = 0; c2 <= 2; c2++) {
+              const q5 = a2 + (c2 - 1) * da * (1 - 0.12 * t3) * tip3, x2 = Math.sin(q5) * A7, z2 = s2.c + Math.cos(q5) * B4, yy = y2 - (r3 === rows && c2 === 1 ? 0.018 : 0);
+              const [si, sw2] = skirtW({ x: x2, y: yy, z: z2 });
+              const nx = Math.sin(a2 + (c2 - 1) * da * 1.5), nz2 = Math.cos(a2 + (c2 - 1) * da * 1.5);
+              mb.v(x2, yy, z2, nx, 0.08, nz2, m3, 0.05, 0, c2 / 2, y0 - y2, si, sw2);
+            }
+          }
+          for (let r3 = 0; r3 < rows; r3++) for (let c2 = 0; c2 < 2; c2++) {
+            const A7 = base2 + r3 * 3 + c2, B4 = A7 + 1, C_ = A7 + 3, D4 = C_ + 1;
+            mb.idx.push(A7, C_, B4, B4, C_, D4, A7, B4, C_, B4, D4, C_);
+          }
+        }
+      },
+      // two belts and one worn loose across the hips
+      belts(mb, b2, p2, o2) {
+        const off = o2.off ?? 0.034;
+        X2.belt(mb, b2, p2, { y: 1.052, h: 0.019, off, ...o2 });
+        X2.belt(mb, b2, p2, { y: 1.004, h: 0.017, off: off + 4e-3, ...o2, pouch: 0 });
+        const y2 = 0.985, s2 = sect(b2, 1), t3 = off + 0.017;
+        const g4 = new CylinderGeometry(1, 1.015, 0.036, 36, 2, true);
+        const m3 = LEA(p2[3] ?? "#4a2d1a", { rough: 0.6 });
+        const q5 = o2.side || 1;
+        mb.rigid(g4, mtx(0, y2, s2.c, 0, 0, q5 * 0.2, s2.a + t3, 1, s2.b + t3), torsoW, m3, { dbl: true, e: (a2, u2, v8) => Math.min(v8, 1 - v8) * 0.036, trim: 4e-3 });
+        const mm2 = M("plate", p2[2] ?? "#b89a58", { metal: 0.92, rough: 0.36 });
+        mb.rigid(new TorusGeometry(0.022, 45e-4, 5, 4), mtx(q5 * 0.05, y2 + q5 * q5 * 0.012, s2.f + t3 + 1e-3, 0, 0.1, Math.PI / 4 + q5 * 0.2, 1.15, 1.15, 1), torsoW, mm2);
+        mb.rigid(new BoxGeometry(0.028, 0.13, 6e-3), mtx(-q5 * 0.055, y2 - 0.075, s2.f + t3 + 6e-3, -0.06, -0.1, 0.05), 1, m3);
+      },
+      // chest harness: shoulder straps, cross piece, buckles
+      harness(mb, b2, p2, o2) {
+        const m3 = LEA(p2[o2.c ?? 3] ?? "#4a2d1a", { rough: 0.55 }), mm2 = M("plate", p2[2] ?? "#b89a58", { metal: 0.92, rough: 0.34 });
+        const of = o2.off ?? 0.034;
+        mir((q5) => {
+          const P7 = [], N5 = [];
+          for (const [y2, f2] of [[1.07, 1], [1.17, 1], [1.27, 1], [1.36, 1], [1.43, 1], [1.47, 0], [1.43, -1], [1.35, -1], [1.25, -1], [1.15, -1], [1.07, -1]]) {
+            const s3 = sect(b2, Math.min(1.42, y2));
+            const x2 = q5 * (y2 > 1.4 ? 0.108 : 0.095 - 0.02 * smooth(1.3, 1.1, y2));
+            const e2 = Math.sqrt(Math.max(0.15, 1 - Math.pow(x2 / (s3.a + 0.03), 2)));
+            const top = smooth(1.38, 1.47, y2);
+            P7.push(new V5(x2, y2 + (f2 === 0 ? of * 0.6 + 0.012 : top * of * 0.45), s3.c * (1 - top) + f2 * (s3.b * e2 * (1 - top * 0.42) + of * 0.92) + (f2 === 0 ? -0.02 : 0)));
+            N5.push(new V5(q5 * 0.15, f2 === 0 ? 1 : top * 0.8, f2).normalize());
+          }
+          mb.tube(P7, 0.017, torsoW, m3, { seg: 6, flat: 0.26, nrm: N5, cap: false });
+          const s2 = sect(b2, 1.3);
+          mb.rigid(new TorusGeometry(0.017, 38e-4, 5, 4), mtx(q5 * 0.094, 1.31, s2.c + s2.b * Math.sqrt(1 - Math.pow(0.094 / (s2.a + 0.03), 2)) + of + 4e-3, 0, q5 * 0.25, Math.PI / 4), torsoW, mm2);
+        });
+        if (o2.cross !== 0) for (const f2 of [1, -1]) {
+          const y2 = 1.235, s2 = sect(b2, y2), P7 = [], N5 = [];
+          for (let i2 = 0; i2 <= 6; i2++) {
+            const x2 = (i2 / 6 * 2 - 1) * 0.1, e2 = Math.sqrt(1 - Math.pow(x2 / (s2.a + 0.03), 2));
+            P7.push(new V5(x2, y2 + (f2 < 0 ? 0.03 : 0), s2.c + f2 * (s2.b * e2 + of + 2e-3)));
+            N5.push(new V5(x2 * 2, 0, f2).normalize());
+          }
+          mb.tube(P7, 0.013, torsoW, m3, { seg: 6, flat: 0.28, nrm: N5, cap: false });
+          mb.rigid(new CylinderGeometry(0.017, 0.019, 7e-3, 14), mtx(0, y2 + (f2 < 0 ? 0.03 : 0), s2.c + f2 * (s2.b + of + 7e-3), Math.PI / 2), torsoW, mm2);
+        }
+      },
+      // short sleeve of mail or leather over the shirt
+      sleeve(mb, b2, p2, o2) {
+        const x1 = o2.x ?? 0.4;
+        mb.shell(b2, [(x2, y2, z2) => y2 < 1.2 ? -1 : Math.abs(x2) - 0.17, (x2) => x1 - Math.abs(x2)], (x2, y2, z2) => (o2.off ?? 0.026) + 0.012 * smooth(0.24, x1, Math.abs(x2)), mat(p2, o2.c ?? 2, { pat: "chain", metal: 0.85, rough: 0.42, ...o2 }), { trim: o2.trim ?? 8e-3, rim: 0.01, cover: false });
+      },
+      // forearm guard: shaped leather, straps, buckles and optionally a metal plate
+      vambrace(mb, b2, p2, o2) {
+        const of = o2.off ?? 0.022, m3 = mat(p2, o2.c ?? 3, { pat: "leather", rough: 0.55, ...o2 });
+        mb.shell(b2, [(x2, y2, z2) => y2 < 1.2 ? -1 : Math.abs(x2) - 0.535 - 0.02 * smooth(-0.03, 0.03, z2 + 0.067), (x2) => 0.722 - Math.abs(x2)], (x2, y2, z2) => of + 0.018 * smooth(0.6, 0.535, Math.abs(x2)) + 4e-3 * smooth(0.69, 0.722, Math.abs(x2)), m3, { trim: 0.01, rim: 8e-3 });
+        const mm2 = M("plate", p2[2] ?? "#b89a58", { metal: 0.92, rough: 0.34 }), lm2 = LEA(o2.lc ?? "#2c1c12", { rough: 0.6 });
+        mir((q5) => {
+          const w2 = L_(q5, 9, 22);
+          for (const [x2, rr] of [[0.585, 0.06], [0.635, 0.053], [0.682, 0.047]]) {
+            mb.rigid(new CylinderGeometry(1, 1, 0.014, 16, 1, true), mtx(q5 * x2, 1.441, -0.067, 0, 0, Math.PI / 2, rr + of - 0.013, 1, rr * 0.86 + of - 0.013), w2, lm2, { e: (a2, u2, v8) => Math.min(v8, 1 - v8) * 0.014 });
+            mb.rigid(new BoxGeometry(0.016, 4e-3, 0.017), mtx(q5 * x2, 1.441 + 0, -0.067 + rr * 0.86 + of - 0.01, Math.PI / 2), w2, mm2);
+          }
+          if (o2.plate) mb.rigid(new CylinderGeometry(1, 1.12, 0.12, 12, 3, true, -0.75, 1.5), mtx(q5 * 0.622, 1.441, -0.067, 0, 0, q5 * -Math.PI / 2, 0.066 + of - 0.012, 1, 0.056 + of - 0.012), w2, mat(p2, 0, { ...PL, i2: 2 }), { dbl: true, e: (a2, u2, v8) => Math.min(v8, 1 - v8, u2 * 0.6, (1 - u2) * 0.6) * 0.12, trim: 8e-3 });
+        });
+      },
       mantle(mb, b2, p2, o2) {
         const m3 = mat(p2, o2.c ?? 1, { pat: "weave", ...o2 });
         mb.shell(b2, [NECK.crew(), (x2, y2, z2) => y2 - (o2.h ?? 1.33) - (Math.abs(x2) > 0.2 ? 0 : 0), (x2) => (o2.x ?? 0.31) - Math.abs(x2)], (x2, y2, z2) => (o2.off ?? 0.03) + 0.02 * smooth(1.46, 1.34, y2), m3, { trim: o2.trim ?? 0.02, cover: false });
@@ -50161,54 +50449,56 @@ var init_outfit = __esm({
     };
     PL = { pat: "plate", metal: 0.94, rough: 0.32 };
     CHEST = {
-      shirt: [["torso", { sl: 1, loose: 0.022, fold: 4e-3, neck: "v", hem: 0.86, trim: 0.01 }], ["laces"]],
+      shirt: [["torso", { sl: 1, loose: 0.026, fold: 5e-3, neck: "v", hem: 0.86, trim: 8e-3 }], ["laces"], ["belt", { h: 0.016 }]],
       undershirt: [["torso", { sl: 0.35, loose: 0.01, fold: 3e-3, neck: "scoop", hem: 0.9, trim: 0.01 }]],
-      tunic: [["torso", { sl: 0.42, loose: 0.014, fold: 3e-3, neck: "crew", hem: 0.95, trim: 0.022 }], ["skirt", { y1: 0.68, flare: 0.05, trim: 0.03 }], ["belt", { pouch: 1 }]],
-      longtunic: [["torso", { sl: 1, loose: 0.016, fold: 3e-3, neck: "crew", hem: 0.95, trim: 0.022 }], ["skirt", { y1: 0.46, flare: 0.09, trim: 0.035 }], ["belt", {}]],
-      vest: [["torso", { sl: 1, loose: 0.024, fold: 4e-3, c: 1, neck: "v", hem: 0.9, trim: 0 }], ["torso", { sl: 0, off: 0.026, neck: "deepv", hem: 0.94, trim: 0.012, pat: "leather", i2: 2 }], ["buttons", { off: 0.03, y0: 1.24, y1: 1.03, n: 4 }]],
-      doublet: [["torso", { sl: 1, puff: 0.028, off: 0.016, neck: "high", hem: 0.93, pat: "damask", trim: 0.014, i2: 2 }], ["skirt", { y1: 0.84, flare: 0.03, pat: "damask", i2: 2, trim: 0.012, off: 0.018 }], ["buttons", { off: 0.022, n: 8 }], ["belt", {}]],
+      tunic: [["torso", { sl: 0.95, loose: 0.02, fold: 4e-3, c: 1, neck: "v", hem: 0.95, trim: 0 }], ["torso", { sl: 0.24, off: 0.022, loose: 8e-3, fold: 4e-3, neck: "v", hem: 0.95, trim: 0.014 }], ["skirt", { y1: 0.66, flare: 0.06, trim: 0.018, off: 0.026, fold: 0.016 }], ["laces"], ["belts", { pouch: 1 }], ["vambrace", {}]],
+      longtunic: [["torso", { sl: 1, loose: 0.018, fold: 4e-3, neck: "crew", hem: 0.95, trim: 0.014, pat: "wool" }], ["skirt", { y1: 0.44, flare: 0.1, trim: 0.02, fold: 0.018, pat: "wool" }], ["belts", {}], ["cowl", { c: 1 }], ["vambrace", {}]],
+      vest: [["torso", { sl: 1, loose: 0.026, fold: 5e-3, c: 1, neck: "v", hem: 0.9, trim: 0 }], ["torso", { sl: 0, off: 0.028, neck: "deepv", hem: 0.94, trim: 0.01, pat: "leather", i2: 2 }], ["skirt", { y1: 0.8, flare: 0.035, pat: "leather", i2: 2, trim: 0.01, off: 0.03, open: 0.07, fold: 4e-3 }], ["laces"], ["belts", { pouch: 1 }], ["vambrace", {}]],
+      doublet: [["torso", { sl: 1, puff: 0.024, off: 0.016, neck: "high", hem: 0.93, pat: "damask", trim: 0.012, i2: 2 }], ["skirt", { y1: 0.8, flare: 0.04, pat: "damask", i2: 2, trim: 0.012, off: 0.02 }], ["buttons", { off: 0.022, n: 8 }], ["belts", {}], ["cuff", { pat: "leather", c: 3 }]],
       noble: [["torso", { sl: 1, off: 0.014, c: 1, neck: "high", hem: 0.95, trim: 0, pat: "silk" }], ["torso", { sl: 0.92, off: 0.026, neck: "crew", open: 0.055, hem: 0.95, pat: "damask", i2: 2, trim: 0.016 }], ["tail", { y1: 0.42, flare: 0.09, pat: "damask", i2: 2, trim: 0.02, open: 0.12, off: 0.03 }], ["collar", { h: 0.075, fl: 0.03, pat: "damask", i2: 2 }], ["cuff", { c: 1, pat: "silk" }], ["sash", { c: 1 }]],
-      gambeson: [["torso", { sl: 1, off: 0.022, neck: "high", hem: 0.95, pat: "quilt", trim: 0.016 }], ["skirt", { y1: 0.62, flare: 0.05, pat: "quilt", trim: 0.016, off: 0.026, fold: 4e-3 }], ["belt", { off: 0.034 }]],
-      jerkin: [["torso", { sl: 1, loose: 0.02, fold: 4e-3, c: 1, neck: "v", hem: 0.95, trim: 0 }], ["torso", { sl: 0.12, off: 0.026, neck: "v", hem: 0.95, pat: "leather", i2: 2, trim: 0.014 }], ["skirt", { y1: 0.76, flare: 0.04, pat: "leather", i2: 2, trim: 0.014, off: 0.03, fold: 4e-3, open: 0.05 }], ["belt", { off: 0.036, pouch: 1 }], ["laces"]],
-      studded: [["torso", { sl: 1, loose: 0.012, fold: 3e-3, c: 1, neck: "crew", hem: 0.95, trim: 0 }], ["torso", { sl: 0.2, off: 0.028, neck: "crew", hem: 0.95, pat: "quilt", i2: 2, metal: 0.8, trim: 0.012 }], ["tassets", { pat: "leather", metal: 0, rough: 0.6, n: 2 }], ["belt", { off: 0.036 }], ["pauldron", { n: 2, s: 0.95, pat: "leather", metal: 0, rough: 0.55, i2: 2 }]],
-      brigandine: [["torso", { sl: 1, off: 0.014, c: 1, neck: "high", hem: 0.95, pat: "chain", metal: 0.8, trim: 0 }], ["torso", { sl: 0, off: 0.03, neck: "crew", hem: 0.95, pat: "quilt", i2: 2, metal: 0.9, trim: 0.014 }], ["skirt", { y1: 0.72, flare: 0.04, pat: "chain", c: 1, metal: 0.8, off: 0.026, fold: 6e-3, trim: 0.01 }], ["belt", { off: 0.04 }], ["pauldron", { n: 3, s: 1 }]],
-      hauberk: [["torso", { sl: 0.62, off: 0.018, neck: "high", hem: 0.95, pat: "chain", metal: 0.85, rough: 0.4, trim: 0.012, i2: 2 }], ["torso", { sl: 1, off: 9e-3, c: 1, trim: 0 }], ["skirt", { y1: 0.6, flare: 0.05, pat: "chain", metal: 0.85, off: 0.026, fold: 7e-3, trim: 0.012, i2: 2 }], ["belt", { off: 0.036 }]],
-      tabard: [["torso", { sl: 1, off: 0.015, neck: "high", hem: 0.95, c: 2, pat: "chain", metal: 0.85, trim: 0 }], ["skirt", { y1: 0.6, flare: 0.05, pat: "chain", c: 2, metal: 0.85, off: 0.022, fold: 7e-3, trim: 0 }], ["tabard", { emblem: "cross", y1: 0.5 }], ["belt", { off: 0.044 }]],
-      lionguard: [["torso", { sl: 1, off: 0.015, neck: "high", hem: 0.95, c: 2, pat: "chain", metal: 0.85, trim: 0 }], ["skirt", { y1: 0.6, flare: 0.05, pat: "chain", c: 2, metal: 0.85, off: 0.022, fold: 7e-3, trim: 0 }], ["tabard", { emblem: "lion", y1: 0.5, pat: "damask" }], ["belt", { off: 0.044 }], ["pauldron", { n: 3, c: 2 }], ["plates", { c: 2 }]],
-      scale: [["torso", { sl: 1, loose: 0.01, c: 1, neck: "high", hem: 0.95, trim: 0 }], ["torso", { sl: 0.3, off: 0.026, neck: "crew", hem: 0.95, pat: "scale", metal: 0.8, rough: 0.35, trim: 0.014, i2: 2 }], ["skirt", { y1: 0.7, flare: 0.05, pat: "scale", metal: 0.8, rough: 0.35, off: 0.03, fold: 4e-3, trim: 0.014, i2: 2 }], ["belt", { off: 0.042, big: 1 }]],
-      breastplate: [["torso", { sl: 1, loose: 0.016, fold: 3e-3, c: 1, neck: "high", hem: 0.95, trim: 0 }], ["torso", { sl: 0, off: 0.03, bulge: 0.022, ridge: 8e-3, neck: "crew", hem: 1.02, ...PL, i2: 2, trim: 0.016 }], ["tassets", { i2: 2 }], ["belt", { off: 0.036 }]],
-      plate: [["torso", { sl: 1, off: 0.012, c: 1, neck: "high", hem: 0.95, pat: "chain", metal: 0.8, trim: 0 }], ["torso", { sl: 0, off: 0.032, bulge: 0.024, ridge: 9e-3, neck: "crew", hem: 1.02, ...PL, trim: 0.018, i2: 2 }], ["gorget", { i2: 2 }], ["plates", { i2: 2 }], ["pauldron", { n: 3, i2: 2 }], ["tassets", { n: 3, i2: 2 }], ["belt", { off: 0.04 }]],
+      gambeson: [["torso", { sl: 1, off: 0.022, neck: "high", hem: 0.95, pat: "quilt", trim: 0.012 }], ["skirt", { y1: 0.6, flare: 0.06, pat: "quilt", trim: 0.014, off: 0.028, fold: 6e-3, open: 0.03 }], ["cowl", { c: 1 }], ["harness", {}], ["belts", { off: 0.038, pouch: 1 }], ["vambrace", {}]],
+      jerkin: [["torso", { sl: 1, loose: 0.022, fold: 5e-3, c: 1, neck: "v", hem: 0.95, trim: 0 }], ["torso", { sl: 0.1, off: 0.028, neck: "v", hem: 0.95, pat: "leather", i2: 2, trim: 0.01 }], ["strips", { y1: 0.66, stud: 0, layers: 2, c: 0 }], ["harness", {}], ["cowl", { c: 1 }], ["belts", { off: 0.038, pouch: 1 }], ["vambrace", {}]],
+      studded: [["torso", { sl: 1, loose: 0.014, fold: 4e-3, c: 1, neck: "crew", hem: 0.95, trim: 0 }], ["sleeve", { pat: "leather", metal: 0, rough: 0.55, c: 0, i2: 2, x: 0.36 }], ["torso", { sl: 0, off: 0.028, neck: "crew", hem: 0.95, pat: "leather", i2: 2, trim: 0.01 }], ["harness", {}], ["strips", { y1: 0.6, layers: 2, c: 0 }], ["pauldron", { n: 3, s: 0.98, pat: "leather", metal: 0, rough: 0.55, i2: 2 }], ["belts", { off: 0.04 }], ["vambrace", {}]],
+      brigandine: [["torso", { sl: 0.95, loose: 0.012, fold: 3e-3, c: 3, neck: "high", hem: 0.95, trim: 0 }], ["sleeve", { c: 1, x: 0.42 }], ["torso", { sl: 0, off: 0.03, neck: "crew", hem: 0.95, pat: "quilt", i2: 2, metal: 0.9, trim: 0.01 }], ["strips", { y1: 0.58, c: 3 }], ["skirt", { y1: 0.68, flare: 0.05, pat: "chain", c: 1, metal: 0.85, off: 0.024, fold: 6e-3, trim: 0 }], ["harness", { off: 0.04 }], ["belts", { off: 0.042 }], ["pauldron", { n: 3, s: 1 }], ["vambrace", {}]],
+      hauberk: [["torso", { sl: 1, off: 9e-3, loose: 8e-3, c: 1, trim: 0 }], ["torso", { sl: 0.4, off: 0.018, neck: "high", hem: 0.95, pat: "chain", metal: 0.85, rough: 0.4, trim: 8e-3, i2: 2 }], ["skirt", { y1: 0.56, flare: 0.06, pat: "chain", metal: 0.85, off: 0.026, fold: 7e-3, trim: 0.01, i2: 2 }], ["cowl", { c: 1 }], ["harness", { off: 0.032 }], ["strips", { y1: 0.7, off: 0.04, n: 15, w: 0.9 }], ["belts", { off: 0.044 }], ["vambrace", {}]],
+      tabard: [["torso", { sl: 1, off: 0.015, neck: "high", hem: 0.95, c: 2, pat: "chain", metal: 0.85, trim: 0 }], ["skirt", { y1: 0.58, flare: 0.06, pat: "chain", c: 2, metal: 0.85, off: 0.022, fold: 7e-3, trim: 0 }], ["tabard", { emblem: "cross", ey: 1.205, y0: 1.345, y1: 0.46, trim: 0.01 }], ["belts", { off: 0.044 }], ["cowl", { c: 1, off: 0.05 }], ["vambrace", {}]],
+      lionguard: [["torso", { sl: 1, off: 0.015, neck: "high", hem: 0.95, c: 2, pat: "chain", metal: 0.85, trim: 0 }], ["skirt", { y1: 0.58, flare: 0.06, pat: "chain", c: 2, metal: 0.85, off: 0.022, fold: 7e-3, trim: 0 }], ["tabard", { emblem: "lion", y1: 0.46, pat: "damask", trim: 0.01 }], ["belts", { off: 0.044 }], ["pauldron", { n: 3, c: 2 }], ["plates", { c: 2 }]],
+      scale: [["torso", { sl: 1, loose: 0.012, c: 1, neck: "high", hem: 0.95, trim: 0 }], ["torso", { sl: 0.24, off: 0.026, neck: "crew", hem: 0.95, pat: "scale", metal: 0.8, rough: 0.38, trim: 0.01, i2: 2 }], ["strips", { y1: 0.58, layers: 2 }], ["harness", { off: 0.036 }], ["belts", { off: 0.042 }], ["vambrace", { plate: 1 }]],
+      breastplate: [["torso", { sl: 1, loose: 0.018, fold: 4e-3, c: 1, neck: "high", hem: 0.95, trim: 0 }], ["sleeve", { pat: "chain", c: 2 }], ["torso", { sl: 0, off: 0.03, bulge: 0.022, ridge: 8e-3, neck: "crew", hem: 1.02, ...PL, i2: 2, trim: 0.012 }], ["strips", { y1: 0.6, c: 3 }], ["tassets", { i2: 2, n: 2 }], ["belts", { off: 0.038 }], ["vambrace", { plate: 1 }]],
+      plate: [["torso", { sl: 1, off: 0.012, c: 1, neck: "high", hem: 0.95, pat: "chain", metal: 0.8, trim: 0 }], ["torso", { sl: 0, off: 0.032, bulge: 0.024, ridge: 9e-3, neck: "crew", hem: 1.02, ...PL, trim: 0.014, i2: 2 }], ["strips", { y1: 0.6, c: 3 }], ["gorget", { i2: 2 }], ["plates", { i2: 2 }], ["pauldron", { n: 3, i2: 2 }], ["tassets", { n: 3, i2: 2 }], ["belts", { off: 0.042 }]],
       gothic: [["torso", { sl: 1, off: 0.012, c: 1, neck: "high", hem: 0.95, pat: "chain", metal: 0.8, trim: 0 }], ["torso", { sl: 0, off: 0.034, bulge: 0.03, ridge: 0.018, neck: "crew", hem: 1.02, ...PL, trim: 0.02, i2: 2 }], ["gorget", { i2: 2, h: 0.09 }], ["plates", { i2: 2, off: 0.02 }], ["pauldron", { n: 4, i2: 2, s: 1.1, crest: 1 }], ["tassets", { n: 4, i2: 2 }], ["belt", { off: 0.044, big: 1 }]],
       paladin: [["torso", { sl: 1, off: 0.012, c: 1, neck: "high", hem: 0.95, pat: "chain", metal: 0.8, trim: 0 }], ["torso", { sl: 0, off: 0.034, bulge: 0.026, ridge: 8e-3, neck: "crew", hem: 1.02, ...PL, trim: 0.022, i2: 2 }], ["emblem", { k: "sun", off: 0.062, s: 1.05 }], ["gorget", { i2: 2 }], ["plates", { i2: 2 }], ["pauldron", { n: 3, i2: 2, s: 1.2, crest: 1, gem: 1 }], ["skirt", { y1: 0.42, flare: 0.09, c: 1, i2: 2, trim: 0.03, open: 0.16, off: 0.03 }], ["tassets", { n: 3, i2: 2 }], ["belt", { off: 0.044, big: 1 }]],
-      dark: [["torso", { sl: 1, off: 0.012, c: 1, neck: "high", hem: 0.95, pat: "chain", metal: 0.8, trim: 0 }], ["torso", { sl: 0, off: 0.034, bulge: 0.026, ridge: 0.02, neck: "crew", hem: 1.02, ...PL, trim: 0.018, i2: 2 }], ["emblem", { k: "gem", c: 3, off: 0.066, s: 1.2 }], ["gorget", { i2: 2, h: 0.1 }], ["plates", { i2: 2 }], ["pauldron", { n: 3, i2: 2, s: 1.25, spike: 3 }], ["skirt", { y1: 0.34, flare: 0.1, c: 1, ragged: 0.14, trim: 0, open: 0.12, off: 0.03 }], ["tassets", { n: 3, i2: 2 }], ["belt", { off: 0.044 }]],
+      dark: [["torso", { sl: 1, off: 0.012, c: 1, neck: "high", hem: 0.95, pat: "chain", metal: 0.8, trim: 0 }], ["torso", { sl: 0, off: 0.034, bulge: 0.026, ridge: 0.02, neck: "crew", hem: 1.02, ...PL, trim: 0.014, i2: 2 }], ["emblem", { k: "gem", c: 3, off: 0.066, s: 1.2 }], ["gorget", { i2: 2, h: 0.1 }], ["plates", { i2: 2 }], ["pauldron", { n: 3, i2: 2, s: 1.2, spike: 3 }], ["skirt", { y1: 0.34, flare: 0.1, c: 1, ragged: 0.14, trim: 0, open: 0.12, off: 0.03, pat: "wool" }], ["strips", { y1: 0.56, off: 0.04, c: 1 }], ["tassets", { n: 2, i2: 2 }], ["belts", { off: 0.044 }]],
       dragon: [["torso", { sl: 1, off: 0.013, c: 1, neck: "high", hem: 0.95, pat: "lizard", trim: 0 }], ["torso", { sl: 0, off: 0.034, bulge: 0.026, neck: "crew", hem: 1, pat: "scale", metal: 0.65, rough: 0.3, trim: 0.018, i2: 2 }], ["plates", { pat: "scale", metal: 0.65, rough: 0.3, i2: 2 }], ["pauldron", { n: 3, s: 1.25, pat: "scale", metal: 0.6, rough: 0.32, i2: 2, spike: 3, sp: "bone", sc: 2 }], ["tassets", { n: 4, pat: "scale", metal: 0.6, rough: 0.3, i2: 2 }], ["spine", { sp: "bone" }], ["belt", { off: 0.044, big: 1 }]],
       bone: [["torso", { sl: 0.8, off: 0.012, c: 1, neck: "v", hem: 0.95, pat: "leather", trim: 0 }], ["ribs", {}], ["pauldron", { n: 1, s: 1.1, pat: "bone", metal: 0, c: 2, skull: 1 }], ["skirt", { y1: 0.5, flare: 0.06, c: 1, ragged: 0.16, trim: 0, open: 0.1 }], ["belt", {}]],
       crystal: [["torso", { sl: 1, off: 0.013, c: 1, neck: "high", hem: 0.95, pat: "silk", trim: 0 }], ["torso", { sl: 0, off: 0.03, bulge: 0.02, ridge: 0.012, neck: "v", hem: 1, ...PL, rough: 0.12, trim: 0.014, i2: 2 }], ["emblem", { k: "gem", c: 2, off: 0.06, s: 1.3 }], ["pauldron", { n: 2, s: 1.15, rough: 0.12, i2: 2 }], ["crystals", {}], ["skirt", { y1: 0.4, flare: 0.09, c: 1, pat: "silk", trim: 0.02, i2: 2, open: 0.14 }], ["belt", { off: 0.036 }]],
       runic: [["torso", { sl: 1, off: 0.013, c: 1, neck: "high", hem: 0.95, pat: "leather", trim: 0 }], ["torso", { sl: 0, off: 0.032, bulge: 0.024, neck: "crew", hem: 1, pat: "rune", metal: 0.7, rough: 0.35, emis: 1, i2: 2, trim: 0.014 }], ["plates", { pat: "rune", metal: 0.7, rough: 0.35, emis: 1, i2: 2 }], ["pauldron", { n: 3, s: 1.1, pat: "rune", metal: 0.7, rough: 0.35, emis: 1, i2: 2 }], ["tassets", { n: 3, pat: "rune", metal: 0.7, rough: 0.35, emis: 1, i2: 2 }], ["belt", { off: 0.044 }]],
-      robe: [["torso", { sl: 0.8, loose: 0.018, fold: 4e-3, neck: "v", hem: 0.95, trim: 0.02 }], ["bell", {}], ["skirt", { y1: 0.1, flare: 0.17, trim: 0.05, fold: 0.02 }], ["sash", {}]],
+      robe: [["torso", { sl: 0.8, loose: 0.02, fold: 5e-3, neck: "v", hem: 0.95, trim: 0.012 }], ["bell", {}], ["skirt", { y1: 0.1, flare: 0.17, trim: 0.03, fold: 0.024 }], ["skirt", { y1: 0.46, flare: 0.12, c: 3, pat: "leather", off: 0.034, open: 0.22, trim: 0.012, i2: 2, fold: 0.01 }], ["cowl", { c: 1 }], ["belts", { pouch: 1, off: 0.04 }]],
       archmage: [["torso", { sl: 0.8, loose: 0.018, fold: 4e-3, neck: "high", hem: 0.95, trim: 0.02, pat: "damask", i2: 2 }], ["bell", { r: 0.1, pat: "damask", i2: 2 }], ["skirt", { y1: 0.08, flare: 0.2, trim: 0.06, fold: 0.022, pat: "damask", i2: 2 }], ["mantle", { pat: "silk", i2: 2, h: 1.3, x: 0.33 }], ["collar", { h: 0.11, fl: 0.05, open: 0.85, i2: 2, c: 1 }], ["belt", { big: 1 }], ["emblem", { k: "gem", c: 3, y: 1.36, off: 0.05 }], ["tabard", { front: 1, w: 0.075, y1: 0.2, c: 1, i2: 2, off: 0.034, pat: "starry" }]],
       stargazer: [["torso", { sl: 0.8, loose: 0.018, fold: 4e-3, neck: "v", hem: 0.95, trim: 0.02, pat: "starry", i2: 1 }], ["bell", { pat: "starry" }], ["skirt", { y1: 0.08, flare: 0.19, trim: 0, fold: 0.022, pat: "starry" }], ["mantle", { c: 2, pat: "silk" }], ["belt", { big: 1 }]],
-      priest: [["torso", { sl: 0.8, loose: 0.018, fold: 4e-3, neck: "high", hem: 0.95, trim: 0.02, i2: 2 }], ["bell", { i2: 2 }], ["skirt", { y1: 0.08, flare: 0.16, trim: 0.04, fold: 0.02, i2: 2 }], ["tabard", { w: 0.07, y1: 0.18, c: 1, i2: 2, emblem: "cross", off: 0.032 }], ["belt", { h: 0.014 }]],
-      warlock: [["torso", { sl: 0.8, loose: 0.014, neck: "deepv", hem: 0.95, trim: 0.016, i2: 2 }], ["torso", { sl: 0, off: 0.028, neck: "square", hem: 0.98, pat: "leather", c: 1, i2: 2, trim: 0.012 }], ["bell", { r: 0.09, i2: 2 }], ["skirt", { y1: 0.08, flare: 0.18, ragged: 0.18, trim: 0, fold: 0.026, open: 0.07 }], ["pauldron", { n: 1, s: 1.05, skull: 1, c: 1 }], ["belt", {}], ["emblem", { k: "gem", c: 3, off: 0.045 }]],
-      monk: [["torso", { sl: 0.7, loose: 0.026, fold: 6e-3, neck: "v", hem: 0.95, trim: 0.012 }], ["skirt", { y1: 0.14, flare: 0.12, trim: 0, fold: 0.018 }], ["belt", { h: 0.012, buckle: 0, pat: "weave" }], ["mantle", { c: 0, h: 1.36, x: 0.24 }]],
-      pilgrim: [["torso", { sl: 0, off: 0.012, neck: "bare", hem: 0.98, trim: 0 }], ["torso", { sl: 0.12, off: 0.018, neck: "deepv", hem: 0.95, trim: 0.02, c: 1 }], ["skirt", { y1: 0.34, flare: 0.09, trim: 0.03, c: 0 }], ["sash", { c: 1 }], ["bracer", {}]],
-      druid: [["torso", { sl: 0.5, off: 0.014, neck: "v", hem: 0.95, pat: "leather", trim: 0.01 }], ["leaves", {}], ["leaves", { y: 1.03, n: 40 }], ["skirt", { y1: 0.44, flare: 0.09, c: 1, ragged: 0.12, pat: "feather", i2: 2, trim: 0, open: 0.06 }], ["bracer", {}], ["belt", { h: 0.016 }]],
-      ranger: [["torso", { sl: 1, loose: 0.018, fold: 4e-3, c: 1, neck: "v", hem: 0.95, trim: 0 }], ["torso", { sl: 0, off: 0.026, neck: "v", hem: 0.95, pat: "leather", i2: 2, trim: 0.012 }], ["tail", { y1: 0.56, flare: 0.07, pat: "leather", i2: 2, trim: 0.012, open: 0.12, off: 0.03 }], ["mantle", { c: 0, h: 1.34, pat: "weave" }], ["strap", { off: 0.034 }], ["bracer", {}], ["belt", { off: 0.036, pouch: 1 }]],
-      assassin: [["torso", { sl: 1, off: 0.012, c: 1, neck: "high", hem: 0.95, trim: 0, pat: "leather" }], ["torso", { sl: 0.1, off: 0.026, neck: "deepv", hem: 0.95, trim: 0.012, i2: 2 }], ["tail", { y1: 0.38, flare: 0.07, open: 0.17, trim: 0.014, off: 0.03, i2: 2 }], ["strap", { off: 0.034 }], ["strap", { off: 0.036, s: -1 }], ["sash", { c: 2 }], ["bracer", {}], ["mantle", { c: 0, h: 1.36 }]],
+      priest: [["torso", { sl: 0.8, loose: 0.018, fold: 5e-3, neck: "high", hem: 0.95, trim: 0.012, i2: 2 }], ["bell", { i2: 2 }], ["skirt", { y1: 0.08, flare: 0.16, trim: 0.025, fold: 0.024, i2: 2 }], ["tabard", { w: 0.075, y1: 0.18, c: 1, i2: 2, emblem: "cross", ey: 1.19, y0: 1.345, off: 0.034, trim: 0.01 }], ["cowl", { c: 0, trim: 0.014, i2: 2, off: 0.054 }], ["belts", { off: 0.042 }]],
+      warlock: [["torso", { sl: 0.8, loose: 0.014, neck: "deepv", hem: 0.95, trim: 0.012, i2: 2 }], ["torso", { sl: 0, off: 0.028, neck: "square", hem: 0.98, pat: "leather", c: 3, i2: 2, trim: 0.01 }], ["bell", { r: 0.09, i2: 2 }], ["skirt", { y1: 0.08, flare: 0.18, ragged: 0.18, trim: 0, fold: 0.028, open: 0.07 }], ["strips", { y1: 0.56, c: 3, front: 0 }], ["cowl", { c: 0, bag: 1.1 }], ["belts", { off: 0.04 }], ["emblem", { k: "gem", c: 1, off: 0.045 }]],
+      monk: [["torso", { sl: 0.7, loose: 0.026, fold: 7e-3, neck: "v", hem: 0.95, trim: 0.01 }], ["skirt", { y1: 0.14, flare: 0.12, trim: 0, fold: 0.022 }], ["belt", { h: 0.012, buckle: 0, pat: "wool", c: 1 }], ["cowl", { c: 0 }], ["strap", { off: 0.036 }], ["vambrace", { c: 1, pat: "wool" }]],
+      pilgrim: [["torso", { sl: 0, off: 0.012, neck: "bare", hem: 0.98, trim: 0 }], ["torso", { sl: 0.12, off: 0.018, neck: "deepv", hem: 0.95, trim: 0.012, c: 1 }], ["skirt", { y1: 0.34, flare: 0.09, trim: 0.02, c: 0, fold: 0.02 }], ["sash", { c: 1 }], ["cowl", { c: 1, h: 1.36 }], ["vambrace", {}]],
+      druid: [["torso", { sl: 0.95, loose: 0.016, fold: 4e-3, c: 1, neck: "v", hem: 0.95, trim: 0 }], ["torso", { sl: 0.06, off: 0.026, neck: "v", hem: 0.95, pat: "leather", trim: 0.01 }], ["cowl", { c: 0 }], ["leaves", { n: 34, y: 1.485 }], ["skirt", { y1: 0.42, flare: 0.1, c: 1, ragged: 0.12, pat: "wool", i2: 2, trim: 0, open: 0.06, fold: 0.02 }], ["strips", { y1: 0.6, stud: 0, c: 0 }], ["belts", { off: 0.04, pouch: 1 }], ["vambrace", {}]],
+      ranger: [["torso", { sl: 1, loose: 0.02, fold: 5e-3, c: 1, neck: "v", hem: 0.95, trim: 0 }], ["torso", { sl: 0, off: 0.026, neck: "v", hem: 0.95, pat: "leather", i2: 3, c: 3, trim: 0.01 }], ["tail", { y1: 0.52, flare: 0.08, i2: 3, trim: 0.012, open: 0.12, off: 0.03, fold: 0.014 }], ["cowl", { c: 0 }], ["strap", { off: 0.038 }], ["belts", { off: 0.04, pouch: 1 }], ["vambrace", {}]],
+      assassin: [["torso", { sl: 1, off: 0.012, c: 1, neck: "high", hem: 0.95, trim: 0, pat: "leather" }], ["torso", { sl: 0.1, off: 0.026, neck: "deepv", hem: 0.95, trim: 0.01, i2: 2 }], ["tail", { y1: 0.36, flare: 0.08, open: 0.17, trim: 0.012, off: 0.03, i2: 2, fold: 0.016 }], ["cowl", { c: 0, bag: 1.1 }], ["strap", { off: 0.038 }], ["strap", { off: 0.04, s: -1 }], ["belts", { off: 0.04 }], ["vambrace", {}]],
       ninja: [["torso", { sl: 1, loose: 0.012, fold: 4e-3, neck: "v", hem: 0.95, trim: 0.014 }], ["skirt", { y1: 0.8, flare: 0.03, trim: 0.012, open: 0.06 }], ["sash", { c: 1 }], ["bracer", { c: 1, pat: "weave" }], ["strap", {}]],
       samurai: [["torso", { sl: 1, loose: 0.02, c: 1, neck: "v", hem: 0.95, trim: 0, pat: "silk" }], ["torso", { sl: 0, off: 0.032, bulge: 0.014, neck: "square", hem: 0.98, pat: "scale", metal: 0.35, rough: 0.3, i2: 2, trim: 0.016 }], ["pauldron", { n: 4, s: 1.15, pat: "scale", metal: 0.35, rough: 0.3, i2: 2 }], ["tassets", { n: 4, pat: "scale", metal: 0.35, rough: 0.3, i2: 2 }], ["plates", { pat: "scale", metal: 0.35, rough: 0.3, i2: 2 }], ["belt", { off: 0.04, h: 0.014, buckle: 0, c: 2 }]],
       kimono: [["torso", { sl: 0.7, loose: 0.016, neck: "v", hem: 0.95, trim: 0.022, pat: "damask", i2: 2 }], ["bell", { r: 0.09, d: 1.3, pat: "damask", i2: 2 }], ["skirt", { y1: 0.12, flare: 0.06, trim: 0.03, fold: 6e-3, pat: "damask", i2: 2 }], ["belt", { h: 0.055, buckle: 0, pat: "silk", c: 1 }]],
-      viking: [["torso", { sl: 1, loose: 0.018, fold: 4e-3, c: 1, neck: "crew", hem: 0.95, trim: 0.02, i2: 2 }], ["torso", { sl: 0.1, off: 0.026, neck: "crew", hem: 0.95, pat: "chain", metal: 0.8, trim: 0, c: 2 }], ["skirt", { y1: 0.66, flare: 0.05, c: 0, pat: "leather", trim: 0.02, i2: 2 }], ["fur", { c: 0, n: 80 }], ["belt", { off: 0.036, big: 1 }], ["bracer", {}]],
-      barbarian: [["strap", {}], ["strap", { s: -1 }], ["fur", { c: 0, n: 70 }], ["pauldron", { n: 1, s: 1, pat: "leather", metal: 0, c: 3, fur: 1, fc: 0 }], ["skirt", { y1: 0.66, flare: 0.05, pat: "fur", c: 0, ragged: 0.08, trim: 0 }], ["belt", { big: 1, h: 0.03 }], ["bracer", {}]],
-      gladiator: [["strap", {}], ["pauldron", { n: 3, s: 1.05 }], ["belt", { h: 0.05, big: 1 }], ["skirt", { y1: 0.66, flare: 0.05, pat: "leather", c: 1, trim: 0.02, i2: 2, fold: 0.02, folds: 14 }], ["bracer", { pat: "plate", metal: 0.9, c: 0 }]],
+      viking: [["torso", { sl: 1, loose: 0.02, fold: 5e-3, c: 1, neck: "crew", hem: 0.95, trim: 0.012, i2: 2 }], ["sleeve", { c: 2 }], ["torso", { sl: 0.02, off: 0.026, neck: "crew", hem: 0.95, pat: "leather", c: 0, trim: 0.01 }], ["harness", {}], ["strips", { y1: 0.62, layers: 2, c: 3 }], ["fur", { c: 0, n: 84 }], ["belts", { off: 0.04 }], ["vambrace", {}]],
+      zerk: [["torso", { sl: 1, off: 0.012, c: 3, pat: "leather", neck: "high", hem: 0.95, trim: 0 }], ["sleeve", { c: 2, x: 0.42 }], ["torso", { sl: 0, off: 0.03, bulge: 0.018, ridge: 0.01, neck: "crew", hem: 1.04, ...PL, rough: 0.42, trim: 0.012, i2: 2 }], ["strips", { y1: 0.56, layers: 2, c: 3 }], ["tail", { y1: 0.3, flare: 0.1, open: 0.3, c: 1, ragged: 0.1, trim: 0, off: 0.05, fold: 0.02, pat: "wool" }], ["cowl", { c: 1, bag: 1.1, x: 0.235 }], ["pauldron", { n: 4, s: 1.12, rough: 0.42, i2: 2 }], ["belts", { off: 0.044 }], ["strap", { off: 0.05 }], ["vambrace", { plate: 1 }]],
+      duel: [["torso", { sl: 1, loose: 0.016, fold: 5e-3, c: 1, neck: "high", hem: 0.95, trim: 0 }], ["torso", { sl: 0.1, off: 0.026, neck: "v", hem: 0.95, pat: "leather", trim: 0.01, i2: 2 }], ["tail", { y1: 0.4, flare: 0.1, open: 0.18, trim: 0.012, off: 0.03, i2: 2, fold: 0.018 }], ["strips", { y1: 0.68, c: 3, off: 0.044, n: 15 }], ["pauldron", { n: 3, s: 0.95, pat: "leather", metal: 0, rough: 0.55, i2: 2, c: 3 }], ["harness", {}], ["cowl", { c: 0, h: 1.36, x: 0.26 }], ["belts", { off: 0.046, pouch: 1 }], ["vambrace", { plate: 1 }]],
+      barbarian: [["harness", { off: 0.012 }], ["strap", { s: -1 }], ["fur", { c: 0, n: 80 }], ["pauldron", { n: 2, s: 1, pat: "leather", metal: 0, c: 3, fur: 1, fc: 0, rough: 0.55 }], ["skirt", { y1: 0.68, flare: 0.05, pat: "fur", c: 0, ragged: 0.08, trim: 0 }], ["strips", { y1: 0.58, off: 0.044, c: 3 }], ["belts", { off: 0.04 }], ["vambrace", {}]],
+      gladiator: [["harness", { off: 0.012 }], ["pauldron", { n: 3, s: 1.05 }], ["belt", { h: 0.05, big: 1 }], ["strips", { y1: 0.6, layers: 2, c: 1 }], ["vambrace", { plate: 1 }]],
       pirate: [["torso", { sl: 1, loose: 0.026, fold: 5e-3, c: 1, neck: "deepv", hem: 0.9, trim: 0 }], ["torso", { sl: 0.96, off: 0.03, neck: "crew", open: 0.075, hem: 0.95, trim: 0.018, i2: 2 }], ["tail", { y1: 0.4, flare: 0.09, open: 0.2, trim: 0.02, off: 0.034, i2: 2 }], ["cuff", { c: 0, i2: 2, x: 0.63, off: 0.04, fl: 0.02 }], ["collar", { h: 0.055, fl: 0.03, open: 0.7, i2: 2 }], ["sash", { c: 2 }], ["strap", {}], ["buttons", { off: 0.038, dbl: 1, c: 2 }]],
       musketeer: [["torso", { sl: 1, loose: 0.028, fold: 5e-3, c: 1, neck: "high", hem: 0.95, trim: 0 }], ["tabard", { w: 0.14, y1: 0.62, emblem: "cross", i2: 2 }], ["mantle", { c: 0, h: 1.3, x: 0.34, i2: 2 }], ["strap", { off: 0.05 }], ["cuff", { c: 1 }], ["belt", { off: 0.05 }]],
       jester: [["torso", { sl: 1, loose: 0.014, neck: "crew", hem: 0.95, pat: "stripes", trim: 0 }], ["skirt", { y1: 0.76, flare: 0.07, pat: "stripes", trim: 0, fold: 0.03, folds: 7 }], ["collar", { h: 0.03, fl: 0.09, open: 0, c: 1 }], ["buttons", { n: 4, c: 2, off: 0.018 }], ["belt", { h: 0.014 }]],
       bard: [["torso", { sl: 1, puff: 0.034, loose: 0.012, c: 1, neck: "v", hem: 0.95, trim: 0, pat: "stripes", i2: 2 }], ["torso", { sl: 0, off: 0.026, neck: "deepv", hem: 0.94, trim: 0.012, pat: "damask", i2: 2 }], ["skirt", { y1: 0.82, flare: 0.03, pat: "damask", i2: 2, trim: 0.012 }], ["belt", {}], ["strap", { s: -1 }]],
-      merchant: [["torso", { sl: 1, loose: 0.02, fold: 4e-3, c: 1, neck: "high", hem: 0.95, trim: 0 }], ["torso", { sl: 0.6, off: 0.03, neck: "crew", open: 0.05, hem: 0.95, trim: 0.024, i2: 2 }], ["tail", { y1: 0.2, flare: 0.11, open: 0.1, trim: 0.03, off: 0.034, i2: 2 }], ["fur", { c: 2, n: 50 }], ["belt", { pouch: 1 }]],
+      merchant: [["torso", { sl: 1, loose: 0.02, fold: 4e-3, c: 1, neck: "high", hem: 0.95, trim: 0 }], ["torso", { sl: 0.6, off: 0.03, neck: "crew", open: 0.05, hem: 0.95, trim: 0.016, i2: 2 }], ["tail", { y1: 0.2, flare: 0.12, open: 0.1, trim: 0.02, off: 0.034, i2: 2, fold: 0.016 }], ["fur", { c: 2, n: 50 }], ["belts", { pouch: 1, off: 0.04 }]],
       smith: [["torso", { sl: 0.3, loose: 0.012, fold: 3e-3, c: 1, neck: "v", hem: 0.9, trim: 0 }], ["apron", {}], ["belt", { off: 0.034, pouch: 1 }], ["bracer", {}]],
-      peasant: [["torso", { sl: 0.55, loose: 0.02, fold: 5e-3, neck: "v", hem: 0.95, trim: 0.01 }], ["skirt", { y1: 0.74, flare: 0.05, trim: 0.01, fold: 0.016 }], ["belt", { h: 0.012, buckle: 0 }], ["laces"]],
-      winter: [["torso", { sl: 1, off: 0.028, loose: 0.012, neck: "high", hem: 0.95, trim: 0 }], ["tail", { y1: 0.36, flare: 0.09, open: 0.05, trim: 0, off: 0.032 }], ["fur", { c: 1, n: 90 }], ["cuff", { pat: "fur", c: 1, off: 0.038, fl: 4e-3 }], ["belt", { off: 0.042 }], ["buttons", { off: 0.034, n: 5 }]],
+      peasant: [["torso", { sl: 0.95, loose: 0.024, fold: 6e-3, neck: "v", hem: 0.95, trim: 8e-3 }], ["skirt", { y1: 0.7, flare: 0.05, trim: 0.01, fold: 0.018 }], ["belt", { h: 0.014, buckle: 0 }], ["laces"], ["cowl", { c: 1, h: 1.37, x: 0.25, bag: 0.7 }]],
+      winter: [["torso", { sl: 1, off: 0.028, loose: 0.012, neck: "high", hem: 0.95, trim: 0, pat: "wool" }], ["tail", { y1: 0.36, flare: 0.1, open: 0.05, trim: 0, off: 0.034, pat: "wool", fold: 0.014 }], ["fur", { c: 1, n: 96 }], ["cuff", { pat: "fur", c: 1, off: 0.038, fl: 4e-3 }], ["harness", { off: 0.042 }], ["belts", { off: 0.046, pouch: 1 }]],
       royal: [["torso", { sl: 1, off: 0.014, c: 1, neck: "high", hem: 0.95, pat: "silk", trim: 0 }], ["torso", { sl: 0.94, off: 0.028, neck: "crew", open: 0.045, hem: 0.95, pat: "damask", i2: 2, trim: 0.02 }], ["tail", { y1: 0.1, flare: 0.17, open: 0.09, pat: "damask", i2: 2, trim: 0.04, off: 0.032 }], ["fur", { c: 3, n: 90 }], ["belt", { big: 1 }], ["emblem", { k: "lion", off: 0.03, y: 1.3 }]],
       general: [["torso", { sl: 1, off: 0.016, neck: "high", hem: 0.95, trim: 0.014, i2: 2 }], ["tail", { y1: 0.52, flare: 0.07, open: 0.1, trim: 0.014, i2: 2, off: 0.02 }], ["buttons", { dbl: 1, n: 6, off: 0.022 }], ["pauldron", { n: 1, s: 0.85, c: 2, crest: 0 }], ["sash", { c: 1 }], ["collar", { h: 0.05, fl: 5e-3, open: 0.3, i2: 2 }], ["cuff", { c: 1, i2: 2 }]],
       elven: [["torso", { sl: 1, off: 0.012, c: 1, neck: "high", hem: 0.95, pat: "silk", trim: 0.01, i2: 2 }], ["torso", { sl: 0, off: 0.026, bulge: 0.014, neck: "deepv", hem: 0.98, pat: "plate", metal: 0.75, rough: 0.25, i2: 2, trim: 0.012 }], ["pauldron", { n: 3, s: 0.95, pat: "feather", metal: 0.6, rough: 0.3, i2: 2 }], ["tail", { y1: 0.24, flare: 0.1, open: 0.17, c: 1, pat: "silk", i2: 2, trim: 0.02 }], ["belt", { h: 0.016 }], ["bracer", { pat: "plate", metal: 0.75, rough: 0.25, c: 0, i2: 2 }]],
@@ -50219,30 +50509,35 @@ var init_outfit = __esm({
       corset: [["torso", { sl: 1, loose: 0.02, puff: 0.02, fold: 4e-3, c: 1, neck: "off", hem: 1, trim: 0.01 }], ["torso", { sl: -1, off: 0.02, neck: "bare", hem: 0.98, pat: "leather", i2: 2, trim: 0.012 }], ["skirt", { y1: 0.44, flare: 0.13, trim: 0.03, fold: 0.03 }], ["laces", {}], ["belt", { h: 0.014 }]],
       dancer: [["torso", { sl: -1, off: 0.012, neck: "strap", hem: 1.24, pat: "silk", i2: 2, trim: 0.012 }], ["skirt", { y0: 0.98, y1: 0.16, flare: 0.12, open: 0.24, pat: "silk", i2: 2, trim: 0.02, fold: 0.03 }], ["belt", { y: 0.985, h: 0.02, big: 1 }], ["bracer", { pat: "plate", metal: 0.9, c: 2 }]],
       plague: [["torso", { sl: 1, off: 0.022, neck: "high", hem: 0.95, pat: "leather", trim: 0.01 }], ["skirt", { y1: 0.12, flare: 0.12, pat: "leather", trim: 0, fold: 0.012 }], ["mantle", { pat: "leather", c: 0, h: 1.3, x: 0.33 }], ["strap", { vials: 1, off: 0.036 }], ["belt", { off: 0.034, pouch: 1 }], ["buttons", { off: 0.028, n: 8 }]],
-      alchemist: [["torso", { sl: 1, loose: 0.02, fold: 4e-3, c: 1, neck: "v", hem: 0.95, trim: 0 }], ["torso", { sl: 0, off: 0.026, neck: "deepv", hem: 0.94, trim: 0.012, pat: "leather", i2: 2 }], ["strap", { vials: 1, off: 0.036 }], ["tail", { y1: 0.6, flare: 0.06, open: 0.14, pat: "leather", i2: 2, trim: 0.012 }], ["belt", { off: 0.034, pouch: 1 }], ["cuff", { c: 0, pat: "leather" }]],
+      alchemist: [["torso", { sl: 1, loose: 0.02, fold: 4e-3, c: 1, neck: "v", hem: 0.95, trim: 0 }], ["torso", { sl: 0, off: 0.026, neck: "deepv", hem: 0.94, trim: 0.01, pat: "leather", i2: 2 }], ["strap", { vials: 1, off: 0.036 }], ["tail", { y1: 0.5, flare: 0.08, open: 0.14, pat: "leather", i2: 2, trim: 0.01 }], ["belts", { off: 0.036, pouch: 1 }], ["vambrace", {}]],
       toga: [["torso", { sl: 0, off: 0.014, neck: "scoop", hem: 0.95, trim: 0.012, fold: 6e-3 }], ["skirt", { y1: 0.3, flare: 0.08, trim: 0.03, fold: 0.03, folds: 15 }], ["strap", { off: 0.03 }], ["belt", { h: 0.012 }]],
-      rags: [["torso", { sl: 0.25, loose: 0.018, fold: 6e-3, neck: "v", hem: 0.92, trim: 0 }], ["skirt", { y1: 0.74, flare: 0.03, ragged: 0.1, trim: 0, fold: 0.02 }], ["belt", { h: 0.01, buckle: 0, pat: "weave" }]],
+      rags: [["torso", { sl: 0.6, loose: 0.022, fold: 7e-3, neck: "v", hem: 0.92, trim: 0, pat: "wool" }], ["skirt", { y1: 0.66, flare: 0.05, ragged: 0.12, trim: 0, fold: 0.024, pat: "wool" }], ["cowl", { c: 1, h: 1.36, x: 0.27, trim: 0 }], ["belt", { h: 0.012, buckle: 0, pat: "wool" }], ["strap", { off: 0.036 }]],
       phoenix: [["torso", { sl: 1, off: 0.012, c: 1, neck: "high", hem: 0.95, pat: "silk", trim: 0 }], ["torso", { sl: 0, off: 0.03, bulge: 0.02, neck: "v", hem: 1, pat: "feather", metal: 0.5, rough: 0.3, emis: 0.25, i2: 2, trim: 0.012 }], ["pauldron", { n: 4, s: 1.2, pat: "feather", metal: 0.5, rough: 0.3, i2: 2, emis: 0.25 }], ["tail", { y1: 0.2, flare: 0.12, open: 0.15, pat: "feather", i2: 2, trim: 0, ragged: 0.12 }], ["belt", { big: 1 }], ["emblem", { k: "gem", c: 3, off: 0.05 }]]
     };
     bootTop = 0;
-    TOPS = { boots: 0.34, low: 0.17, high: 0.56, cuffed: 0.4, shoes: 0, pointed: 0.13, sandals: 0, fur: 0.36, plate: 0.36, spiked: 0.36, scale: 0.38, rune: 0.38, wraps: 0.12, heels: 0 };
+    KNEE = true;
+    SHAFT = 9;
+    TOPS = { boots: 0.41, low: 0.2, high: 0.56, cuffed: 0.4, shoes: 0, pointed: 0.13, sandals: 0, fur: 0.36, plate: 0.36, spiked: 0.36, scale: 0.38, rune: 0.38, wraps: 0.12, heels: 0 };
     legs = (top, bot0, off, m3, o2) => (mb, b2, p2) => {
       const bot = Math.max(bot0, bootTop - 0.05);
       return mb.shell(b2, [(x2, y2) => top - y2, (x2, y2) => y2 - bot, (x2, y2) => 1.2 - y2], (x2, y2, z2) => off + (o2?.loose || 0) * (1 - 0.5 * smooth(0.8, 1, y2)) * (o2?.gather ? smooth(bot, bot + 0.08, y2) : 1), mat(p2, m3?.c, { pat: "weave", ...m3 }), { trim: o2?.trim ?? 0, fold: o2?.fold ?? 3e-3 });
     };
-    kneecap = (p2, o2 = {}) => (mb) => mir((q5) => {
+    kneecap = (p2, o2 = {}) => (mb) => KNEE && mir((q5) => {
       const m3 = mat(p2, o2.c ?? 0, { ...PL, i2: o2.i2 ?? 2, ...o2 });
       mb.rigid(new SphereGeometry(0.062, 12, 8), mtx(q5 * 0.092, 0.535, 0.02, 0, 0, 0, 0.95, 1.05, 0.9), L_(q5, 34, 38), m3, { e: () => 9 });
-      mb.rigid(new CylinderGeometry(0.03, 0.045, 0.012, 8), mtx(q5 * 0.092, 0.535, 0.074, Math.PI / 2), L_(q5, 34, 38), mat(p2, o2.i2 ?? 2, { ...PL }));
+      mb.rigid(new CylinderGeometry(0.022, 0.045, 0.01, 12), mtx(q5 * 0.092, 0.535, 0.072, Math.PI / 2), L_(q5, 34, 38), mat(p2, o2.i2 ?? 2, { ...PL, ...o2 }));
     });
     LG = (top, bot) => [(x2, y2) => top - y2, (x2, y2) => y2 - (bot < 0.3 ? Math.max(bot, bootTop - 0.04) : bot), (x2, y2) => 1.2 - y2];
     LEGS = {
-      pants: (mb, b2, p2) => legs(1.03, 0.13, 0.01, {}, { loose: 8e-3, fold: 4e-3 })(mb, b2, p2),
+      pants: (mb, b2, p2) => {
+        legs(1.03, 0.13, 0.011, { pat: "wool" }, { loose: 0.012, fold: 6e-3 })(mb, b2, p2);
+        kneecap(p2, { pat: "leather", metal: 0, rough: 0.6, c: 3, i2: 3 })(mb);
+      },
       tights: (mb, b2, p2) => legs(1.03, 0.1, 6e-3, { pat: "silk" }, {})(mb, b2, p2),
       baggy: (mb, b2, p2) => legs(1.03, 0.32, 0.012, {}, { loose: 0.04, fold: 8e-3, gather: 1 })(mb, b2, p2),
       leather: (mb, b2, p2) => {
         legs(1.03, 0.13, 0.011, { pat: "leather" }, {})(mb, b2, p2);
-        kneecap(p2, { pat: "leather", metal: 0, rough: 0.6, c: 1 })(mb);
+        kneecap(p2, { pat: "leather", metal: 0, rough: 0.6, c: 3, i2: 3 })(mb);
       },
       shorts: (mb, b2, p2) => legs(1.03, 0.56, 0.012, {}, { loose: 0.016, trim: 0.02, fold: 4e-3 })(mb, b2, p2),
       striped: (mb, b2, p2) => legs(1.03, 0.13, 0.01, { pat: "stripes" }, { loose: 0.014, fold: 4e-3 })(mb, b2, p2),
@@ -50351,32 +50646,39 @@ var init_outfit = __esm({
       mb.rigid(g22, mtx(q5 * 0.09, -0.01, -0.045, 0, 0, 0, 0.042 + g4, 1, 0.062 + g4), L_(q5, 35, 39), sm);
       mb.rigid(g22, mtx(q5 * 0.102, -0.012, 0.1, 0, 0, 0, 0.053 + g4, 0.8, 0.105 + g4), (a2) => [[L_(q5, 35, 39), L_(q5, 36, 40), 0, 0], a2.z < 0.09 ? [1, 0, 0, 0] : [0, 1, 0, 0]], sm);
     };
-    footCov = (b2) => {
+    footCov = (b2, h3 = 0.1) => {
       const f2 = new Float32Array(b2.nv);
-      for (let i2 = 0; i2 < b2.nv; i2++) f2[i2] = 0.1 - b2.p[i2 * 3 + 1];
+      for (let i2 = 0; i2 < b2.nv; i2++) f2[i2] = b2.p[i2 * 3 + 1] > 1 ? -1 : h3 - b2.p[i2 * 3 + 1];
       return f2;
     };
     boot = (mb, b2, p2, top, o2 = {}) => {
+      if (top > SHAFT) {
+        top = SHAFT;
+        o2 = { ...o2, straps: Math.min(1, o2.straps || 0), fl: 4e-3 };
+      }
       const m3 = mat(p2, o2.c ?? 0, { pat: "leather", rough: 0.55, ...o2 });
       if (top > 0.11) mb.shell(b2, [(x2, y2) => top - y2, (x2, y2) => 1.2 - y2, (x2, y2, z2) => y2 - 0.05 - smooth(-0.02, 0.04, z2) * 0.06], (x2, y2, z2) => (o2.off ?? 0.013) + (o2.fl ?? 0) * smooth(top - 0.09, top, y2), m3, { trim: o2.trim ?? 0.012, fold: o2.fold ?? 0 });
       else mb.shell(b2, [(x2, y2) => 0.115 - y2, (x2, y2) => y2 - 0.09], 7e-3, m3, {});
       mir((q5) => shoe(mb, q5, m3, { off: (o2.off ?? 0.013) - 9e-3, sole: o2.sole }));
-      mb.covers.push(footCov(b2));
+      mb.covers.push(footCov(b2, top > 0.18 ? 0.155 : 0.1));
       if (o2.straps) mir((q5) => {
         for (let i2 = 0; i2 < o2.straps; i2++) {
-          const y2 = lerp2(0.11, top - 0.05, o2.straps < 2 ? 0 : i2 / (o2.straps - 1));
-          mb.rigid(new TorusGeometry(y2 < 0.2 ? 0.05 : 0.062, 7e-3, 5, 18), mtx(q5 * 0.09, y2, y2 < 0.2 ? -0.03 : -0.04, Math.PI / 2, 0, 0, 1, 1.1, 1.6), L_(q5, 34, 38), M("leather", p2[3] ?? "#3a2414"));
-          mb.rigid(new BoxGeometry(0.018, 0.02, 6e-3), mtx(q5 * (y2 < 0.2 ? 0.145 : 0.156), y2, -0.02, 0, q5 * 1.5), L_(q5, 34, 38), M("plate", p2[2] ?? "#d8b048", { metal: 0.9, rough: 0.3 }));
+          const y2 = lerp2(0.155, top - 0.075, o2.straps < 2 ? 0 : i2 / (o2.straps - 1));
+          mb.rigid(new TorusGeometry(y2 < 0.2 ? 0.0505 : 0.0625, 55e-4, 5, 18), mtx(q5 * 0.09, y2, y2 < 0.2 ? -0.03 : -0.04, Math.PI / 2, 0, 0, 1, 1.1, 1.6), L_(q5, 34, 38), M("leather", p2[3] ?? "#3a2414"));
+          mb.rigid(new BoxGeometry(0.018, 0.02, 6e-3), mtx(q5 * (y2 < 0.2 ? 0.143 : 0.155), y2, -0.02, 0, q5 * 1.5), L_(q5, 34, 38), M("plate", p2[2] ?? "#8a7650", { metal: 0.8, rough: 0.5 }));
         }
       });
     };
     FEET = {
-      boots: (mb, b2, p2) => boot(mb, b2, p2, 0.34, { straps: 2 }),
-      low: (mb, b2, p2) => boot(mb, b2, p2, 0.17, {}),
+      boots: (mb, b2, p2) => {
+        boot(mb, b2, p2, 0.4, { straps: 3, fl: 0.012, fold: 4e-3 });
+        SHAFT > 1 && mb.shell(b2, [(x2, y2) => 0.425 - y2, (x2, y2) => y2 - 0.355], (x2, y2) => 0.026 + 0.01 * smooth(0.36, 0.42, y2), mat(p2, 1, { pat: "leather" }), { trim: 8e-3, cover: false });
+      },
+      low: (mb, b2, p2) => boot(mb, b2, p2, 0.2, { straps: 1, fl: 8e-3, fold: 3e-3 }),
       high: (mb, b2, p2) => boot(mb, b2, p2, 0.56, { fl: 0.02, trim: 0.02 }),
       cuffed: (mb, b2, p2) => {
         boot(mb, b2, p2, 0.4, {});
-        mb.shell(b2, [(x2, y2) => 0.42 - y2, (x2, y2) => y2 - 0.33], (x2, y2) => 0.03 + 0.014 * smooth(0.42, 0.33, y2) * -1 + 0.014, mat(p2, 1, { pat: "leather" }), { trim: 0.01, cover: false });
+        SHAFT > 1 && mb.shell(b2, [(x2, y2) => 0.42 - y2, (x2, y2) => y2 - 0.33], (x2, y2) => 0.03 + 0.014 * smooth(0.42, 0.33, y2) * -1 + 0.014, mat(p2, 1, { pat: "leather" }), { trim: 0.01, cover: false });
       },
       shoes: (mb, b2, p2) => boot(mb, b2, p2, 0.1, { off: 0.01 }),
       pointed: (mb, b2, p2) => {
@@ -50393,7 +50695,7 @@ var init_outfit = __esm({
       },
       fur: (mb, b2, p2) => {
         boot(mb, b2, p2, 0.36, {});
-        mb.shell(b2, [(x2, y2) => 0.4 - y2, (x2, y2) => y2 - 0.24], 0.032, mat(p2, 1, { pat: "fur" }), { trim: 0, cover: false });
+        SHAFT > 1 && mb.shell(b2, [(x2, y2) => 0.4 - y2, (x2, y2) => y2 - 0.24], 0.032, mat(p2, 1, { pat: "fur" }), { trim: 0, cover: false });
       },
       plate: (mb, b2, p2) => {
         boot(mb, b2, p2, 0.36, { ...PL, i2: 2, off: 0.017, sole: "#30343a" });
@@ -50861,6 +51163,104 @@ var init_outfit = __esm({
         return COV;
       }
     };
+    LONGH = /* @__PURE__ */ new Set(["shoulder", "long", "vlong", "wavy", "curlylong", "half", "crownbraid", "swept", "princess", "dread", "pony", "highpony", "braid"]);
+  }
+});
+
+// src/core/settings.js
+function loadSettings() {
+  try {
+    const s2 = JSON.parse(localStorage.getItem(K3) || "{}");
+    for (const k2 in s2) if (k2 in DEF) set[k2] = s2[k2];
+  } catch (e2) {
+  }
+}
+function setOpt(k2, v8) {
+  if (k2 === "preset") {
+    set.preset = v8;
+    if (PRE[v8]) Object.assign(set, PRE[v8]);
+  } else {
+    set[k2] = v8;
+    if (SCHEMA.graphics.some((o2) => o2[0] === k2) && PRE.high[k2] !== void 0) set.preset = "custom";
+  }
+  store();
+  bus.emit("set", k2, v8);
+}
+function resetOpts(cat2) {
+  for (const o2 of SCHEMA[cat2]) set[o2[0]] = o2[2];
+  store();
+  bus.emit("set", "*");
+}
+function usePreset(p2) {
+  Object.assign(set, PRE[p2]);
+  bus.emit("set", "*");
+}
+var SCHEMA, PRE, DEF, set, K3, T2, store, isTouch;
+var init_settings = __esm({
+  "src/core/settings.js"() {
+    init_util();
+    SCHEMA = {
+      graphics: [
+        ["preset", "s", "auto", ["auto", "low", "medium", "high", "ultra", "custom"]],
+        ["fullscreen", "b", 0],
+        ["scale", "r", 100, 50, 200, 5, "%"],
+        ["dynres", "b", 1],
+        ["maxdpr", "s", "1.5", ["1", "1.5", "2", "3"]],
+        ["fps", "s", "0", ["30", "60", "90", "120", "144", "165", "240", "0"]],
+        ["showfps", "b", 0],
+        ["view", "r", 100, 40, 200, 10, "%"],
+        ["objdist", "r", 100, 40, 200, 10, "%"],
+        ["treeq", "r", 100, 40, 200, 10, "%"],
+        ["grass", "r", 60, 0, 100, 5, "%"],
+        ["grassdist", "r", 46, 20, 90, 2, "m"],
+        ["shadow", "s", "2", ["0", "1", "2", "3", "4"]],
+        ["shadowdist", "r", 70, 30, 160, 10, "m"],
+        ["softsh", "b", 1],
+        ["lights", "r", 8, 0, 16, 1],
+        ["water", "s", "2", ["0", "1", "2"]],
+        ["weather", "b", 1],
+        ["particles", "r", 100, 20, 150, 10, "%"],
+        ["decals", "b", 1],
+        ["ao", "s", "2", ["0", "1", "2", "3"]],
+        ["aoi", "r", 100, 20, 200, 10, "%"],
+        ["bloom", "r", 100, 0, 200, 10, "%"],
+        ["dof", "b", 0],
+        ["mblur", "b", 0],
+        ["aa", "s", "smaa", ["off", "fxaa", "smaa"]],
+        ["aniso", "s", "8", ["1", "2", "4", "8", "16"]],
+        ["exposure", "r", 100, 50, 160, 5, "%"],
+        ["gamma", "r", 100, 70, 150, 5, "%"],
+        ["brightness", "r", 0, -30, 30, 1],
+        ["contrast", "r", 0, -30, 30, 1],
+        ["saturation", "r", 0, -100, 60, 5],
+        ["vignette", "r", 60, 0, 150, 10, "%"],
+        ["grain", "r", 0, 0, 100, 10, "%"],
+        ["chroma", "b", 0],
+        ["post", "b", 1]
+      ],
+      camera: [["fov", "r", 68, 50, 110, 1, "\xB0"], ["camdist", "r", 4.6, 2.2, 9, 0.1, "m"], ["camh", "r", 0, -40, 60, 5], ["shoulder", "s", "right", ["right", "left", "center"]], ["shake", "r", 100, 0, 150, 10, "%"], ["camcol", "b", 1], ["fovfx", "b", 1], ["autocam", "b", 0], ["camsmooth", "r", 30, 0, 100, 5, "%"]],
+      audio: [["master", "r", 80, 0, 100, 5, "%"], ["music", "r", 55, 0, 100, 5, "%"], ["sfx", "r", 85, 0, 100, 5, "%"], ["ambient", "r", 70, 0, 100, 5, "%"], ["voice", "r", 80, 0, 100, 5, "%"], ["uis", "r", 60, 0, 100, 5, "%"], ["bgmute", "b", 1], ["mono", "b", 0], ["night", "b", 0]],
+      controls: [["sensx", "r", 100, 10, 300, 5, "%"], ["sensy", "r", 100, 10, 300, 5, "%"], ["aimsens", "r", 70, 10, 200, 5, "%"], ["invx", "b", 0], ["invy", "b", 0], ["zoomsp", "r", 100, 20, 300, 10, "%"], ["tsprint", "b", 0], ["tcrouch", "b", 1], ["tblock", "b", 0], ["taim", "b", 0], ["dtdodge", "b", 0], ["autoclimb", "b", 1], ["autovault", "b", 1], ["padsens", "r", 100, 20, 300, 10, "%"], ["deadzone", "r", 15, 5, 50, 1, "%"], ["vibra", "b", 1], ["padinv", "b", 0], ["touch", "s", "auto", ["auto", "on", "off"]], ["touchsize", "r", 100, 60, 160, 5, "%"], ["touchop", "r", 70, 20, 100, 5, "%"], ["touchsens", "r", 100, 20, 300, 10, "%"]],
+      gameplay: [["diff", "s", "normal", ["easy", "normal", "hard", "nightmare"]], ["autoloot", "b", 1], ["lootrar", "s", "0", ["0", "1", "2", "3"]], ["autotarget", "r", 60, 0, 100, 10, "%"], ["autoequip", "b", 0], ["autopot", "b", 0], ["hitstop", "r", 100, 0, 150, 10, "%"], ["ragdoll", "b", 1], ["ragtime", "r", 12, 2, 60, 1, "s"], ["blood", "s", "red", ["off", "red", "dark", "green", "gold"]], ["bloodamt", "r", 100, 20, 200, 10, "%"], ["daylen", "r", 40, 10, 180, 5, "min"], ["showhelm", "b", 1], ["showcape", "b", 1], ["tips", "b", 1], ["pausemenu", "b", 1]],
+      interface: [["lang", "s", "auto", []], ["hud", "r", 100, 70, 140, 5, "%"], ["hudop", "r", 100, 30, 100, 5, "%"], ["minimap", "b", 1], ["mmzoom", "r", 100, 50, 250, 10, "%"], ["mmrot", "b", 1], ["compass", "b", 1], ["tracker", "b", 1], ["names", "b", 1], ["mobhp", "s", "hurt", ["off", "hurt", "always"]], ["dmgnum", "b", 1], ["dmgsize", "r", 100, 60, 200, 10, "%"], ["cross", "s", "dot", ["off", "dot", "cross", "circle"]], ["crosscol", "s", "white", ["white", "green", "red", "yellow", "cyan"]], ["chatop", "r", 80, 0, 100, 10, "%"], ["clock", "s", "24", ["24", "12"]], ["compare", "b", 1], ["showui", "b", 1]],
+      access: [["colorblind", "s", "0", ["0", "1", "2", "3"]], ["textsize", "r", 100, 80, 160, 5, "%"], ["contrastui", "b", 0], ["reducem", "b", 0], ["noflash", "b", 0], ["subs", "b", 1], ["subsize", "r", 100, 80, 200, 10, "%"], ["font", "s", "medieval", ["medieval", "simple", "readable"]], ["slowqte", "b", 0], ["aimassist", "r", 50, 0, 100, 10, "%"], ["onehand", "b", 0], ["cursor", "s", "normal", ["normal", "large"]]],
+      network: [["allowjoin", "b", 1], ["maxpl", "r", 4, 2, 8, 1], ["pvp", "b", 0], ["sharexp", "b", 1], ["chat", "b", 1], ["ping", "b", 1], ["netrate", "s", "15", ["10", "15", "20", "30"]]]
+    };
+    PRE = { low: { maxdpr: "1", scale: 75, view: 60, objdist: 60, treeq: 60, grass: 15, grassdist: 28, shadow: "1", shadowdist: 40, lights: 3, water: "0", ao: "0", bloom: 60, aa: "fxaa", aniso: "2", particles: 60 }, medium: { maxdpr: "1", scale: 100, view: 80, objdist: 80, treeq: 80, grass: 35, grassdist: 36, shadow: "2", shadowdist: 55, lights: 5, water: "1", ao: "1", bloom: 100, aa: "smaa", aniso: "4", particles: 80 }, high: { maxdpr: "1.5", scale: 100, view: 110, objdist: 125, treeq: 120, grass: 60, grassdist: 46, shadow: "2", shadowdist: 70, lights: 8, water: "2", ao: "2", bloom: 100, aa: "smaa", aniso: "8", particles: 100 }, ultra: { maxdpr: "2", scale: 100, view: 140, objdist: 150, treeq: 150, grass: 100, grassdist: 64, shadow: "4", shadowdist: 100, lights: 14, water: "2", ao: "3", bloom: 100, aa: "smaa", aniso: "16", particles: 150 } };
+    DEF = {};
+    for (const c2 in SCHEMA) for (const o2 of SCHEMA[c2]) DEF[o2[0]] = o2[2];
+    set = { ...DEF };
+    K3 = "rpg_settings";
+    store = () => {
+      clearTimeout(T2);
+      T2 = setTimeout(() => {
+        try {
+          localStorage.setItem(K3, JSON.stringify(set));
+        } catch (e2) {
+        }
+      }, 200);
+    };
+    isTouch = () => set.touch === "on" || set.touch === "auto" && matchMedia("(pointer:coarse)").matches;
   }
 });
 
@@ -51502,7 +51902,7 @@ function backIcon(v8) {
   }
   return [backGeo(s2, v8.c), Math.PI];
 }
-var V7, tmpM, v12, v23, v32, q12, X3, Y2, Z2, geoCache, rel, TWOH, CAPES, HD, capeMatCache, BI_, Char, pt, tv, pv, PROC;
+var V7, tmpM, v12, v23, v32, q12, X3, Y2, Z2, geoCache, rel, TWOH, CAPES, HD, capeMatCache, BI_, crowdLod, Char, pt, tv, pv, PROC;
 var init_actor = __esm({
   "src/char/actor.js"() {
     init_three_module();
@@ -51510,6 +51910,7 @@ var init_actor = __esm({
     init_mesh();
     init_rig();
     init_outfit();
+    init_settings();
     init_mat();
     init_weapons();
     init_fit();
@@ -51537,6 +51938,7 @@ var init_actor = __esm({
     HD = null;
     BI_ = [0, 0, 0];
     BI_ = null;
+    crowdLod = () => ["ultra"].includes(set.preset) ? 2 : 1;
     Char = class {
       constructor(scene, o2 = {}) {
         this.scene = scene;
@@ -51555,7 +51957,7 @@ var init_actor = __esm({
         this.blinkT = 2;
         this.pitch = 0;
         this.lookYaw = 0;
-        this.lod = 1;
+        this.lod = o2.lod ?? 2;
         this.draw = 0;
         this.castShadow = o2.shadow !== false;
         this.wScale = 1.12;
@@ -51568,7 +51970,7 @@ var init_actor = __esm({
         this.look = look2;
         this.eq = eq || {};
         this.rig.proportions(look2);
-        const g4 = getGeo(look2, { head: this.eq.head, chest: this.eq.chest, legs: this.eq.legs, feet: this.eq.feet, hands: this.eq.hands, shoulders: this.eq.shoulders }, this.lod);
+        const g4 = getGeo(look2, { head: this.eq.head, chest: this.eq.chest, legs: this.eq.legs, feet: this.eq.feet, hands: this.eq.hands, shoulders: this.eq.shoulders, ...this.eq.back && CAPES[this.eq.back.s] && { cp: 1 } }, this.lod);
         this.fits = null;
         if (this.mesh) {
           this.mesh.geometry = g4.geo;
@@ -51629,7 +52031,7 @@ var init_actor = __esm({
         const nx = CNX, ny = CNY;
         const g4 = new BufferGeometry(), n4 = nx * ny * 2;
         const pos = new Float32Array(n4 * 3), nr = new Float32Array(n4 * 3), R4 = new Float32Array(n4 * 3), col3 = new Float32Array(n4 * 3), c22 = new Float32Array(n4 * 3), am = new Float32Array(n4 * 4), ae = new Float32Array(n4 * 4);
-        const m22 = M(C6.pat || "weave", c2[0], { c2: c2[1] || c2[0], rough: 0.88 }), m12 = M("weave", c2[1] || c2[0], { rough: 0.9 });
+        const m22 = M(C6.pat || "wool", tone(c2[0], 0.55), { c2: tone(c2[1] || c2[0], 0.6), rough: 0.88 }), m12 = M("weave", tone(c2[1] || c2[0], 0.5), { rough: 0.9 });
         for (let s2 = 0; s2 < 2; s2++) for (let j2 = 0; j2 < ny; j2++) for (let i2 = 0; i2 < nx; i2++) {
           const k2 = s2 * nx * ny + j2 * nx + i2, m5 = s2 ? m22 : m12;
           const u2 = i2 / (nx - 1) - 0.5, v8 = j2 / (ny - 1);
@@ -52116,10 +52518,10 @@ function buildItems() {
   }
   const cos = (slot2, L3, n4, k2) => L3.forEach((s2, i2) => {
     for (let j2 = 0; j2 < n4; j2++) {
-      const ck = CK[(i2 * 5 + j2 * 7) % 24], c2 = COLORS[ck];
+      const ck2 = CK[(i2 * 5 + j2 * 7) % 24], c2 = COLORS[ck2];
       const mt5 = /plate|gothic|paladin|breast|scale|great|armet|barbute|kettle|nasal|plume|spangen|winged|horned|coif|chain|gauntlet|clawed|spiked/.test(s2);
       const rar = [0, 1, 1, 2, 2, 3, 3, 4][(i2 + j2) % 8];
-      add({ cat: "cosmetic", slot: slot2, b: s2, col: ck, rar, vis: { s: s2, c: slot2 === "back" && s2.startsWith("wings") ? [c2[0], c2[2], c2[1]] : mt5 ? [["#c4c9d2", "#e8bc4a", "#4a4e5a", "#e2e6ee"][j2 % 4], c2[0], c2[2], LC[i2 % 4]] : [c2[0], c2[1], c2[2], LC[i2 % 4]] }, price: price(8 + k2, rar, 2.2) });
+      add({ cat: "cosmetic", slot: slot2, b: s2, col: ck2, rar, vis: { s: s2, c: slot2 === "back" && s2.startsWith("wings") ? [c2[0], c2[2], c2[1]] : mt5 ? [["#c4c9d2", "#e8bc4a", "#4a4e5a", "#e2e6ee"][j2 % 4], c2[0], c2[2], LC[i2 % 4]] : [c2[0], c2[1], c2[2], LC[i2 % 4]] }, price: price(8 + k2, rar, 2.2) });
     }
   });
   const O2 = (o2) => [...new Set(Object.values(o2).flat())];
@@ -52132,7 +52534,7 @@ function buildItems() {
   cos("hands", ["gloves", "long", "fingerless", "flared", "silk", "fur", "gauntlet", "clawed", "scale", "rune", "wraps", "chain"], 3, 1);
   cos("shoulders", ["leather", "plate", "heavy", "spiked", "skull", "fur", "gem", "feather", "scale", "rune", "crystal", "mantle", "cloth", "leaves", "bone"], 3, 3);
   cos("back", ["cape", "shortcape", "halfcape", "ragged", "furcape", "royalcape", "scarf", "wingsA", "wingsD", "wingsF", "quiver", "backpack", "standard"], 8, 8);
-  for (const ck of CK) add({ cat: "dye", slot: "dye", b: "dye", col: ck, rar: 1, stack: 20, price: 120, ico: ["vial", COLORS[ck][0]] });
+  for (const ck2 of CK) add({ cat: "dye", slot: "dye", b: "dye", col: ck2, rar: 1, stack: 20, price: 120, ico: ["vial", COLORS[ck2][0]] });
   for (const [sl, b2] of [["ring", "ring"], ["ring", "band"], ["neck", "amulet"], ["neck", "necklacej"], ["trinket", "talisman"], ["trinket", "relic"], ["waist", "beltj"], ["waist", "sashj"]]) for (let ti = 0; ti < 12; ti++) for (let k2 = 0; k2 < 3; k2++) {
     const rar = k2 === 0 ? ti % 2 : k2 === 1 ? 2 : 3 + (ti + k2) % 3;
     const ep = k2 ? EK[(hash(b2) + ti * 13 + k2 * 17) % EK.length] : null;
@@ -52719,10 +53121,10 @@ function defineAll(reg) {
     b2.cyl(rock, 6, 6.3, 0.8, 0, -0.1, 0, { seg: 28, rep: 0.3 });
     b2.cols.push({ t: "c", x: 0, y: 0.3, z: 0, r: 6.2, h: 0.4 });
     b2.cyl(rock, 5.4, 5.4, 0.05, 0, 0.7, 0, { seg: 28 });
-    b2.cyl(flat(3838120, 0.08, 0.1, 0, { transparent: false }), 5.3, 5.3, 0.06, 0, 0.74, 0, { seg: 28 });
+    b2.cyl(flat(2379866, 0.06, 0.25, 0, { transparent: false }), 5.3, 5.3, 0.06, 0, 0.74, 0, { seg: 28 });
     b2.cyl(rock, 0.7, 1.1, 2.6, 0, 0.6, 0, { seg: 14, col: true });
     b2.cyl(rock, 2.4, 0.6, 0.7, 0, 2.9, 0, { seg: 20 });
-    b2.cyl(flat(3838120, 0.08, 0.1), 2.2, 2.2, 0.05, 0, 3.58, 0, { seg: 20 });
+    b2.cyl(flat(2379866, 0.06, 0.25), 2.2, 2.2, 0.05, 0, 3.58, 0, { seg: 20 });
     b2.cyl(rock, 0.3, 0.5, 1.5, 0, 3.5, 0, { seg: 10 });
     b2.cyl(rock, 1.1, 0.3, 0.4, 0, 4.9, 0, { seg: 16 });
     b2.geo(flat(13214282, 0.3, 0.9), new OctahedronGeometry(0.5, 0), 0, 5.9, 0, 0, [1, 1.6, 1]);
@@ -53402,7 +53804,7 @@ var init_build = __esm({
 // src/world/houses.js
 var houses_exports = {};
 __export(houses_exports, {
-  HS: () => HS,
+  HS: () => HS2,
   defineHouses: () => defineHouses,
   furnish: () => furnish,
   mkHouse: () => mkHouse
@@ -53864,7 +54266,7 @@ function defineHouses(reg) {
     if (room) {
       reg(name + "_in", { hi: room, lo: null, cols: [], lights: [], spots: [], tag: {} }, { dist: [24], cast: false });
     }
-    HS[name] = [o2.w, o2.d];
+    HS2[name] = [o2.w, o2.d];
     return R4;
   };
   {
@@ -54026,7 +54428,7 @@ function defineHouses(reg) {
   });
   return P7;
 }
-var ss, T_, DW, DH, HS, ANG, joinP, House, TH, GB, GR, RD, OC, WH, NAT;
+var ss, T_, DW, DH, HS2, ANG, joinP, House, TH, GB, GR, RD, OC, WH, NAT;
 var init_houses = __esm({
   "src/world/houses.js"() {
     init_three_module();
@@ -54041,7 +54443,7 @@ var init_houses = __esm({
     T_ = 0.26;
     DW = 1.12;
     DH = 2.12;
-    HS = {};
+    HS2 = {};
     ANG = [0, Math.PI, Math.PI / 2, -Math.PI / 2];
     joinP = (L_2) => {
       const m3 = /* @__PURE__ */ new Map();
@@ -54882,7 +55284,7 @@ function planTown(t3) {
   const X5 = (x2) => t3.x + x2, Z3 = (z2) => t3.z + z2, flatAt = (x2, z2) => Math.abs(height(X5(x2), Z3(z2)) - h3) < 0.45;
   const hits = (b2) => occ.some((o2) => hitB(o2, b2));
   const room = (x2, z2, q5) => !occ.some((o2) => {
-    const dx = x2 - o2.x, dz = z2 - o2.z, u2 = Math.abs(dx * o2.c - dz * o2.s) - o2.w, v8 = Math.abs(dx * o2.s + dz * o2.c) - o2.d;
+    const dx = x2 - o2.x, dz2 = z2 - o2.z, u2 = Math.abs(dx * o2.c - dz2 * o2.s) - o2.w, v8 = Math.abs(dx * o2.s + dz2 * o2.c) - o2.d;
     return Math.hypot(Math.max(u2, 0), Math.max(v8, 0)) < q5 && (u2 < q5 && v8 < q5);
   });
   const streets = [];
@@ -54987,11 +55389,18 @@ function planTown(t3) {
     }
     return true;
   };
+  const dz = [];
   const lay = (n4, x2, z2, ry, s2 = 1, pad = 0.6, y2 = h3) => {
-    const [w2, d2] = HS[n4] || [4, 4];
+    const [w2, d2] = HS2[n4] || [4, 4];
     occ.push(box2(x2, z2, ry, w2 * s2 + pad * 2, d2 * s2 + pad * 2));
-    const o2 = put(n4, X5(x2), y2, Z3(z2), ry, s2);
+    const nd = places.doors.length, o2 = put(n4, X5(x2), y2, Z3(z2), ry, s2);
     clearBox(X5(x2), Z3(z2), ry, w2 * s2 / 2 + 0.1, d2 * s2 / 2 + 0.1, 1.7);
+    for (let k2 = nd; k2 < places.doors.length; k2++) {
+      const q5 = places.doors[k2], c2 = Math.cos(q5.ry), e2 = Math.sin(q5.ry);
+      let mx = q5.x - t3.x + c2 * 0.55 * q5.s, mz = q5.z - t3.z - e2 * 0.55 * q5.s;
+      const f2 = (mx - x2) * e2 + (mz - z2) * c2 > 0 ? 1 : -1;
+      dz.push(box2(mx + e2 * f2 * 1.2, mz + c2 * f2 * 1.2, q5.ry, 1.5, 2.2));
+    }
     return o2;
   };
   const solid2 = (n4, x2, z2, ry, w2, d2, s2 = 1, y2 = h3) => {
@@ -55023,22 +55432,22 @@ function planTown(t3) {
   if (cap || walled && !fort && !desert) {
     const c2 = cap ? [74, -62, -0.85, 1] : [46, -28, -1, 0.9];
     const [x2, z2, ry, s2] = c2;
-    const o2 = (HS.church[1] / 2 + 3) * s2, dx = x2 + Math.sin(ry) * o2, dz = z2 + Math.cos(ry) * o2;
+    const o2 = (HS2.church[1] / 2 + 3) * s2, dx = x2 + Math.sin(ry) * o2, dz2 = z2 + Math.cos(ry) * o2;
     let b2 = null, bd = 1e9;
     for (const st2 of streets) for (const p2 of st2.pts) {
-      const d2 = Math.hypot(p2[0] - dx, p2[1] - dz) + (st2.main ? 3 : 0);
+      const d2 = Math.hypot(p2[0] - dx, p2[1] - dz2) + (st2.main ? 3 : 0);
       if (d2 < bd) {
         bd = d2;
         b2 = p2;
       }
     }
-    addSt([[dx, dz], [(dx + b2[0]) / 2 + wob(dx, dz) * 1.5, (dz + b2[1]) / 2], b2], 2);
-    disc(X5(dx), Z3(dz), 4.5);
+    addSt([[dx, dz2], [(dx + b2[0]) / 2 + wob(dx, dz2) * 1.5, (dz2 + b2[1]) / 2], b2], 2);
+    disc(X5(dx), Z3(dz2), 4.5);
     occ.push(box2(x2 - Math.sin(ry) * 8.5 * s2, z2 - Math.cos(ry) * 8.5 * s2, ry, 8, 8));
     lay("church", x2, z2, ry, s2, 0.8);
     ch = { x: x2, z: z2, ry, s: s2 };
     for (let i2 = 0; i2 < 5; i2++) for (let j2 = 0; j2 < 3; j2++) {
-      const u2 = (j2 * 2.3 + HS.church[0] / 2 + 3.4) * s2, v8 = (-6 + i2 * 3) * s2, gx2 = x2 + u2 * Math.cos(ry) + v8 * Math.sin(ry) + (r3() - 0.5) * 0.6, gz = z2 - u2 * Math.sin(ry) + v8 * Math.cos(ry) + (r3() - 0.5) * 0.6;
+      const u2 = (j2 * 2.3 + HS2.church[0] / 2 + 3.4) * s2, v8 = (-6 + i2 * 3) * s2, gx2 = x2 + u2 * Math.cos(ry) + v8 * Math.sin(ry) + (r3() - 0.5) * 0.6, gz = z2 - u2 * Math.sin(ry) + v8 * Math.cos(ry) + (r3() - 0.5) * 0.6;
       if (onSt(gx2, gz) > -1.2 || r3() < 0.15 || !room(gx2, gz, 0.9)) continue;
       put("grave" + r3.int(1, 3), X5(gx2), h3, Z3(gz), ry + (r3() - 0.5) * 0.25);
       occ.push(box2(gx2, gz, ry, 1.2, 2.2));
@@ -55058,17 +55467,17 @@ function planTown(t3) {
       for (const q5 of o2.spots) if (q5.name === "pat") places.npcSpots.push({ x: q5.x, y: q5.y, z: q5.z, ry: q5.ry, town: t3.id, stay: 1, must: 1 });
     } else if (kind === "home") {
       places.homes.push({ id: t3.id + "_h" + (i2 + 1), town: t3.id, n: n4, x: X5(x2), y: h3, z: Z3(z2), ry, door: o2.door });
-      const [w2, d2] = HS[n4], c2 = Math.cos(ry), q5 = Math.sin(ry), sx = -w2 / 2 - 0.2, sz = d2 / 2 + 1.3;
+      const [w2, d2] = HS2[n4], c2 = Math.cos(ry), q5 = Math.sin(ry), sx = -w2 / 2 - 0.2, sz = d2 / 2 + 1.3;
       put("forsale", X5(x2) + sx * c2 + sz * q5, h3, Z3(z2) - sx * q5 + sz * c2, ry);
     } else {
       places.npcSpots.push({ x: o2.door.x, y: h3, z: o2.door.z, ry: o2.door.ry, town: t3.id });
     }
-    yards.push({ n: n4, x: x2, z: z2, ry, w: HS[n4][0], d: HS[n4][1] });
+    yards.push({ n: n4, x: x2, z: z2, ry, w: HS2[n4][0], d: HS2[n4][1] });
     return o2;
   };
   const yards = [];
   const tryAt = (n4, x2, z2, ry, kind, i2, pad = 0.12) => {
-    const [w2, d2] = HS[n4];
+    const [w2, d2] = HS2[n4];
     const b2 = box2(x2, z2, ry, w2 + pad * 2, d2 + 0.3);
     if (Math.hypot(x2, z2) + Math.max(w2, d2) * 0.55 > wr - (walled ? 5 : -4)) return false;
     if (!flatAt(x2, z2) || !flatAt(x2 + b2.w * b2.c, z2 - b2.w * b2.s) || !flatAt(x2 - b2.w * b2.c, z2 + b2.w * b2.s)) return false;
@@ -55080,7 +55489,7 @@ function planTown(t3) {
     let k2 = 0;
     const N5 = serv.length, used = [];
     for (let i2 = 0; i2 < N5; i2++) {
-      const n4 = serv[i2], [w2, d2] = HS[n4];
+      const n4 = serv[i2], [w2, d2] = HS2[n4];
       for (let q5 = 0; q5 < 60; q5++) {
         const a2 = (i2 + 0.5) / N5 * TAU + (q5 % 2 ? 1 : -1) * Math.ceil(q5 / 2) * 0.05, R4 = pr + d2 / 2 + 1 + (q5 > 30 ? 4 : 0) + (n4 === "smith" ? 1 : 0);
         if (tryAt(n4, Math.sin(a2) * R4, Math.cos(a2) * R4, a2 + Math.PI, "serv")) {
@@ -55092,7 +55501,7 @@ function planTown(t3) {
     }
   }
   for (let a2 = 0; a2 < TAU; a2 += 0.03) {
-    const n4 = r3.pick(pool || all2), d2 = HS[n4][1], R4 = pr + d2 / 2 + 1.1 + r3() * 0.5;
+    const n4 = r3.pick(pool || all2), d2 = HS2[n4][1], R4 = pr + d2 / 2 + 1.1 + r3() * 0.5;
     tryAt(n4, Math.sin(a2) * R4, Math.cos(a2) * R4, a2 + Math.PI);
   }
   let hm = 0;
@@ -55103,8 +55512,8 @@ function planTown(t3) {
     for (const sd of [1, -1]) {
       let carry = 0;
       for (let i2 = 1; i2 < P7.length; i2++) {
-        const ax = P7[i2 - 1][0], az = P7[i2 - 1][1], dx = P7[i2][0] - ax, dz = P7[i2][1] - az, L3 = Math.hypot(dx, dz);
-        for (let s2 = carry; s2 < L3; s2 += 1.1) slots.push({ x: ax + dx * s2 / L3, z: az + dz * s2 / L3, nx: dz / L3 * sd, nz: -dx / L3 * sd, w: st2.w });
+        const ax = P7[i2 - 1][0], az = P7[i2 - 1][1], dx = P7[i2][0] - ax, dz2 = P7[i2][1] - az, L3 = Math.hypot(dx, dz2);
+        for (let s2 = carry; s2 < L3; s2 += 1.1) slots.push({ x: ax + dx * s2 / L3, z: az + dz2 * s2 / L3, nx: dz2 / L3 * sd, nz: -dx / L3 * sd, w: st2.w });
         carry = 0;
       }
     }
@@ -55124,7 +55533,7 @@ function planTown(t3) {
       if (rural && r3() < 0.8) continue;
       n4 = pool ? r3.pick(pool) : R4 > wr * 0.72 && r3() < 0.55 ? r3.pick(out) : r3.pick(all2);
     }
-    const [w2, d2] = HS[n4], sb = rural ? 1.1 + r3() * 2.2 : 0.55 + r3() * 0.55, D4 = q5.w + d2 / 2 + sb, x2 = q5.x + q5.nx * D4, z2 = q5.z + q5.nz * D4, ry = Math.atan2(-q5.nx, -q5.nz) + (rural ? (r3() - 0.5) * 0.2 : 0);
+    const [w2, d2] = HS2[n4], sb = rural ? 1.1 + r3() * 2.2 : 0.55 + r3() * 0.55, D4 = q5.w + d2 / 2 + sb, x2 = q5.x + q5.nx * D4, z2 = q5.z + q5.nz * D4, ry = Math.atan2(-q5.nx, -q5.nz) + (rural ? (r3() - 0.5) * 0.2 : 0);
     if (tryAt(n4, x2, z2, ry, kind, id2, rural ? 1.4 : 0.1) && kind) kind === "serv" ? late.shift() : hm++;
   }
   if (late.length) console.warn("no room", t3.id, late.join());
@@ -55146,7 +55555,7 @@ function planTown(t3) {
   });
   const O2 = (n4, x2, z2, ry = 0, w2 = 1.4, d2 = w2, s2 = 1, st2 = 0) => {
     const b2 = box2(x2, z2, ry, w2 * s2, d2 * s2);
-    if (hits(b2) || !flatAt(x2, z2) || st2 && !clearOf(b2, -st2)) return null;
+    if (hits(b2) || dz.some((o2) => hitB(o2, b2)) || !flatAt(x2, z2) || st2 && !clearOf(b2, -st2)) return null;
     occ.push(b2);
     return put(n4, X5(x2), h3, Z3(z2), ry, s2);
   };
@@ -55178,9 +55587,9 @@ function planTown(t3) {
   for (const st2 of streets) {
     let acc = 4, k2 = 0;
     for (let i2 = 1; i2 < st2.pts.length; i2++) {
-      const a2 = st2.pts[i2 - 1], b2 = st2.pts[i2], dx = b2[0] - a2[0], dz = b2[1] - a2[1], L3 = Math.hypot(dx, dz);
+      const a2 = st2.pts[i2 - 1], b2 = st2.pts[i2], dx = b2[0] - a2[0], dz2 = b2[1] - a2[1], L3 = Math.hypot(dx, dz2);
       acc += L3;
-      const nx = dz / L3, nz2 = -dx / L3, R4 = Math.hypot(b2[0], b2[1]);
+      const nx = dz2 / L3, nz2 = -dx / L3, R4 = Math.hypot(b2[0], b2[1]);
       if (R4 < pr + 1 || R4 > wr - 3) continue;
       if (acc >= (cap ? 13 : walled ? 14 : 20)) {
         acc = 0;
@@ -55190,7 +55599,7 @@ function planTown(t3) {
       }
       for (const sd of [1, -1]) {
         if (r3() < (rural ? 0.5 : 0.25)) continue;
-        const o2 = st2.w + 0.25 + r3() * 0.5, q5 = r3() * L3, x2 = a2[0] + dx / L3 * q5 + nx * o2 * sd, z2 = a2[1] + dz / L3 * q5 + nz2 * o2 * sd;
+        const o2 = st2.w + 0.25 + r3() * 0.5, q5 = r3() * L3, x2 = a2[0] + dx / L3 * q5 + nx * o2 * sd, z2 = a2[1] + dz2 / L3 * q5 + nz2 * o2 * sd;
         const n4 = r3.pick(["barrel", "crate", "bench", "applebarrel", "vase", "crate2", "hay", "barrel", "woodpile", "barrel"]);
         const w2 = { bench: [2.8, 0.6], woodpile: [2.2, 0.9] }[n4] || [0.95, 0.95];
         O2(n4, x2, z2, Math.atan2(-nx * sd, -nz2 * sd), w2[0], w2[1], 1);
@@ -55201,6 +55610,7 @@ function planTown(t3) {
   const trees = t3.biome === 3 ? ["Pine_1", "Pine_2", "Pine_4", "Pine_5"] : t3.biome === 2 ? ["TwistedTree_1", "TwistedTree_3", "TwistedTree_5", "CommonTree_3"] : t3.biome === 6 ? ["DeadTree_1", "DeadTree_3"] : desert ? ["palm1", "palm2"] : t3.biome === 5 ? ["CommonTree_3", "DeadTree_2", "CommonTree_4"] : ["CommonTree_1", "CommonTree_2", "CommonTree_3", "CommonTree_4", "CommonTree_5"];
   const lush = !desert && t3.biome < 3 || t3.biome === 5 || port;
   const tree = (x2, z2, s2) => {
+    if (dz.some((o2) => hitB(o2, box2(x2, z2, 0, 1.2, 1.2)))) return;
     const n4 = r3.pick(trees);
     if (desert) put(n4, X5(x2), h3, Z3(z2), r3() * 6, s2);
     else {
@@ -55279,7 +55689,7 @@ function planTown(t3) {
     const n4 = Math.round(TAU * (wr + 1) / 3.9);
     for (let k2 = 0; k2 < n4; k2++) {
       const a2 = k2 / n4 * TAU, R4 = wr + 1.5 + wob(k2, t3.seed) * 1.5, x2 = Math.sin(a2) * R4, z2 = Math.cos(a2) * R4;
-      if (onSt(x2, z2) > -1.6 || r3() < 0.1 || height(X5(x2), Z3(z2)) < 1.4) continue;
+      if (onSt(x2, z2) > -1.6 || r3() < 0.1 || height(X5(x2), Z3(z2)) < 1.4 || dz.some((o2) => hitB(o2, box2(x2, z2, a2, 3.9, 0.7)))) continue;
       put("dwall" + r3.int(1, 2), X5(x2), height(X5(x2), Z3(z2)), Z3(z2), a2 + (r3() - 0.5) * 0.06);
     }
     for (const g4 of gates2) for (const s2 of [-1, 1]) O2("lamp", Math.sin(g4 + s2 * 3.6 / wr) * (wr - 2), Math.cos(g4 + s2 * 3.6 / wr) * (wr - 2), 0, 0.5);
@@ -55342,7 +55752,7 @@ function wayside(POIS2, inArena2) {
         }
         const y2 = height(x2, z2), ry = Math.atan2(-nx * sd, -nz2 * sd) + (r3() - 0.5) * 0.3, n4 = desert ? "dhouse" + r3.int(0, 4) : "cot" + r3.int(0, 7);
         const o2 = put(n4, x2, y2 + 0.12, z2, ry);
-        const [w2, d2] = HS[n4];
+        const [w2, d2] = HS2[n4];
         clearBox(x2, z2, ry, w2 / 2 + 0.2, d2 / 2 + 0.2, 2.2);
         taken.push([x2, z2, 9]);
         places.npcSpots.push({ x: o2.door.x, y: y2, z: o2.door.z, ry: o2.door.ry, farm: 1 });
@@ -55612,6 +56022,7 @@ var place_exports = {};
 __export(place_exports, {
   BRK: () => BRK,
   buildWorld: () => buildWorld,
+  ck: () => ck,
   doorStep: () => doorStep,
   getS: () => getS,
   nearBrk: () => nearBrk,
@@ -55666,8 +56077,8 @@ function put(n4, x2, y2, z2, ry = 0, s2 = 1, data = null) {
     const d2 = { x: a2, y: y2 + p2.tag.hinge[1] * s2, z: b2, ry, s: s2, a: 0, it: S4.put("hdoor", a2, y2 + p2.tag.hinge[1] * s2, b2, ry, s2) };
     it2.door = d2;
     places.doors.push(d2);
-    const F5 = HS[n4];
-    if (F5 && p2.room) places.rooms.push({ x: x2, y: y2, z: z2, c: c2, q: q5, hx: (F5[0] / 2 - 0.2) * s2, hz: (F5[1] / 2 - 0.2) * s2, h: 3.1 * s2 });
+    const F5 = HS2[n4];
+    if (F5 && p2.room) places.rooms.push({ n: n4, x: x2, y: y2, z: z2, c: c2, q: q5, hx: (F5[0] / 2 - 0.2) * s2, hz: (F5[1] / 2 - 0.2) * s2, h: 3.1 * s2 });
   }
   const R_2 = { it: it2, st: st2, n: n4, x: x2, y: y2, z: z2, ry, s: s2, spots: p2.spots.map((k2) => {
     const [a2, b2] = w2(k2.x, k2.z);
@@ -55929,6 +56340,7 @@ function wild(cx2, cz, CS4) {
     const x2 = X02 + (i2 + 0.15 + 0.7 * h1) * CS4 / n4, z2 = Z0 + (j2 + 0.15 + 0.7 * h22) * CS4 / n4;
     const y2 = height(x2, z2);
     if (y2 < 1 || inArena(x2, z2)) continue;
+    if (places.clear.size && places.clear.has(ck(x2, z2))) continue;
     if (streetD(x2, z2) > -1.3 || mk(x2, z2, 1) > 0.25) continue;
     const fd = ctrl(world.tint, x2, z2, 3);
     const b2 = biomeAt(x2 + h3 * 40 - 20, z2 + h1 * 40 - 20);
@@ -56059,7 +56471,7 @@ async function buildWorld(scatter, renderer, on2 = () => {
   S4.gens.push(wild);
   on2(1);
 }
-var places, proto, S4, BRK, bcell, bk, removed, footOf, size, dM, dV, getS, TREES, TS, ORES, n32;
+var places, proto, S4, BRK, bcell, bk, ck, removed, footOf, size, dM, dV, getS, TREES, TS, ORES, n32;
 var init_place = __esm({
   "src/world/place.js"() {
     init_three_module();
@@ -56074,14 +56486,15 @@ var init_place = __esm({
     init_util();
     init_arena();
     init_isles();
-    places = { services: [], npcSpots: [], homes: [], camps: [], waystones: [], dungeons: [], chests: [], plots: [], lights: [], fires: [], mills: [], smoke: [], docks: [], bosses: [], guards: [], fp: [], doors: [], rooms: [], towns: TOWNS };
+    places = { services: [], npcSpots: [], homes: [], camps: [], waystones: [], dungeons: [], chests: [], plots: [], lights: [], fires: [], mills: [], smoke: [], docks: [], bosses: [], guards: [], fp: [], doors: [], rooms: [], clear: /* @__PURE__ */ new Set(), towns: TOWNS };
     proto = {};
     BRK = /* @__PURE__ */ new Set(["barrel", "crate", "crate2", "vase", "applebarrel"]);
     bcell = /* @__PURE__ */ new Map();
     bk = (x2, z2) => Math.floor(x2 / 8) * 4096 + Math.floor(z2 / 8);
+    ck = (x2, z2) => Math.round(x2 / 2.5) * 4096 + Math.round(z2 / 2.5);
     removed = /* @__PURE__ */ new Map();
     footOf = (n4) => n4 === "keep" ? [20, 18, "big"] : n4 === "church" ? [8.5, 20, "big"] : /^(tower|gate)/.test(n4) ? [7, 7, "big"] : /^wall/.test(n4) ? [10.2, 2.8, "big"] : n4 === "windmill" ? [7, 7, "serv"] : /^(tavern|smith|shop|alch|tailor)$/.test(n4) ? [...size(n4), "serv"] : /^home\d/.test(n4) ? [...size(n4), "home"] : /^(d?house|cot)\d/.test(n4) ? [...size(n4), "house"] : null;
-    size = (n4) => HS[n4] || [8, 8];
+    size = (n4) => HS2[n4] || [8, 8];
     dM = new Matrix4();
     dV = new Vector3();
     getS = () => S4;
@@ -56430,7 +56843,7 @@ function bilinear(e0, e1, e2, e3) {
   const b2 = lerp22(e2, e3, 1 - 0.25);
   return lerp22(a2, b2, 1 - 0.125);
 }
-var fullscreenGeometry, Pass, ClearMaskPass, copy_default, common_default, CopyMaterial, CopyPass, color, ClearPass, MaskPass, MILLISECONDS_TO_SECONDS, SECONDS_TO_MILLISECONDS, Timer2, EffectComposer, EffectAttribute, EffectShaderSection, EffectShaderData, workaroundEnabled, OverrideMaterialManager, AUTO_SIZE, Resolution, BlendFunction, add_default, alpha_default, average_default, color_default, color_burn_default, color_dodge_default, darken_default, difference_default, divide_default, exclusion_default, hard_light_default, hard_mix_default, hue_default, invert_default, invert_rgb_default, lighten_default, linear_burn_default, linear_dodge_default, linear_light_default, luminosity_default, multiply_default, negation_default, normal_default, overlay_default, pin_light_default, reflect_default, saturation_default, screen_default, soft_light_default, src_default, subtract_default, vivid_light_default, blendFunctions, BlendMode, Effect, KernelSize, convolution_kawase_default, convolution_kawase_default2, kernelPresets, KawaseBlurMaterial, KawaseBlurPass, luminance_default, LuminanceMaterial, LuminancePass, convolution_downsampling_default, convolution_downsampling_default2, DownsamplingMaterial, convolution_upsampling_default, convolution_upsampling_default2, UpsamplingMaterial, MipmapBlurPass, bloom_default, BloomEffect, brightness_contrast_default, BrightnessContrastEffect, chromatic_aberration_default, chromatic_aberration_default2, ChromaticAberrationEffect, ColorChannel, MaskFunction, convolution_bokeh_default, BokehMaterial, circle_of_confusion_default, CircleOfConfusionMaterial, mask_default, MaskMaterial, ShaderPass, depth_of_field_default, v5, DepthOfFieldEffect, fxaa_default, fxaa_default2, FXAAEffect, RenderPass, hue_saturation_default, HueSaturationEffect, EdgeDetectionMode, PredicationMode, SMAAPreset, ToneMappingMode, VignetteTechnique, noise_default, NoiseEffect, HALF_PI, edge_detection_default, edge_detection_default2, EdgeDetectionMaterial, smaa_weights_default, smaa_weights_default2, SMAAWeightsMaterial, searchImageDataURL_default, areaImageDataURL_default, smaa_default, smaa_default2, SMAAEffect, adaptive_luminance_default, AdaptiveLuminanceMaterial, AdaptiveLuminancePass, tone_mapping_default, ToneMappingEffect, vignette_default, VignetteEffect, effect_default, effect_default2, EffectMaterial, threeRevision, unpackDownscale, unpackFactorsLegacy, unpackFactors, EffectPass, P4, C3, T2, area2, orthogonalSubsamplingOffsets, diagonalSubsamplingOffsets, orthogonalEdges, diagonalEdges, edges;
+var fullscreenGeometry, Pass, ClearMaskPass, copy_default, common_default, CopyMaterial, CopyPass, color, ClearPass, MaskPass, MILLISECONDS_TO_SECONDS, SECONDS_TO_MILLISECONDS, Timer2, EffectComposer, EffectAttribute, EffectShaderSection, EffectShaderData, workaroundEnabled, OverrideMaterialManager, AUTO_SIZE, Resolution, BlendFunction, add_default, alpha_default, average_default, color_default, color_burn_default, color_dodge_default, darken_default, difference_default, divide_default, exclusion_default, hard_light_default, hard_mix_default, hue_default, invert_default, invert_rgb_default, lighten_default, linear_burn_default, linear_dodge_default, linear_light_default, luminosity_default, multiply_default, negation_default, normal_default, overlay_default, pin_light_default, reflect_default, saturation_default, screen_default, soft_light_default, src_default, subtract_default, vivid_light_default, blendFunctions, BlendMode, Effect, KernelSize, convolution_kawase_default, convolution_kawase_default2, kernelPresets, KawaseBlurMaterial, KawaseBlurPass, luminance_default, LuminanceMaterial, LuminancePass, convolution_downsampling_default, convolution_downsampling_default2, DownsamplingMaterial, convolution_upsampling_default, convolution_upsampling_default2, UpsamplingMaterial, MipmapBlurPass, bloom_default, BloomEffect, brightness_contrast_default, BrightnessContrastEffect, chromatic_aberration_default, chromatic_aberration_default2, ChromaticAberrationEffect, ColorChannel, MaskFunction, convolution_bokeh_default, BokehMaterial, circle_of_confusion_default, CircleOfConfusionMaterial, mask_default, MaskMaterial, ShaderPass, depth_of_field_default, v5, DepthOfFieldEffect, fxaa_default, fxaa_default2, FXAAEffect, RenderPass, hue_saturation_default, HueSaturationEffect, EdgeDetectionMode, PredicationMode, SMAAPreset, ToneMappingMode, VignetteTechnique, noise_default, NoiseEffect, HALF_PI, edge_detection_default, edge_detection_default2, EdgeDetectionMaterial, smaa_weights_default, smaa_weights_default2, SMAAWeightsMaterial, searchImageDataURL_default, areaImageDataURL_default, smaa_default, smaa_default2, SMAAEffect, adaptive_luminance_default, AdaptiveLuminanceMaterial, AdaptiveLuminancePass, tone_mapping_default, ToneMappingEffect, vignette_default, VignetteEffect, effect_default, effect_default2, EffectMaterial, threeRevision, unpackDownscale, unpackFactorsLegacy, unpackFactors, EffectPass, P4, C3, T3, area2, orthogonalSubsamplingOffsets, diagonalSubsamplingOffsets, orthogonalEdges, diagonalEdges, edges;
 var init_build2 = __esm({
   "node_modules/postprocessing/build/index.js"() {
     init_three_module();
@@ -63828,7 +64241,7 @@ return orthographicDepthToViewZ(depth,cameraNear,cameraFar);
       new Float32Array(3),
       new Float32Array(3)
     ];
-    T2 = [
+    T3 = [
       [
         new Float32Array([0, 0, 0]),
         new Float32Array([1, 0, 0]),
@@ -66925,7 +67338,7 @@ var init_terrain = __esm({
 });
 
 // src/gfx/sky.js
-var SKY2, K3, Sky;
+var SKY2, K4, Sky;
 var init_sky = __esm({
   "src/gfx/sky.js"() {
     init_three_module();
@@ -66946,10 +67359,10 @@ gl_FragColor=vec4(c,1.);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }`;
-    K3 = [
+    K4 = [
       // h, zenith, horizon, sun, sunI, amb
-      [-1, 1319502, 2900080, 10139903, 1.9, 1.7],
-      [-0.18, 1583190, 3820152, 10138868, 1.7, 1.6],
+      [-1, 1450046, 3095900, 11123942, 1.8, 1.6],
+      [-0.18, 1713736, 3884902, 10925792, 1.6, 1.5],
       [-0.04, 2769016, 13203546, 16751212, 1.1, 1.1],
       [0.06, 4023462, 15771768, 16751186, 2.4, 0.75],
       [0.2, 4160708, 14209988, 16765594, 3.6, 0.95],
@@ -67010,8 +67423,8 @@ gl_FragColor=vec4(c,1.);
         const el3 = Math.sin(t3);
         const d2 = this.dir.set(Math.cos(t3) * 0.86, Math.sin(t3), 0.34 + 0.2 * Math.cos(t3)).normalize();
         let i2 = 0;
-        while (i2 < K3.length - 2 && el3 > K3[i2 + 1][0]) i2++;
-        const a2 = K3[i2], b2 = K3[i2 + 1], f2 = clamp2((el3 - a2[0]) / (b2[0] - a2[0]));
+        while (i2 < K4.length - 2 && el3 > K4[i2 + 1][0]) i2++;
+        const a2 = K4[i2], b2 = K4[i2 + 1], f2 = clamp2((el3 - a2[0]) / (b2[0] - a2[0]));
         const st2 = this.storm, gr2 = st2 * 0.75;
         U.uSky.value.copy(a2[1]).lerp(b2[1], f2);
         U.uHorizon.value.copy(a2[2]).lerp(b2[2], f2);
@@ -67697,103 +68110,6 @@ var G2;
 var init_ctx = __esm({
   "src/game/ctx.js"() {
     G2 = { time: 0, dt: 0, slow: 1, hit: 0, player: null, mobs: [], actors: /* @__PURE__ */ new Set(), npcs: [], state: "boot", net: null, ui: null, fx: null, indoor: 0, combat: 0, diff: 1, char: null, scale: 1 };
-  }
-});
-
-// src/core/settings.js
-function loadSettings() {
-  try {
-    const s2 = JSON.parse(localStorage.getItem(K4) || "{}");
-    for (const k2 in s2) if (k2 in DEF) set[k2] = s2[k2];
-  } catch (e2) {
-  }
-}
-function setOpt(k2, v8) {
-  if (k2 === "preset") {
-    set.preset = v8;
-    if (PRE[v8]) Object.assign(set, PRE[v8]);
-  } else {
-    set[k2] = v8;
-    if (SCHEMA.graphics.some((o2) => o2[0] === k2) && PRE.high[k2] !== void 0) set.preset = "custom";
-  }
-  store();
-  bus.emit("set", k2, v8);
-}
-function resetOpts(cat2) {
-  for (const o2 of SCHEMA[cat2]) set[o2[0]] = o2[2];
-  store();
-  bus.emit("set", "*");
-}
-function usePreset(p2) {
-  Object.assign(set, PRE[p2]);
-  bus.emit("set", "*");
-}
-var SCHEMA, PRE, DEF, set, K4, T3, store, isTouch;
-var init_settings = __esm({
-  "src/core/settings.js"() {
-    init_util();
-    SCHEMA = {
-      graphics: [
-        ["preset", "s", "auto", ["auto", "low", "medium", "high", "ultra", "custom"]],
-        ["fullscreen", "b", 0],
-        ["scale", "r", 100, 50, 200, 5, "%"],
-        ["dynres", "b", 1],
-        ["maxdpr", "s", "1.5", ["1", "1.5", "2", "3"]],
-        ["fps", "s", "0", ["30", "60", "90", "120", "144", "165", "240", "0"]],
-        ["showfps", "b", 0],
-        ["view", "r", 100, 40, 200, 10, "%"],
-        ["objdist", "r", 100, 40, 200, 10, "%"],
-        ["treeq", "r", 100, 40, 200, 10, "%"],
-        ["grass", "r", 60, 0, 100, 5, "%"],
-        ["grassdist", "r", 46, 20, 90, 2, "m"],
-        ["shadow", "s", "2", ["0", "1", "2", "3", "4"]],
-        ["shadowdist", "r", 70, 30, 160, 10, "m"],
-        ["softsh", "b", 1],
-        ["lights", "r", 8, 0, 16, 1],
-        ["water", "s", "2", ["0", "1", "2"]],
-        ["weather", "b", 1],
-        ["particles", "r", 100, 20, 150, 10, "%"],
-        ["decals", "b", 1],
-        ["ao", "s", "2", ["0", "1", "2", "3"]],
-        ["aoi", "r", 100, 20, 200, 10, "%"],
-        ["bloom", "r", 100, 0, 200, 10, "%"],
-        ["dof", "b", 0],
-        ["mblur", "b", 0],
-        ["aa", "s", "smaa", ["off", "fxaa", "smaa"]],
-        ["aniso", "s", "8", ["1", "2", "4", "8", "16"]],
-        ["exposure", "r", 100, 50, 160, 5, "%"],
-        ["gamma", "r", 100, 70, 150, 5, "%"],
-        ["brightness", "r", 0, -30, 30, 1],
-        ["contrast", "r", 0, -30, 30, 1],
-        ["saturation", "r", 0, -100, 60, 5],
-        ["vignette", "r", 60, 0, 150, 10, "%"],
-        ["grain", "r", 0, 0, 100, 10, "%"],
-        ["chroma", "b", 0],
-        ["post", "b", 1]
-      ],
-      camera: [["fov", "r", 68, 50, 110, 1, "\xB0"], ["camdist", "r", 4.6, 2.2, 9, 0.1, "m"], ["camh", "r", 0, -40, 60, 5], ["shoulder", "s", "right", ["right", "left", "center"]], ["shake", "r", 100, 0, 150, 10, "%"], ["camcol", "b", 1], ["fovfx", "b", 1], ["autocam", "b", 0], ["camsmooth", "r", 30, 0, 100, 5, "%"]],
-      audio: [["master", "r", 80, 0, 100, 5, "%"], ["music", "r", 55, 0, 100, 5, "%"], ["sfx", "r", 85, 0, 100, 5, "%"], ["ambient", "r", 70, 0, 100, 5, "%"], ["voice", "r", 80, 0, 100, 5, "%"], ["uis", "r", 60, 0, 100, 5, "%"], ["bgmute", "b", 1], ["mono", "b", 0], ["night", "b", 0]],
-      controls: [["sensx", "r", 100, 10, 300, 5, "%"], ["sensy", "r", 100, 10, 300, 5, "%"], ["aimsens", "r", 70, 10, 200, 5, "%"], ["invx", "b", 0], ["invy", "b", 0], ["zoomsp", "r", 100, 20, 300, 10, "%"], ["tsprint", "b", 0], ["tcrouch", "b", 1], ["tblock", "b", 0], ["taim", "b", 0], ["dtdodge", "b", 0], ["autoclimb", "b", 1], ["autovault", "b", 1], ["padsens", "r", 100, 20, 300, 10, "%"], ["deadzone", "r", 15, 5, 50, 1, "%"], ["vibra", "b", 1], ["padinv", "b", 0], ["touch", "s", "auto", ["auto", "on", "off"]], ["touchsize", "r", 100, 60, 160, 5, "%"], ["touchop", "r", 70, 20, 100, 5, "%"], ["touchsens", "r", 100, 20, 300, 10, "%"]],
-      gameplay: [["diff", "s", "normal", ["easy", "normal", "hard", "nightmare"]], ["autoloot", "b", 1], ["lootrar", "s", "0", ["0", "1", "2", "3"]], ["autotarget", "r", 60, 0, 100, 10, "%"], ["autoequip", "b", 0], ["autopot", "b", 0], ["hitstop", "r", 100, 0, 150, 10, "%"], ["ragdoll", "b", 1], ["ragtime", "r", 12, 2, 60, 1, "s"], ["blood", "s", "red", ["off", "red", "dark", "green", "gold"]], ["bloodamt", "r", 100, 20, 200, 10, "%"], ["daylen", "r", 40, 10, 180, 5, "min"], ["showhelm", "b", 1], ["showcape", "b", 1], ["tips", "b", 1], ["pausemenu", "b", 1]],
-      interface: [["lang", "s", "auto", []], ["hud", "r", 100, 70, 140, 5, "%"], ["hudop", "r", 100, 30, 100, 5, "%"], ["minimap", "b", 1], ["mmzoom", "r", 100, 50, 250, 10, "%"], ["mmrot", "b", 1], ["compass", "b", 1], ["tracker", "b", 1], ["names", "b", 1], ["mobhp", "s", "hurt", ["off", "hurt", "always"]], ["dmgnum", "b", 1], ["dmgsize", "r", 100, 60, 200, 10, "%"], ["cross", "s", "dot", ["off", "dot", "cross", "circle"]], ["crosscol", "s", "white", ["white", "green", "red", "yellow", "cyan"]], ["chatop", "r", 80, 0, 100, 10, "%"], ["clock", "s", "24", ["24", "12"]], ["compare", "b", 1], ["showui", "b", 1]],
-      access: [["colorblind", "s", "0", ["0", "1", "2", "3"]], ["textsize", "r", 100, 80, 160, 5, "%"], ["contrastui", "b", 0], ["reducem", "b", 0], ["noflash", "b", 0], ["subs", "b", 1], ["subsize", "r", 100, 80, 200, 10, "%"], ["font", "s", "medieval", ["medieval", "simple", "readable"]], ["slowqte", "b", 0], ["aimassist", "r", 50, 0, 100, 10, "%"], ["onehand", "b", 0], ["cursor", "s", "normal", ["normal", "large"]]],
-      network: [["allowjoin", "b", 1], ["maxpl", "r", 4, 2, 8, 1], ["pvp", "b", 0], ["sharexp", "b", 1], ["chat", "b", 1], ["ping", "b", 1], ["netrate", "s", "15", ["10", "15", "20", "30"]]]
-    };
-    PRE = { low: { maxdpr: "1", scale: 75, view: 60, objdist: 60, treeq: 60, grass: 15, grassdist: 28, shadow: "1", shadowdist: 40, lights: 3, water: "0", ao: "0", bloom: 60, aa: "fxaa", aniso: "2", particles: 60 }, medium: { maxdpr: "1", scale: 100, view: 80, objdist: 80, treeq: 80, grass: 35, grassdist: 36, shadow: "2", shadowdist: 55, lights: 5, water: "1", ao: "1", bloom: 100, aa: "smaa", aniso: "4", particles: 80 }, high: { maxdpr: "1.5", scale: 100, view: 110, objdist: 125, treeq: 120, grass: 60, grassdist: 46, shadow: "2", shadowdist: 70, lights: 8, water: "2", ao: "2", bloom: 100, aa: "smaa", aniso: "8", particles: 100 }, ultra: { maxdpr: "2", scale: 100, view: 140, objdist: 150, treeq: 150, grass: 100, grassdist: 64, shadow: "4", shadowdist: 100, lights: 14, water: "2", ao: "3", bloom: 100, aa: "smaa", aniso: "16", particles: 150 } };
-    DEF = {};
-    for (const c2 in SCHEMA) for (const o2 of SCHEMA[c2]) DEF[o2[0]] = o2[2];
-    set = { ...DEF };
-    K4 = "rpg_settings";
-    store = () => {
-      clearTimeout(T3);
-      T3 = setTimeout(() => {
-        try {
-          localStorage.setItem(K4, JSON.stringify(set));
-        } catch (e2) {
-        }
-      }, 200);
-    };
-    isTouch = () => set.touch === "on" || set.touch === "auto" && matchMedia("(pointer:coarse)").matches;
   }
 });
 
@@ -70362,7 +70678,7 @@ var init_mobs = __esm({
         this.alt = 0;
         if (D4.h) {
           const L3 = mobLook(kind, this.seed);
-          const c2 = this.char = new Char(G2.scene);
+          const c2 = this.char = new Char(G2.scene, { lod: crowdLod() });
           c2.procs = [PROC.two, PROC.bow, PROC.block];
           c2.setLook(L3.look, L3.eq);
           const k2 = D4.size || 1;
@@ -72615,6 +72931,13 @@ function visEq(c2, own = true) {
     if (!e2 || !e2.vis) continue;
     if (own && s2 === "head" && !set.showhelm) continue;
     if (own && s2 === "back" && !set.showcape) continue;
+    if (!cs && c2.sdye?.[s2]) {
+      const L3 = startLook(c2.cls, s2);
+      if (L3) {
+        o2[s2] = L3;
+        continue;
+      }
+    }
     const d2 = cs && c2.sdye?.[s2] ? null : c2.dyes?.[s2];
     const v8 = { s: e2.vis.s, c: [...e2.vis.c] };
     if (d2) {
@@ -72632,16 +72955,43 @@ function visWp(c2) {
     const v8 = I3.vis, low = I3.rar < 2;
     if (c2.cls === "zerk" && v8.t === "greatsword") return { ...v8, big: 1, ...low && { c: ["#5c6370", "#7a5a34", "#3a2222", ...v8.c.slice(3)] } };
     if (c2.cls === "dual" && v8.t === "sword" && low) return { ...v8, s: 2, l: 1.14, c: [s2 === "off" ? "#a8d4ea" : "#d4dce6", "#4a6a94", "#1c2438", ...v8.c.slice(3)] };
+    if (low && I3.lvl < 12 && v8.c) return { ...v8, c: plainWp(v8) };
     return v8;
   };
   return [f2("main"), f2("off")];
 }
-var VSL;
+var VSL, F_, START, startLook, plainWp;
 var init_visual = __esm({
   "src/game/visual.js"() {
     init_items();
     init_settings();
     VSL = ["head", "shoulders", "chest", "hands", "legs", "feet", "back"];
+    F_ = { boots: ["#4a3524", "#2e2116", "#8a7a5c", "#2a1c12"], hands: ["#4a3422", "#2a1c12", "#8a7a5c", "#2a1c12"] };
+    START = {
+      warrior: { chest: ["hauberk", ["#8b8f94", "#5d5b54", "#a08a58", "#5a3a22"]], legs: ["pants", ["#3c3830", "#4a3422", "#8a7a5c", "#3a2616"]] },
+      paladin: { chest: ["tabard", ["#b9ad92", "#6d6a62", "#94979c", "#5a3a22"]], legs: ["chain", ["#8a8d92", "#5a5a5a", "#a08a58", "#4a3220"]] },
+      barb: { chest: ["barbarian", ["#6d553c", "#8a7a60", "#9a8450", "#4d3220"]], legs: ["fur", ["#5a452f", "#43301f", "#8a7a5c", "#3a2616"]] },
+      ranger: { chest: ["ranger", ["#4d5a3c", "#8c8266", "#8a7a50", "#5c3f26"]], legs: ["pants", ["#4a4232", "#4a3422", "#8a7a5c", "#3a2616"]] },
+      rogue: { chest: ["assassin", ["#46424a", "#2f2b2c", "#8a8478", "#3a271a"]], legs: ["leather", ["#332c28", "#241c17", "#8a7a5c", "#241810"]] },
+      mage: { chest: ["robe", ["#3f4c68", "#6b6450", "#a08a58", "#54381f"]], legs: ["pants", ["#3a3a40", "#3a2a1c", "#8a7a5c", "#3a2616"]] },
+      warlock: { chest: ["warlock", ["#3b2f42", "#7a3f86", "#8a8478", "#33241c"]], legs: ["pants", ["#2c2830", "#241c17", "#8a7a5c", "#241810"]] },
+      cleric: { chest: ["priest", ["#b5a98e", "#7d3f34", "#a88c50", "#5a3a22"]], legs: ["pants", ["#6a6250", "#4a3422", "#8a7a5c", "#3a2616"]] },
+      monk: { chest: ["monk", ["#7a5636", "#5d4a34", "#8a7a5c", "#4a3220"]], legs: ["wraps", ["#5a4a36", "#857a62", "#8a7a5c", "#3a2616"]], feet: ["wraps", ["#5a4632", "#857a62", "#8a7a5c", "#3a2616"]] },
+      druid: { chest: ["druid", ["#55583a", "#7a6c4e", "#8a7a50", "#533a24"]], legs: ["pants", ["#4d4533", "#4a3422", "#8a7a5c", "#3a2616"]] },
+      zerk: { chest: ["zerk", ["#3a3b40", "#5a2422", "#8d9096", "#33231a"]], legs: ["leather", ["#2e2a28", "#3a2618", "#8d9096", "#241810"]] },
+      dual: { chest: ["duel", ["#333c49", "#5d6a78", "#9aa0a8", "#3e2b1d"]], legs: ["leather", ["#2c2f36", "#3a2618", "#8d9096", "#241810"]] }
+    };
+    startLook = (cls, s2) => {
+      const S11 = START[cls]?.[s2];
+      if (S11) return { s: S11[0], c: [...S11[1]] };
+      if (s2 === "feet") return { s: "boots", c: [...F_.boots] };
+      if (s2 === "hands") return { s: "fingerless", c: [...F_.hands] };
+      return null;
+    };
+    plainWp = (v8) => {
+      const c2 = v8.c;
+      return v8.t === "shield" ? ["#5e2f28", "#7d8084", "#7d8084", ...c2.slice(3)] : [["staff", "bow", "wand", "orb", "tome"].includes(v8.t) ? c2[0] : "#8b9097", "#7b6c4c", ["staff", "bow", "wand"].includes(v8.t) ? "#5a4028" : "#3e2a1c", ...c2.slice(3)];
+    };
   }
 });
 
@@ -76972,7 +77322,7 @@ var init_npcs = __esm({
         this.kind = d2.kind || "villager";
         this.name = d2.name || npcName(s2);
         const l2 = this.look = look(s2, d2.look || {});
-        this.c = new Char(G2.scene);
+        this.c = new Char(G2.scene, { lod: crowdLod() });
         this.c.setLook(l2, dress(this.kind, s2, l2));
         if (this.kind === "smith") this.c.setWeapons({ t: "hammer", s: 0, c: ["#8a8e96", "#6a5a3a", "#4a3220", "#fff"] }, null);
         this.pos = new V18(d2.x, groundY(d2.x, d2.z, d2.y + 1.5, 5), d2.z);
@@ -77060,6 +77410,13 @@ var init_npcs = __esm({
         const ev2 = pd > 45 ? 5 : pd > 22 ? 2 : 1;
         if ((G2.frame + this.s) % ev2) return;
         const q5 = G2.camPos, p_ = this.pos;
+        const sh2 = pd < (set_low() ? 14 : 32);
+        if (sh2 !== this.sh) {
+          this.sh = sh2;
+          c2.g.traverse((o2) => {
+            if (o2.isMesh) o2.castShadow = sh2;
+          });
+        }
         c2.g.visible = pd < 85 && !(q5 && pd < 9 && G2.talk !== this && Math.hypot(q5.x - p_.x, q5.z - p_.z) < 1 && q5.y > p_.y - 0.3 && q5.y < p_.y + 2.1);
         if (pd < 85) c2.update(this.vt, pd < 26);
         this.vt = 0;
@@ -77361,6 +77718,7 @@ __export(build_exports, {
   collect: () => collect,
   homePrice: () => homePrice,
   loadBuilds: () => loadBuilds,
+  migrate: () => migrate,
   pieces: () => pieces,
   plotAt: () => plotAt,
   rentOf: () => rentOf,
@@ -77382,6 +77740,32 @@ function loadBuilds(B4) {
   }
   P2.dirty = true;
   G2.builds = B4;
+}
+function migrate(c2) {
+  places.clear.clear();
+  if (c2.wv !== 2) {
+    const W5 = c2.builds?.wild || [], left = new Set(W5);
+    c2.clr = [];
+    while (left.size) {
+      const g4 = [left.values().next().value];
+      left.delete(g4[0]);
+      for (let i2 = 0; i2 < g4.length; i2++) for (const e2 of left) if (Math.hypot(e2[1] - g4[i2][1], e2[3] - g4[i2][3]) < 7 && Math.abs(e2[2] - g4[i2][2]) < 9) {
+        g4.push(e2);
+        left.delete(e2);
+      }
+      const y0 = Math.min(...g4.map((e2) => e2[2]));
+      let y2 = -1e9;
+      for (const e2 of g4) if (e2[2] < y0 + 1.2) y2 = Math.max(y2, height(e2[1], e2[3]));
+      for (const e2 of g4) {
+        e2[2] = +(e2[2] + y2 + 0.02 - y0).toFixed(2);
+        for (const i2 of [-1, 0, 1]) for (const j2 of [-1, 0, 1]) c2.clr.push(ck(e2[1] + i2 * 2.5, e2[3] + j2 * 2.5));
+      }
+    }
+    c2.clr = [...new Set(c2.clr)];
+    if (c2.pos) c2.pos[1] = height(c2.pos[0], c2.pos[2]) + 0.2;
+    c2.wv = 2;
+  }
+  for (const k2 of c2.clr || []) places.clear.add(k2);
 }
 function ghost(I3) {
   if (gh) {
@@ -79087,7 +79471,7 @@ function recipe(I3) {
   }
   if (I3.cat === "armor") {
     const k2 = { chest: 5, legs: 4, shoulders: 3, head: 3, feet: 2, hands: 2 }[I3.slot];
-    const c2 = I3.fam === "cloth" ? { [CLO[I3.m]]: k2 + 1 } : I3.fam === "leather" ? { [LEA[I3.m]]: k2 + 1, rope: 1 } : { [BAR[I3.m]]: k2 + (I3.fam === "plate" ? 2 : 0), hide: 1 };
+    const c2 = I3.fam === "cloth" ? { [CLO[I3.m]]: k2 + 1 } : I3.fam === "leather" ? { [LEA2[I3.m]]: k2 + 1, rope: 1 } : { [BAR[I3.m]]: k2 + (I3.fam === "plate" ? 2 : 0), hide: 1 };
     return { cost: ex(c2), st: I3.fam === "cloth" || I3.fam === "leather" ? "loom" : "anvil", n: 1, p: I3.fam === "cloth" || I3.fam === "leather" ? "tailor" : "smith" };
   }
   if (I3.cat === "cosmetic") return { cost: { [["linenb", "woolb", "silkb", "velvetb", "moonb", "moonb"][I3.rar]]: 3 + I3.rar, ...I3.rar > 1 ? { arcanedust: I3.rar * 2 } : {} }, st: "loom", n: 1, p: "tailor" };
@@ -79210,7 +79594,7 @@ function stock(kind, townId) {
   }
   return L3;
 }
-var BAR, CLO, LEA, GEM, M6, POTH, TH3, FD, STN, upCost, SH3, buyP, sellP;
+var BAR, CLO, LEA2, GEM, M6, POTH, TH3, FD, STN, upCost, SH3, buyP, sellP;
 var init_craft = __esm({
   "src/game/craft.js"() {
     init_items();
@@ -79224,7 +79608,7 @@ var init_craft = __esm({
     init_core();
     BAR = { copper: "copperbar", bronze: "bronzebar", iron: "ironbar", steel: "steelbar", silver: "silverbar", blacksteel: "blackbar", gold: "goldbar", mithril: "mithrilbar", adamant: "adamantbar", obsidian: "obsidianbar", dragonite: "dragonbar", celestial: "celestbar" };
     CLO = { linen: "linenb", wool: "woolb", cotton: "cotton", silk: "silkb", velvet: "velvetb", moonweave: "moonb" };
-    LEA = { rawhide: "hide", deerhide: "hide", wolfhide: "thickhide", bearhide: "thickhide", wyvernhide: "scalehide", dragonhide: "dragonscale" };
+    LEA2 = { rawhide: "hide", deerhide: "hide", wolfhide: "thickhide", bearhide: "thickhide", wyvernhide: "scalehide", dragonhide: "dragonscale" };
     GEM = ["topaz", "amethystg", "emeraldg", "sapphireg", "diamond", "starfrag"];
     M6 = { plank: [{ wood: 1 }, "hand", 2], brick: [{ stone: 2 }, "furnace", 2], glass: [{ stone: 2, coal: 1 }, "furnace", 2], nail: [{ copperbar: 1 }, "anvil", 6], rope: [{ cotton: 2 }, "hand", 2], linenb: [{ cotton: 2 }, "loom", 1], woolb: [{ hide: 1, cotton: 1 }, "loom", 1], silkb: [{ spidersilk: 2 }, "loom", 1], velvetb: [{ silkb: 2, cotton: 3 }, "loom", 1], moonb: [{ velvetb: 1, moonstone: 1 }, "loom", 1], flour: [{ wheat: 2 }, "hand", 2], parchment: [{ hide: 1 }, "workbench", 2], copperbar: [{ copperore: 2 }, "furnace", 1], bronzebar: [{ copperore: 2, coal: 1 }, "furnace", 1], ironbar: [{ ironore: 2, coal: 1 }, "furnace", 1], steelbar: [{ ironbar: 1, coal: 2 }, "furnace", 1], silverbar: [{ silverore: 2 }, "furnace", 1], blackbar: [{ steelbar: 1, coal: 3 }, "furnace", 1], goldbar: [{ goldore: 2 }, "furnace", 1], mithrilbar: [{ mithrilore: 2, coal: 1 }, "furnace", 1], adamantbar: [{ mithrilore: 1, steelbar: 2 }, "furnace", 1], obsidianbar: [{ obsidianraw: 2, coal: 2 }, "furnace", 1], dragonbar: [{ dragonscale: 1, blackbar: 2 }, "furnace", 1], celestbar: [{ mithrilbar: 2, moonstone: 1, sunstone: 1 }, "furnace", 1], arcanedust: [{ mushroom: 2, blueherb: 1 }, "enchant", 2], runestone: [{ stone: 6, arcanedust: 2 }, "enchant", 1], hardwood: [{ wood: 4 }, "workbench", 1], marble: [{ stone: 8 }, "workbench", 1], essfire: [{ arcanedust: 3, emberroot: 1 }, "enchant", 1], essice: [{ arcanedust: 3, frostcap: 1 }, "enchant", 1], essnature: [{ arcanedust: 3, swampmoss: 1 }, "enchant", 1], essshadow: [{ arcanedust: 3, nightshade: 1 }, "enchant", 1], essholy: [{ arcanedust: 3, goldherb: 2 }, "enchant", 1], esslight: [{ arcanedust: 3, topaz: 1 }, "enchant", 1] };
     POTH = { hp: "redherb", mp: "blueherb", stam: "goldherb", rejuv: "redherb", str: "fang", dex: "feather", int: "blueherb", vit: "redherb", spi: "goldherb", speed: "feather", crit: "claw", def: "stone", luck: "goldherb", firer: "coal", regen: "mushroom", xp: "parchment" };
@@ -79234,7 +79618,7 @@ var init_craft = __esm({
     upCost = (I3, e2) => {
       const u2 = (e2.u || 0) + 1;
       const c2 = {};
-      const k2 = I3.m && (BAR[I3.m] || CLO[I3.m] || LEA[I3.m]) || "ironbar";
+      const k2 = I3.m && (BAR[I3.m] || CLO[I3.m] || LEA2[I3.m]) || "ironbar";
       c2[k2] = 1 + (u2 >> 1);
       if (u2 > 3) c2.arcanedust = u2 * 2;
       if (u2 > 8) c2.runestone = u2 - 7;
@@ -84479,7 +84863,7 @@ async function mainMenu() {
   show2(h2("div.menu", h2("div.side", h2("h1", NAME), h2("p.sub", t2("story.2")), last2 ? b2("ui.continue", () => play(last2), ".big", last2.name + " \xB7 " + t2("cls." + last2.cls) + " \xB7 " + t2("ui.level") + " " + last2.lv) : b2("ui.play", () => create(), ".big"), last2 ? b2("ui.newchar", () => create()) : null, L3.length ? b2("ui.characters", () => chars()) : null, b2("ui.friends", () => friends(L3)), b2("ui.items", () => open("codex"), "", "5.000"), b2("ui.settings", () => open("settings")), b2("ui.credits", credits), h2("div.row.ver", h2("select.sel", { "aria-label": t2("s.lang"), onchange: (e2) => {
     setOpt("lang", e2.target.value);
     mainMenu();
-  } }, LIST.map((l2) => h2("option", { value: l2, selected: l2 === lang() }, langName(l2)))))), h2("div.vnum", "v0.1.6")));
+  } }, LIST.map((l2) => h2("option", { value: l2, selected: l2 === lang() }, langName(l2)))))), h2("div.vnum", "v0.1.7")));
 }
 WIN.codex.title = () => t2("ui.items");
 bus.on("esc", () => {
@@ -84569,6 +84953,7 @@ async function play(c2, code, host) {
       removed.clear();
       const now = Date.now();
       for (const [k2, x3] of c2.rem || []) if (x3 > now) removed.set(k2, x3);
+      migrate(c2);
       loadBuilds(c2.builds || {});
       const p2 = G2.player = new Player(c2);
       let [x2, y2, z2] = c2.pos || [-2, 0, 317];
