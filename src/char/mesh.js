@@ -4,7 +4,13 @@ export const BODY={bones:[],mesh:{}};export const BI={};
 const V=T.Vector3,Q=T.Quaternion;
 export async function loadBody(on){const b=await fetchBin('body.bin',on);const n=new DataView(b).getUint32(0,true),j=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),o=4+n;
  BODY.bones=j.bones;j.bones.forEach((x,i)=>{BI[x.n]=i;const p=x.p>=0?j.bones[x.p]:null;const t=new V(...x.t),r=new Q(...x.r);if(p){t.applyQuaternion(p.wq).add(p.wp);r.premultiply(p.wq)}x.wp=t;x.wq=r;x.iq=r.clone().invert()});
- for(const k in j.mesh){const m=j.mesh[k],f=(C,a,s)=>new C(b.slice(o+a[0],o+a[0]+a[1]*s));const p=f(Float32Array,m.p,4),i=f(Uint16Array,m.i,2);const si=f(Uint8Array,m.si,1),sw=f(Uint8Array,m.sw,1);BODY.mesh[k]={p,i,si,sw,nv:m.n}}}
+ for(const k in j.mesh){const m=j.mesh[k],f=(C,a,s)=>new C(b.slice(o+a[0],o+a[0]+a[1]*s));const p=f(Float32Array,m.p,4),i=f(Uint16Array,m.i,2);const si=f(Uint8Array,m.si,1),sw=f(Uint8Array,m.sw,1);BODY.mesh[k]={p,i,si,sw,nv:m.n}}for(const k of['male','female'])BODY.mesh[k+2]=refine(BODY.mesh[k+1])}
+// The base body has very few rings on the torso, arms and legs. Split those faces along a curved patch (point-normal triangles) so they read round, and leave face, hands and feet alone.
+function refine(m){const{p,i:I,si,sw,nv}=m,n=normals(p,I);const reg=new Uint8Array(nv);for(let v=0;v<nv;v++){const x=Math.abs(p[v*3]),y=p[v*3+1];reg[v]=y>.12&&(y<1.55||x>.13)&&!(y>1.2&&x>.735)?1:0}const P=[...p],S=[...si],W=[...sw],E=new Map();let c=nv;
+ const mid=(a,b)=>{if(!reg[a]||!reg[b])return-1;const k=a<b?a*65536+b:b*65536+a;let v=E.get(k);if(v!==undefined)return v;const A=a*3,B=b*3;const d=[p[B]-p[A],p[B+1]-p[A+1],p[B+2]-p[A+2]];const u=d[0]*n[A]+d[1]*n[A+1]+d[2]*n[A+2],w=-(d[0]*n[B]+d[1]*n[B+1]+d[2]*n[B+2]);for(let z=0;z<3;z++)P.push((p[A+z]+p[B+z])/2-(u*n[A+z]+w*n[B+z])/8*1.15);const acc={};for(const q of[a,b])for(let z=0;z<4;z++)if(sw[q*4+z])acc[si[q*4+z]]=(acc[si[q*4+z]]||0)+sw[q*4+z]/2;const t=Object.entries(acc).sort((x,y)=>y[1]-x[1]).slice(0,4);let sm=0;for(const x of t)sm+=x[1];let left=255;for(let z=0;z<4;z++){const e=t[z];S.push(e?+e[0]:0);const q=e?Math.min(left,Math.round(e[1]/sm*255)):0;W.push(q);left-=q}if(left>0)W[W.length-4]+=left;E.set(k,c);return c++};
+ const O=[];for(let t=0;t<I.length;t+=3){const a=I[t],b=I[t+1],q=I[t+2],x=mid(a,b),y=mid(b,q),z=mid(q,a),k=(x>=0)+(y>=0)+(z>=0);if(k===3)O.push(a,x,z,x,b,y,z,y,q,x,y,z);else if(k===0)O.push(a,b,q);else{const poly=[a];if(x>=0)poly.push(x);poly.push(b);if(y>=0)poly.push(y);poly.push(q);if(z>=0)poly.push(z);// fan from a split vertex
+   const s0=poly.findIndex(v=>v>=nv);const r=poly.slice(s0).concat(poly.slice(0,s0));for(let j=1;j<r.length-1;j++)O.push(r[0],r[j],r[j+1])}}
+ return{p:new Float32Array(P),i:new Uint16Array(O),si:new Uint8Array(S),sw:new Uint8Array(W),nv:c}}
 const col=new T.Color();export const C=(h)=>{const c=new T.Color(h);return[c.r,c.g,c.b]};
 export function normals(p,idx){const n=new Float32Array(p.length);for(let i=0;i<idx.length;i+=3){const a=idx[i]*3,b=idx[i+1]*3,c=idx[i+2]*3;const x1=p[b]-p[a],y1=p[b+1]-p[a+1],z1=p[b+2]-p[a+2],x2=p[c]-p[a],y2=p[c+1]-p[a+1],z2=p[c+2]-p[a+2];const x=y1*z2-z1*y2,y=z1*x2-x1*z2,z=x1*y2-y1*x2;for(const k of[a,b,c]){n[k]+=x;n[k+1]+=y;n[k+2]+=z}}for(let i=0;i<n.length;i+=3){const l=Math.hypot(n[i],n[i+1],n[i+2])||1;n[i]/=l;n[i+1]/=l;n[i+2]/=l}return n}
 const g2=(x,r)=>Math.exp(-(x*x)/(r*r));
@@ -21,9 +27,24 @@ export function morph(look,lod=1){const f=look.sex===1,m=BODY.mesh[(f?'female':'
    const t=1-arm;if(t>0){if(y>.95){const be=g2(y-1.1,.12)*(ax<.25?1:0);d+=t*fat*be*(nz>0?.05+.03*nz:.022);d+=t*(mus*.012*g2(y-1.36,.1)*(z>0?1.1:.8)+ (f?ch*.028*g2(y-1.315,.06)*Math.max(0,nz)*g2(ax-.085,.08):ch*.016*g2(y-1.35,.09)*Math.max(0,nz)));x+=s*ax*(-0+wa*.13)*g2(y-1.1,.1);x+=s*ax*(hi*.12+fat*.08)*g2(y-.93,.12);d+=t*fat*.012*g2(y-1.35,.12)}
     else{const th=g2(y-.72,.2),ca=g2(y-.38,.11);d+=th*(mus*.009+fat*.014+lg*.014)+ca*(mus*.007+fat*.006+lg*.004)}}
    if(ax>.1&&y>1.25){const w=smooth(.1,.2,ax)*(1-smooth(.24,.45,ax)*.0);y+=0;d+=sh*.012*g2(ax-.2,.07)}
+   // sculpted forms on top of the base: trapezius, deltoids, chest, lats, abdomen, spine, limbs
+   {const mu=clamp(1.15+mus*1.1-fat*.7,.15,2.6)*(f?.38:1),up=y>1.2;
+    if(ax<.2){const T_=1-smooth(.15,.2,ax);y+=(f?.012:.022)*g2(ax-.085,.05)*smooth(1.42,1.48,y)*T_;
+     if(nz>0){d+=mu*.012*g2(y-1.355,.05)*g2(ax-.085,.065)*(f?0:1);d-=mu*.006*g2(ax,.012)*smooth(1.24,1.30,y)*(1-smooth(1.40,1.44,y))*(f?0:1);d-=mu*.005*g2(y-1.285,.016)*g2(ax-.08,.06)*(f?0:1);
+      const ab=smooth(1.0,1.05,y)*(1-smooth(1.22,1.27,y));d+=ab*mu*.0045*(g2(ax-.035,.022)*(.6+.4*Math.cos((y-1.05)*88)));d-=ab*mu*.004*g2(ax,.008);d-=.007*g2(ax-.112,.018)*smooth(1.41,1.45,y)*(1-smooth(1.47,1.49,y));d+=.007*g2(y-1.462,.012)*smooth(.02,.05,ax)*(1-smooth(.15,.19,ax))}
+     else{d-=mu*.007*g2(ax,.016)*smooth(1.0,1.06,y)*(1-smooth(1.42,1.48,y));d+=mu*.006*g2(ax-.04,.025)*g2(y-1.12,.12);d+=mu*.010*g2(ax-.10,.045)*g2(y-1.36,.07);d+=mu*.006*g2(ax-.12,.04)*g2(y-1.24,.07)}
+     if(y>.95&&!f){x+=s*ax*(.055*g2(y-1.31,.09)-.075*g2(y-1.08,.07))}else if(f&&y>.95)x+=-s*ax*.05*g2(y-1.12,.07)}
+    if(up&&ax>.17){d+=mu*.011*g2(ax-.245,.05)*Math.max(.25,ny*.6+.5);const bi=g2(ax-.345,.05),tr=g2(ax-.33,.065);d+=mu*(bi*.008*Math.max(0,nz)+tr*.008*Math.max(0,-nz));d-=mu*.003*g2(ax-.27,.016)*Math.max(0,Math.abs(nz));d+=mu*.007*g2(ax-.53,.05);d-=.003*g2(ax-.455,.02)}
+    if(y<.95){d+=mu*(.008*g2(y-.70,.10)*Math.max(0,nz)+.007*g2(y-.60,.05)*g2(ax-.065,.02)*Math.max(0,nz)+.007*g2(y-.72,.11)*Math.max(0,-nz)+.013*g2(y-.385,.06)*Math.max(0,-nz)+.003*g2(y-.36,.09)*Math.max(0,nz));d+=.004*g2(y-.525,.025)*Math.max(0,nz)*g2(ax-.092,.03);if(nz<0)d+=.012*g2(y-.91,.05)*g2(ax-.075,.05)}}
    x+=nx*d;y+=ny*d;z+=nz*d}
   else{// head
    const face=smooth(.0,.06,z);const jw=g2(y-1.585,.035)*smooth(.02,.06,ax);x+=s*jw*jaw*.011;z+=jw*jaw*.002;
+   if(face>0){// planes of the face: sockets, brow ridge, cheekbones, bridge, philtrum, jaw line
+    const so=g2(y-(eyY+.001),.013)*g2(ax-.036,.020)*face;z-=so*(f?.0036:.0048);const so2=g2(y-(eyY+.004),.012)*g2(ax-.017,.008)*face;z-=so2*.0042;
+    z+=g2(y-(eyY+.019),.009)*g2(ax-.030,.026)*face*(f?.0012:.0036);const cb0=g2(y-(eyY-.030),.012)*g2(ax-.054,.018)*face;x+=s*cb0*.0032;z+=cb0*.0036;
+    const hol=g2(y-(moY+.012),.018)*g2(ax-.056,.014)*face;x-=s*hol*(f?.0030:.0038);z-=hol*.003;
+    const brd=g2(y-(eyY-.010),.022)*g2(ax,.0085)*smooth(.09,.13,z);z+=brd*.0042;const al=g2(y-(eyY-.050),.008)*g2(ax-.014,.007)*smooth(.10,.13,z);x+=s*al*.0012;
+    const jl=g2(y-1.566,.014)*g2(ax-.045,.022)*face;x+=s*jl*(f?.001:.0045);y-=jl*.002;const cn=g2(y-1.566,.013)*g2(ax,.018)*face;z+=cn*(f?.002:.0045)}
    const c=g2(y-1.572,.02)*g2(ax,.035)*face;y-=c*chin*.009;z+=c*(chin*.006+jaw*.003);
    const cb=g2(y-(eyY-.035),.02)*g2(ax-.058,.02)*face;x+=s*cb*cheek*.005;z+=cb*cheek*.004;
    const cf=g2(y-(moY+.012),.028)*g2(ax-.055,.024)*face;x+=s*cf*ck*.007;z+=cf*ck*.004;
@@ -56,7 +77,8 @@ export class MB{constructor(){this.pos=[];this.nrm=[];this.col=[];this.c2=[];thi
   (this.covers||(this.covers=[])).push(o.cover===false?null:mn);return this}
  body(b,m,drop=[],minY){// exposed skin, minus covered triangles
   const{p,n,i:I,si,sw}=b;const map=new Int32Array(b.nv).fill(-1);const D=drop.filter(Boolean);const vert=v=>{if(map[v]>=0)return map[v];const a=v*3,s=v*4;return map[v]=this.v(p[a],p[a+1],p[a+2],n[a],n[a+1],n[a+2],m,9,0,0,0,[si[s],si[s+1],si[s+2],si[s+3]],[sw[s]/255,sw[s+1]/255,sw[s+2]/255,sw[s+3]/255])};
-  o:for(let t=0;t<I.length;t+=3){const a=I[t],q=I[t+1],c=I[t+2];for(const d of D)if(d[a]>.012&&d[q]>.012&&d[c]>.012)continue o;this.idx.push(vert(a),vert(q),vert(c))}return this}
+  o:for(let t=0;t<I.length;t+=3){const a=I[t],q=I[t+1],c=I[t+2];const nk=p[a*3+1]>1.462&&p[a*3+1]<1.60&&Math.abs(p[a*3])<.098;// the neck stays, one can look down into a collar
+   if(!nk)for(const d of D)if(d[a]>.012&&d[q]>.012&&d[c]>.012)continue o;this.idx.push(vert(a),vert(q),vert(c))}return this}
  // rigid geometry (THREE.BufferGeometry in rest space or with matrix) bound to one bone or weight fn
  rigid(g,mtx,bone,m,o={}){const P=g.attributes.position,N=g.attributes.normal,UV=g.attributes.uv;const nm=new T.Matrix3();if(mtx)nm.getNormalMatrix(mtx);const a=new V(),b=new V(),base=this.n;const fn=typeof bone==='function'?bone:null,si=[fn?0:bone,0,0,0],sw=[1,0,0,0];const det=mtx?mtx.determinant()<0:false;
   for(let i=0;i<P.count;i++){a.fromBufferAttribute(P,i);b.fromBufferAttribute(N,i);if(mtx){a.applyMatrix4(mtx);b.applyMatrix3(nm).normalize()}let s=si,w=sw;if(fn){[s,w]=fn(a)}const mm=o.paint?o.paint(a.x,a.y,a.z,m):m;this.v(a.x,a.y,a.z,b.x,b.y,b.z,mm,o.e?o.e(a,UV?UV.getX(i):0,UV?UV.getY(i):0):9,o.trim||0,UV?UV.getX(i)*(o.us||1):0,UV?UV.getY(i)*(o.vs||1):0,s,w)}
