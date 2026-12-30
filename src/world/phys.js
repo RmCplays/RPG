@@ -1,5 +1,5 @@
 import RAPIER from'@dimforge/rapier3d-compat';import{world as W,HN,height}from'./gen.js';
-export const P={R:RAPIER,w:null};export const G_STATIC=1,G_CHAR=2,G_RAG=4,G_PROJ=8,G_VEH=16;
+export const P={R:RAPIER,w:null};export const G_STATIC=1,G_CHAR=2,G_RAG=4,G_PROJ=8,G_VEH=16,G_SOLID=32;
 export const grp=(m,f)=>(m<<16)|f;
 export async function initPhys(){await RAPIER.init();P.w=new RAPIER.World({x:0,y:-18,z:0});P.w.timestep=1/60;P.cells=new Map();P.live=new Map();P.hf=new Map();P.dyn=new Set()}
 const q={x:0,y:0,z:0,w:1};function quat(ry,rx=0,rz=0){// YXZ
@@ -7,7 +7,7 @@ const q={x:0,y:0,z:0,w:1};function quat(ry,rx=0,rz=0){// YXZ
 const CS=32;const key=(x,z)=>Math.floor(x/CS)*4096+Math.floor(z/CS);
 export function addStatic(cols,x,y,z,ry=0,s=1,data=null){const o={cols,x,y,z,ry,s,data,body:null};let r=2;for(const c of cols)r=Math.max(r,Math.hypot(c.x,c.z)*s+Math.max(c.hx||c.r||0,c.hz||c.r||0)*s);o.r=r;const k=key(x,z);let a=P.cells.get(k);if(!a)P.cells.set(k,a=[]);a.push(o);o.k=k;return o}
 export function removeStatic(o){if(!o)return;const a=P.cells.get(o.k);if(a){const i=a.indexOf(o);if(i>=0)a.splice(i,1)}if(o.body){P.w.removeRigidBody(o.body);o.body=null;P.live.delete(o)}}
-function spawn(o){const R=RAPIER;const b=P.w.createRigidBody(R.RigidBodyDesc.fixed().setTranslation(o.x,o.y,o.z).setRotation(quat(o.ry)));for(const c of o.cols){const s=o.s;const d=c.t==='b'?R.ColliderDesc.cuboid(c.hx*s,c.hy*s,c.hz*s).setRotation(quat(c.ry||0,c.rx||0,c.rz||0)):R.ColliderDesc.cylinder(c.h*s,c.r*s);d.setTranslation(c.x*s,c.y*s,c.z*s).setCollisionGroups(grp(G_STATIC,0xffff)).setFriction(.8);const col=P.w.createCollider(d,b);if(o.data)(P.meta||(P.meta=new Map())).set(col.handle,o.data)}o.body=b;P.live.set(o,1)}
+function spawn(o){const R=RAPIER;const b=P.w.createRigidBody(R.RigidBodyDesc.fixed().setTranslation(o.x,o.y,o.z).setRotation(quat(o.ry)));for(const c of o.cols){const s=o.s;const d=c.t==='b'?R.ColliderDesc.cuboid(c.hx*s,c.hy*s,c.hz*s).setRotation(quat(c.ry||0,c.rx||0,c.rz||0)):R.ColliderDesc.cylinder(c.h*s,c.r*s);d.setTranslation(c.x*s,c.y*s,c.z*s).setCollisionGroups(grp(G_STATIC|G_SOLID,0xffff)).setFriction(.8);const col=P.w.createCollider(d,b);if(o.data)(P.meta||(P.meta=new Map())).set(col.handle,o.data)}o.body=b;P.live.set(o,1)}
 let lx=1e9,lz=1e9;
 export function streamStatics(x,z,force){// colliders near the focus
  const mv=Math.hypot(x-lx,z-lz)>6;if(mv||force||P.dirty){lx=x;lz=z;P.dirty=false;const R=3,cx=Math.floor(x/CS),cz=Math.floor(z/CS);for(let i=-R;i<=R;i++)for(let j=-R;j<=R;j++){const a=P.cells.get((cx+i)*4096+cz+j);if(a)for(const o of a)if(!o.body&&Math.hypot(o.x-x,o.z-z)<72+o.r)spawn(o)}for(const o of P.live.keys())if(Math.hypot(o.x-x,o.z-z)>105+o.r){P.w.removeRigidBody(o.body);o.body=null;P.live.delete(o)}

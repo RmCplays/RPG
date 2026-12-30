@@ -1,0 +1,77 @@
+// Turns any creature (skinned model or a set of loose meshes) into parts for the ragdoll solver.
+// The parts come from the vertices each bone moves, the joint limits from the creature's own animations.
+import*as T from'three';import*as SK from'three/addons/utils/SkeletonUtils.js';import{Ragdoll}from'./ragdoll.js';
+const V=T.Vector3,Q=T.Quaternion,M4=T.Matrix4;const v0=new V(),v1=new V(),v2=new V(),q0=new Q(),q1=new Q(),q2=new Q(),m0=new M4(),m1=new M4(),ONE=new V(1,1,1);
+const cl=(x,a,b)=>x<a?a:x>b?b:x;
+// how each kind falls. w: weight of the reaction to the blow, roll: tends to end on its side
+const FARM={roll:.9,fuse:[/^(Body|Back|Hips)$/,/^(Torso|Shoulders)$/],bend:.22};
+const WING={fuse:[/^(BodyRoot|Body)$/,/^(Neck|Head|Face|Nose)$/],bend:.6};
+const KIND={horse:FARM,cow:FARM,pig:FARM,boar:FARM,sheep:FARM,skeleton:{min:.05,loose:1.25,roll:0,tau:.12},bat:{loose:1.3,roll:.5,...WING},eagle:{loose:1.2,roll:.5},wyvern:{loose:1.15,roll:.6,...WING},dragon:{loose:.9,fuse:[/^(neck3|jaw_lower|jaw_upper)$/],bend:.5},spider:{loose:1.15,roll:3,curl:1},bear:{roll:.45},golem:{loose:.8,roll:.3,tip:5,tau:.6}};
+// every node that moves something: [node, inverse of its bind matrix], parents first
+function nodesOf(cr){if(cr.parts)return Object.entries(cr.parts).map(([k,m])=>({n:m,k,inv:new M4().makeTranslation(-m.userData.p[0],-m.userData.p[1],-m.userData.p[2]),up:k==='body'?-1:0}));return bonesOf(cr.sc)}
+function bonesOf(s){const o=[],ix=new Map();s.traverse(m=>{if(m.isSkinnedMesh)m.skeleton.bones.forEach((b,i)=>{if(!ix.has(b)){ix.set(b,{n:b,k:b.name,inv:m.skeleton.boneInverses[i]})}})});s.traverse(n=>{if(ix.has(n)){const e=ix.get(n);let p=n.parent;while(p&&!ix.has(p))p=p.parent;e.up=p?ix.get(p).i:-1;e.i=o.length;o.push(e)}});return o}
+// main axes of a cloud of points (Jacobi)
+function axes(P){const n=P.length/3,c=[0,0,0];for(let i=0;i<P.length;i++)c[i%3]+=P[i]/n;const A=[[0,0,0],[0,0,0],[0,0,0]],E=[[1,0,0],[0,1,0],[0,0,1]];for(let i=0;i<n;i++)for(let a=0;a<3;a++)for(let b=0;b<3;b++)A[a][b]+=(P[i*3+a]-c[a])*(P[i*3+b]-c[b])/n;for(let it=0;it<24;it++){let p=0,q=1;if(Math.abs(A[0][2])>Math.abs(A[p][q])){p=0;q=2}if(Math.abs(A[1][2])>Math.abs(A[p][q])){p=1;q=2}if(Math.abs(A[p][q])<1e-14)break;const t=.5*Math.atan2(2*A[p][q],A[q][q]-A[p][p]),C=Math.cos(t),S=Math.sin(t);for(let k=0;k<3;k++){const x=A[k][p],y=A[k][q];A[k][p]=C*x-S*y;A[k][q]=S*x+C*y}for(let k=0;k<3;k++){const x=A[p][k],y=A[q][k];A[p][k]=C*x-S*y;A[q][k]=S*x+C*y}for(let k=0;k<3;k++){const x=E[k][p],y=E[k][q];E[k][p]=C*x-S*y;E[k][q]=S*x+C*y}}
+ const e=[0,1,2].map(i=>({d:[E[0][i],E[1][i],E[2][i]]}));for(const x of e){const L=[];for(let i=0;i<n;i++)L.push((P[i*3]-c[0])*x.d[0]+(P[i*3+1]-c[1])*x.d[1]+(P[i*3+2]-c[2])*x.d[2]);L.sort((a,b)=>a-b);x.lo=L[n*.02|0];x.hi=L[Math.min(n-1,n*.98|0)];x.h=(x.hi-x.lo)/2}
+ // centre of the box, not of the points: meshes are denser around faces and paws
+ for(const x of e)for(let k=0;k<3;k++)c[k]+=0;const o=[...c];for(const x of e){const m=(x.lo+x.hi)/2;for(let k=0;k<3;k++)o[k]+=x.d[k]*m}e.sort((a,b)=>b.h-a.h);return{c:o,e}}
+const TPL=new Map();
+export function template(cr){const kd=cr.kind;let t=TPL.get(kd);if(t)return t;const K=KIND[kd]||{};const N=nodesOf(cr);const pts=N.map(()=>[]);
+ if(cr.parts)N.forEach((e,i)=>{const P=e.n.geometry.attributes.position,p=e.n.userData.p,st=Math.max(1,P.count/600|0);for(let k=0;k<P.count;k+=st)pts[i].push(P.getX(k)+p[0],P.getY(k)+p[1],P.getZ(k)+p[2])});
+ else{const at=new Map(N.map((e,i)=>[e.n,i]));cr.sc.traverse(m=>{if(!m.isSkinnedMesh)return;const P=m.geometry.attributes.position,I=m.geometry.attributes.skinIndex,W=m.geometry.attributes.skinWeight,B=m.skeleton.bones;for(let k=0;k<P.count;k++){let b=0,w=-1;for(let j=0;j<4;j++){const x=W.getComponent(k,j);if(x>w){w=x;b=I.getComponent(k,j)}}v0.fromBufferAttribute(P,k).applyMatrix4(m.bindMatrix);pts[at.get(B[b])].push(v0.x,v0.y,v0.z)}})}
+ const box=new T.Box3();let tot=0;for(const p of pts){tot+=p.length/3;for(let i=0;i<p.length;i+=3)box.expandByPoint(v0.set(p[i],p[i+1],p[i+2]))}const D=box.getSize(new V()).length();const org=N.map(e=>new V().setFromMatrixPosition(m0.copy(e.inv).invert()));
+ // small bones join their parent; those whose parent moves nothing stay as they are and get attached by distance
+ const min=(K.min||.045)*D,isP=N.map(()=>false);const kids=N.map(()=>[]);N.forEach((e,i)=>{if(e.up>=0)kids[e.up].push(i)});const diag=p=>{const b=new T.Box3();for(let i=0;i<p.length;i+=3)b.expandByPoint(v0.set(p[i],p[i+1],p[i+2]));return p.length?b.getSize(v1).length():0};
+ const own=pts.map(p=>p.length/3);const ride=N.map(()=>-1);
+ for(let i=N.length-1;i>=0;i--){if(!pts[i].length)continue;const u=N[i].up;let a=u;while(a>=0&&!own[a])a=N[a].up;const small=diag(pts[i])<min||pts[i].length/3<Math.max(6,tot*.004);if(small&&a>=0&&a===u){for(const x of pts[i])pts[u].push(x);pts[i]=[]}else isP[i]=true}
+ const glue=[];for(const f of K.fuse||[]){const g=N.map((e,i)=>i).filter(i=>f.test(N[i].k)&&isP[i]);const m=g.sort((a,b)=>pts[b].length-pts[a].length)[0];for(const i of g)if(i!==m){for(const x of pts[i])pts[m].push(x);isP[i]=false;glue.push([i,m])}}
+ const L=[];N.forEach((e,i)=>{if(!isP[i])return;const A=axes(pts[i]);const[h1,h2,h3]=A.e.map(x=>x.h);L.push({i,k:e.k,A,h:[h1,h2,h3],pts:pts[i],vol:4*h1*Math.max(h2,.02*D)*Math.max(h3,.015*D),o:org[i].clone(),par:-1})});const of=new Map(L.map((p,j)=>[p.i,j]));
+ L.forEach(p=>{let a=N[p.i].up;while(a>=0&&!of.has(a)){const g=glue.find(g=>g[0]===a);a=g?g[1]:N[a].up}p.par=a>=0&&a!==p.i?of.get(a):-1});
+ // one tree: the largest loose part leads, the other loose ones hang from whatever they touch
+ const rootOf=j=>{while(L[j].par>=0)j=L[j].par;return j};const mass=new Map();L.forEach((p,j)=>{const r=rootOf(j);mass.set(r,(mass.get(r)||0)+p.vol)});let R=-1,bm=-1;for(const[r,m]of mass){const w=L[r].vol*3+m;if(w>bm){bm=w;R=r}}
+ const joined=new Set([R]);const dist=(a,b)=>{let m=1e9,x=null;const s=Math.max(3,Math.ceil(a.pts.length/3/150)*3),t=Math.max(3,Math.ceil(b.pts.length/3/150)*3);for(let i=0;i<a.pts.length;i+=s)for(let j=0;j<b.pts.length;j+=t){const d=(a.pts[i]-b.pts[j])**2+(a.pts[i+1]-b.pts[j+1])**2+(a.pts[i+2]-b.pts[j+2])**2;if(d<m){m=d;x=[a.pts[i],a.pts[i+1],a.pts[i+2]]}}return[Math.sqrt(m),x]};
+ for(;;){let best=null;L.forEach((p,j)=>{if(p.par>=0||joined.has(j))return;L.forEach((q,k)=>{if(!joined.has(rootOf(k)))return;const[d,x]=dist(p,q);const s=d+(q.vol<p.vol*2?.1*D:0)+(q.vol<.03*bm?.04*D:0);if(!best||s<best[0])best=[s,j,k,x,d]})});if(!best)break;const[,j,k,x]=best;L[j].par=k;
+  // the joint of a foot driven by IK is where it meets the leg
+  const p=L[j],c=p.A;const lim=p.h[0]*1.35;if(p.o.distanceTo(v0.fromArray(x))>Math.max(lim*.6,.02*D)&&N[p.i].up>=0&&!own[N[p.i].up]||N[p.i].up<0){let n=0;const s=new V();const[d]=dist(p,L[k]);for(let i=0;i<p.pts.length;i+=3){v0.set(p.pts[i],p.pts[i+1],p.pts[i+2]);if(v0.distanceTo(v1.fromArray(x))<Math.max(d*1.5,p.h[1]*1.2)){s.add(v0);n++}}if(n)p.o.copy(s.multiplyScalar(1/n))}}
+ // parents first
+ const ord=[],put=j=>{ord.push(j);L.forEach((p,k)=>{if(p.par===j)put(k)})};put(R);const nw=new Map(ord.map((j,i)=>[j,i]));const F=ord.map(j=>{const p=L[j];return{...p,par:p.par<0?-1:nw.get(p.par)}});
+ // bones without a part of their own whose parent bone will not carry them
+ const ofN=new Map(F.map((p,j)=>[p.i,j]));const carried=N.map((e,i)=>ofN.has(i)||e.up>=0&&false);const riders=[];for(const[i,m]of glue)riders.push([i,ofN.get(m)]);N.forEach((e,i)=>{if(ofN.has(i)||glue.some(g=>g[0]===i))return;let a=e.up;while(a>=0&&!ofN.has(a))a=N[a].up;if(a<0&&own[i]){let b=0,m=1e9;F.forEach((p,j)=>{const d=v0.fromArray(p.A.c).distanceTo(org[i]);if(d<m){m=d;b=j}});riders.push([i,b])}});
+ for(const p of F){const[a,b,c]=p.A.e,[h1,h2,h3]=p.h,C=p.A.c;const at=(...k)=>{const r=[...C];k.forEach((s,i)=>{const e=p.A.e[i].d;for(let j=0;j<3;j++)r[j]+=e[j]*s});return r};const rs=Math.max(h3*.92,D*.008);p.rs=rs;p.r=Math.max(Math.sqrt(h3*Math.min(h2,h3*3))*.95,D*.008);const l=Math.max(0,h1-p.r*.95),s1=Math.max(0,h1-rs*.95),s2=h2>h3*1.35?h2-rs:0;p.a=at(-l);p.b=at(l);p.S=[at(-s1),at(s1)];if(s2>0)p.S.push(at(0,s2),at(0,-s2));else if(s1>rs*2)p.S.push(at(0));p.joint=p.o.toArray();p.trunk=p.vol>.1*F.reduce((s,p)=>s+p.vol,0)}
+ // points shared by neighbours need one contact only
+ for(const p of F)if(p.par>=0&&F.length>16&&p.S.length<4){const d=p.S.map(s=>v0.fromArray(s).distanceTo(p.o));if(F.some(q=>q.par===F.indexOf(p))||F.length>24)p.S=[p.S[d[0]>d[1]?0:1]]}
+ const up=new V(0,1,0).applyQuaternion(turnOf(N[F[0].i],q0).invert());t={N:N.length,F,riders,D,K,up,V:F.reduce((s,p)=>s+p.vol,0)};
+ // light links between heavy parts would shake: give them some of the weight they carry
+ for(const p of F)p.mw=Math.max(p.vol/t.V,.012);for(let j=F.length-1;j>0;j--){const p=F[j],a=F[p.par];a.mw=Math.max(a.mw,p.mw*.45)}TPL.set(kd,t);learn(cr,t);return t}
+// sample the creature's animations: where each joint rests and how far it goes
+function learn(cr,t){const F=t.F,k=t.K.loose||1;if(cr.parts){for(const p of F){p.q=new Q();p.a_=cr.kind==='golem'?(p.k==='head'?.4:.85):(p.k==='head'?.55:.8)}return}const s=SK.clone(cr.p.scene);const N=bonesOf(s),mx=new T.AnimationMixer(s);const H=F.map(()=>[]);
+ const take=()=>{s.updateMatrixWorld(true);const r=F.map(p=>turnOf(N[p.i],new Q()));F.forEach((p,j)=>{if(p.par<0)return;const q=r[p.par].clone().invert().multiply(r[j]);if(q.w<0)q.set(-q.x,-q.y,-q.z,-q.w);H[j].push(q)})};
+ for(const c of cr.p.clips){const a=mx.clipAction(c);a.play();for(let i=0;i<8;i++){mx.setTime(c.duration*(i+.5)/8.01);take()}a.stop()}
+ F.forEach((p,j)=>{if(p.par<0)return;const c=new Q(0,0,0,0);for(const q of H[j]){const s=q.x*c.x+q.y*c.y+q.z*c.z+q.w*c.w<0?-1:1;c.x+=q.x*s;c.y+=q.y*s;c.z+=q.z*s;c.w+=q.w*s}c.normalize();let m=0;for(const q of H[j])m=Math.max(m,c.angleTo(q));p.q=c;p.am=m;p.a_=t.K.fuse&&p.vol>.12*t.V?t.K.bend:cl((m*.9+.3)*k,p.vol>.05*t.V?.35:.6,1.1);if(t.K.curl&&!/thorax|abdomen/.test(p.k)){// dead spiders fold their legs over the belly
+   const e=new V().fromArray(p.A.e[0].d),b=new V().fromArray(F[0].A.c).sub(v0.fromArray(p.joint));if(e.dot(v1.fromArray(p.A.c).sub(v0))<0)e.negate();const u=v2.set(0,0,0);b.normalize().multiplyScalar(.45).sub(t.up);const ax=u.crossVectors(e,b).normalize();p.rel=new Q().setFromAxisAngle(ax,p.par?1.0:.55).multiply(c);p.a_=1.3}});mx.stopAllAction();mx.uncacheRoot(s)}
+// rotation of a node measured from the bind pose
+function turnOf(e,q){m0.multiplyMatrices(e.n.matrixWorld,e.inv);m0.decompose(v0,q,v1);return q}
+export function beastRag(cr,vel,imp){const t=template(cr),g=cr.g,F=t.F;g.updateMatrixWorld(true);const N=nodesOf(cr);const X=F.map(p=>new M4().multiplyMatrices(N[p.i].n.matrixWorld,N[p.i].inv));const at=(j,p,o=new V())=>o.fromArray(p).applyMatrix4(X[j]);
+ // speeds of the limbs in the animation
+ const vs=F.map(()=>[0,0,0]);const h=1/60;if(cr.mix){const A=F.map((p,j)=>at(j,p.A.c));cr.mix.update(h);g.updateMatrixWorld(true);F.forEach((p,j)=>{X[j].multiplyMatrices(N[p.i].n.matrixWorld,N[p.i].inv);at(j,p.A.c,v1).sub(A[j]).divideScalar(h);const l=v1.length(),mx=4*Math.sqrt(cr.height);if(l>mx)v1.multiplyScalar(mx/l);vs[j]=v1.toArray()})}
+ const H=cr.height,sz=Math.max(.3,H),wt=cl(.85/Math.pow(sz,.7),.18,.95);const y0=g.position.y,air=y0;const gv=cr.gv||{x:0,y:0,z:0};const side=Math.random()<.5?1:-1;const ro=t.K.roll??.6;
+ // fall over: turn around the body's length, away from the blow
+ const f=v2.set(0,0,1).applyQuaternion(g.quaternion).clone(),lat=imp?imp.x*f.z-imp.z*f.x:0;const rs=(Math.abs(lat)>1?Math.sign(lat):side)*-1,rw=ro*(1.2+Math.random()*.5)/Math.sqrt(sz);const c0=at(0,F[0].A.c),tip=.12*wt*(t.K.tip||1);const W=[f.x*rs*rw+(imp?imp.z*tip:0),(Math.random()-.5)*1.2,f.z*rs*rw-(imp?imp.x*tip:0)];
+ const pr=F.map((p,j)=>{const q=new Q();X[j].decompose(v0,q,v1);const iq=q0.copy(q).invert();const O=at(j,p.joint),lo=a=>at(j,a,v0).sub(O).applyQuaternion(iq).toArray();const sc=(v1.x+v1.y+v1.z)/3;const C=at(j,p.A.c,new V());const y=cl((C.y-g.position.y)/(H*.9),0,1),k=imp?.25+.75*y:0;const dx=C.x-c0.x,dy=C.y-c0.y,dz=C.z-c0.z;const s=vs[j];
+  const v=[(vel?.x||0)+gv.x*.8+s[0]*.7+(imp?imp.x*wt*k:0)+W[1]*dz-W[2]*dy,(vel?.y||0)+gv.y*.5+s[1]*.5+(imp?imp.y*(ro>2?.6:.3)*wt*(.5+.5*k):0)+W[2]*dx-W[0]*dz,(vel?.z||0)+gv.z*.8+s[2]*.7+(imp?imp.z*wt*k:0)+W[0]*dy-W[1]*dx];
+  const lg=cr.parts&&p.k!=='head';const J=p.par<0?undefined:lg?{ax:[1,0,0],v:[0,-1,0],lo:-1,hi:cr.kind==='golem'?1.2:1,tol:.3,rel:p.q,w0:8/Math.sqrt(sz),w1:1.6/Math.sqrt(sz),tau:t.K.tau||.18,dm:5}:{q:p.q,a:p.a_,rel:p.rel||p.q,w0:9/Math.sqrt(sz),w1:(t.K.curl?3.6:2.1)/Math.sqrt(sz),tau:t.K.tau||(p.vol>.1*t.V?.35:.15),dm:6};
+  return{id:j,par:p.par,o:O.toArray(),q,a:lo(p.a),b:lo(p.b),r:p.r*sc,m:p.mw*60*H*H*H,S:p.S.map(x=>[lo(x),p.rs*sc]),v,w:[...W],J}});
+ const sim=new Ragdoll(pr,{size:H/1.8,dead:true,tone:1});
+ sim.pairs=sim.pairs.filter(([a,b])=>{const A=F[a.id].vol>.08*t.V,B=F[b.id].vol>.08*t.V;return A!==B});
+ // what has to be written back: the matrix at death and the place of the part at death
+ const all=[];const w=F.map((p,j)=>{const b=sim.B[j];return{e:N[p.i],i:p.i,s:X[j].getMaxScaleOnAxis(),M:N[p.i].n.matrixWorld.clone(),I:new M4().compose(v0.set(b.x,b.y,b.z),q0.set(b.qx,b.qy,b.qz,b.qw),ONE).invert(),b}});for(const[i,j]of t.riders)w.push({e:N[i],i,M:N[i].n.matrixWorld.clone(),I:w[j].I,b:w[j].b}); // loose meshes beside the skeleton (eyes) go with the part they sit on
+ if(cr.sc)cr.sc.traverse(m=>{if(!m.isMesh||m.isSkinnedMesh)return;let p=m;while(p&&!p.isBone)p=p.parent;if(p)return;m.geometry.computeBoundingSphere();const c=m.geometry.boundingSphere.center.clone().applyMatrix4(m.matrixWorld);let k=0,d=1e9;F.forEach((q,j)=>{for(const a of[q.A.c,q.a,q.b]){const x=at(j,a,v0).distanceTo(c)-q.r*w[j].s;if(x<d){d=x;k=j}}});const e={n:m};N.push(e);w.push({e,i:N.length-1,M:m.matrixWorld.clone(),I:w[k].I,b:w[k].b})});w.sort((a,b)=>a.i-b.i);for(const x of w)x.e.n.matrixAutoUpdate=false;
+ return{sim,N,w,F,still:0}}
+// one frame: false once the body lies still
+export function stepRag(r,dt){const m=r.sim,B=m.B;if(!m.step(dt)){if(r.still)return false;r.still=1;writeRag(r);return true}r.still=0;
+ // a heavy trunk that reached the ground does not keep rolling, and once it rests the limbs get a moment to follow
+ const k=Math.exp(-7*dt);let v=0;for(let j=0;j<B.length;j++){const b=B[j];if(!r.F[j].trunk&&j)continue;if(b.hit){b.wx*=k;b.wy*=k;b.wz*=k}v=Math.max(v,Math.abs(b.vx)+Math.abs(b.vy)+Math.abs(b.vz))}r.calm=v<.16+Math.max(0,m.t-2.5)*.15?(r.calm||0)+dt:0;if(m.t>2&&r.calm>1)m.sleep=1;
+ // resting limbs are drawn through a soft filter: no trembling
+ const f=1-Math.exp(-dt*(r.calm>.15?Math.max(7,60-(r.calm-.15)*130):900));for(const b of B){const s=b.s||(b.s=[b.x,b.y,b.z,b.qx,b.qy,b.qz,b.qw]);const g=s[3]*b.qx+s[4]*b.qy+s[5]*b.qz+s[6]*b.qw<0?-1:1;s[0]+=(b.x-s[0])*f;s[1]+=(b.y-s[1])*f;s[2]+=(b.z-s[2])*f;s[3]+=(b.qx*g-s[3])*f;s[4]+=(b.qy*g-s[4])*f;s[5]+=(b.qz*g-s[5])*f;s[6]+=(b.qw*g-s[6])*f;const l=1/Math.hypot(s[3],s[4],s[5],s[6]);s[3]*=l;s[4]*=l;s[5]*=l;s[6]*=l}
+ writeRag(r);return true}
+function writeRag(r){const N=r.N;let k=0;for(let i=0;i<N.length;i++){const n=N[i].n,x=r.w[k]?.i===i?r.w[k++]:null;if(x){const s=x.b.s;if(!s)return;m0.compose(v0.fromArray(s),q0.fromArray(s,3),ONE).multiply(x.I).multiply(x.M);n.parent.updateWorldMatrix(false,false);n.matrix.copy(m1.copy(n.parent.matrixWorld).invert().multiply(m0));n.matrixWorld.copy(m0);n.matrixWorldNeedsUpdate=true}else if(!N[i].n.isMesh){n.updateMatrix();n.matrixWorld.multiplyMatrices(n.parent.matrixWorld,n.matrix)}}}
