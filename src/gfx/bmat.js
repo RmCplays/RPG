@@ -15,12 +15,12 @@ let bm=null;export function bmat(){if(bm)return bm;bm=new T.MeshStandardMaterial
  #endif
  `,
  fpars:SNOW.fpars+`precision highp sampler2DArray;uniform sampler2DArray uWal,uWaN;uniform float uNight,uIn;varying float vL,vIr;varying vec2 vUb;vec3 bN;float bWin;`,
- fcolor:`{float l=floor(vL+.5);vec4 t=texture(uWal,vec3(vUb,l));bN=texture(uWaN,vec3(vUb,l)).xyz;bWin=(l>7.5&&l<8.5)?1.:0.;float v=vIr;vec3 tn=vec3(1.);if(l>.5&&l<1.5)tn=mix(vec3(1.04,.98,.86),vec3(.98,1.,.98),fract(v*7.));else if(l>3.5&&l<6.5)tn=mix(vec3(.84,.82,.80),vec3(1.10,1.04,.96),fract(v*5.));else if(l<.5)tn=mix(vec3(.90,.90,.90),vec3(1.06,1.03,.98),fract(v*3.));diffuseColor.rgb*=t.rgb*tn;}`+snowF('.5'),
+ fcolor:`{float l=floor(vL+.5);vec4 t=texture(uWal,vec3(vUb,l));bN=texture(uWaN,vec3(vUb,l)).xyz;bWin=(l>7.5&&l<8.5)?1.:0.;float v=vIr;vec3 tn=vec3(1.);if(l>.5&&l<1.5)tn=fract(v*7.)<.4?mix(vec3(.96,.86,.68),vec3(.90,.78,.58),fract(v*31.)):fract(v*7.)<.8?mix(vec3(.90,.87,.80),vec3(.80,.79,.75),fract(v*31.)):vec3(.86,.70,.56);else if(l>3.5&&l<6.5)tn=mix(vec3(.84,.82,.80),vec3(1.10,1.04,.96),fract(v*5.));else if(l<.5)tn=mix(vec3(.90,.90,.90),vec3(1.06,1.03,.98),fract(v*3.));diffuseColor.rgb*=t.rgb*tn;}`+snowF('.5'),
  frough:`roughnessFactor=mix(bN.z,.6,snowA*.5);roughnessFactor=mix(roughnessFactor,.35,uWet*.5*step(.6,vWn.y));`,
  fnormal:`{vec3 q0=dFdx(-vViewPosition),q1=dFdy(-vViewPosition);vec2 s0=dFdx(vUb),s1=dFdy(vUb);vec3 q1p=cross(q1,normal),q0p=cross(normal,q0);vec3 Tn=q1p*s0.x+q0p*s1.x,Bn=q1p*s0.y+q0p*s1.y;float det=max(dot(Tn,Tn),dot(Bn,Bn));float sc=det==0.?0.:faceDirection/sqrt(det);vec2 m=(bN.xy*2.-1.)*vec2(1.,-1.)*(1.-snowA*.7);normal=normalize(Tn*(m.x*sc)+Bn*(m.y*sc)+normal);}`,
  femis:`if(bWin>.5){float on=step(.32,fract(sin(dot(floor(vWp*vec3(.35,.4,.35)),vec3(17.1,53.7,91.3)))*4391.7));float g=dot(diffuseColor.rgb,vec3(.33));totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.35,.85,.42)*smoothstep(.02,.10,g)*(on*uNight*5.2+.05);}`})}
 // geometry writer: quads and boxes with a surface layer, world-scale coordinates and baked shading in the vertex colours
-const SC={0:.4,1:.34,2:.5,3:.42,4:.42,5:.5,6:.42,7:.34,9:.6,11:.3,12:.4,13:.6,14:.5,15:.34};
+export const SC={0:.58,1:.34,2:.5,3:.42,4:.42,5:.5,6:.42,7:.42,9:.6,11:.42,12:.4,13:.6,14:.5,15:.34};
 export class Bld{constructor(){this.p=[];this.n=[];this.u=[];this.c=[];this.l=[];this.ix=[];this.M=null;this.sh=null;this.tint=[1,1,1]}
  v(x,y,z,nx,ny,nz,u,v,lay,k=1){const t=this.tint;let a=k*(this.sh?this.sh(x,y,z,nx,ny,nz):1);if(this.M){const m=this.M,X=x*m[0]+z*m[1]+m[2],Z=-x*m[1]+z*m[0]+m[4];const NX=nx*m[0]+nz*m[1],NZ=-nx*m[1]+nz*m[0];x=X;z=Z;y+=m[3];nx=NX;nz=NZ}this.p.push(x,y,z);this.n.push(nx,ny,nz);this.u.push(u,v);this.c.push(t[0]*a,t[1]*a,t[2]*a);this.l.push(lay);return this.p.length/3-1}
  at(x,z,ry=0,y=0){this.M=[Math.cos(ry),Math.sin(ry),x,y,z];return this}

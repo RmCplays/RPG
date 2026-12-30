@@ -2,13 +2,13 @@
 import{Noise,clamp,lerp,smooth,rng,TAU}from'../core/util.js';
 export const WS=4096,HN=2049,HC=2,GN=1025,GC=4,CN=1024;// world size, 2m height grid, 4m gen grid, control-map size
 export const BIOMES=[
- {id:'plains',x:0,z:330,r:760,base:11,amp:10,fr:1/420,ridge:0,tint:[1.02,1.0,.92],lvl:[1,10],forest:.12,wild:'common'},
- {id:'forest',x:-1130,z:60,r:660,base:20,amp:34,fr:1/360,ridge:0,tint:[.72,.86,.66],lvl:[8,20],forest:.9,wild:'pinecommon'},
- {id:'autumn',x:1080,z:-60,r:620,base:30,amp:52,fr:1/340,ridge:26,tint:[1.28,.96,.55],lvl:[15,28],forest:.5,wild:'twisted'},
- {id:'snow',x:-150,z:-1300,r:760,base:58,amp:60,fr:1/420,ridge:250,tint:[.9,.98,1.0],lvl:[26,42],forest:.42,wild:'pine'},
- {id:'desert',x:980,z:1180,r:640,base:10,amp:18,fr:1/300,ridge:14,tint:[1.3,1.1,.7],lvl:[20,32],forest:.03,wild:'dead'},
- {id:'swamp',x:-1020,z:1180,r:600,base:2.4,amp:6,fr:1/170,ridge:0,tint:[.72,.78,.48],lvl:[30,44],forest:.6,wild:'swamp'},
- {id:'ash',x:1330,z:-1260,r:560,base:46,amp:50,fr:1/320,ridge:210,tint:[.62,.55,.5],lvl:[42,60],forest:.16,wild:'dead'}];
+ {id:'plains',x:0,z:330,r:760,base:12,amp:24,fr:1/420,ridge:0,tint:[.98,.97,.86],lvl:[1,10],forest:.40,wild:'common'},
+ {id:'forest',x:-1130,z:60,r:660,base:22,amp:44,fr:1/360,ridge:0,tint:[.74,.86,.66],lvl:[8,20],forest:1,wild:'pinecommon'},
+ {id:'autumn',x:1080,z:-60,r:620,base:30,amp:52,fr:1/340,ridge:26,tint:[1.28,.96,.55],lvl:[15,28],forest:.78,wild:'twisted'},
+ {id:'snow',x:-150,z:-1300,r:760,base:58,amp:60,fr:1/420,ridge:250,tint:[.9,.98,1.0],lvl:[26,42],forest:.66,wild:'pine'},
+ {id:'desert',x:980,z:1180,r:640,base:10,amp:18,fr:1/300,ridge:14,tint:[1.3,1.1,.7],lvl:[20,32],forest:.05,wild:'dead'},
+ {id:'swamp',x:-1020,z:1180,r:600,base:2.4,amp:6,fr:1/170,ridge:0,tint:[.72,.78,.48],lvl:[30,44],forest:.85,wild:'swamp'},
+ {id:'ash',x:1330,z:-1260,r:560,base:46,amp:50,fr:1/320,ridge:210,tint:[.62,.55,.5],lvl:[42,60],forest:.26,wild:'dead'}];
 export const TOWNS=[
  {id:'valdoria',x:0,z:300,r:150,kind:'capital',biome:0,h:14,seed:11},
  {id:'portobruma',x:330,z:1655,r:92,kind:'port',biome:0,h:4.2,seed:22},
@@ -39,14 +39,15 @@ export function biomeWeights(x,z,out=wt){const wx=x+120*n2.fbm(x/380,z/380,3),wz
 export function biomeAt(x,z){const w=biomeWeights(x,z);let m=0;for(let i=1;i<7;i++)if(w[i]>w[m])m=i;return m}
 const segD=(px,pz,ax,az,bx,bz)=>{const dx=bx-ax,dz=bz-az,t=clamp(((px-ax)*dx+(pz-az)*dz)/(dx*dx+dz*dz||1));return[Math.hypot(px-ax-dx*t,pz-az-dz*t),t]};
 function catmull(P,step){const o=[];for(let i=0;i<P.length-1;i++){const a=P[Math.max(0,i-1)],b=P[i],c=P[i+1],d=P[Math.min(P.length-1,i+2)],n=Math.ceil(Math.hypot(c[0]-b[0],c[1]-b[1])/step);for(let k=0;k<n;k++){const t=k/n,t2=t*t,t3=t2*t;o.push([0,1].map(j=>.5*(2*b[j]+(c[j]-a[j])*t+(2*a[j]-5*b[j]+4*c[j]-d[j])*t2+(3*b[j]-a[j]-3*c[j]+d[j])*t3)))}}o.push(P[P.length-1]);return o}
-export async function generate(progress=()=>{}){
+// poiH: fixed heights of the points of interest, so bases already built on plots stay on the ground when the relief changes
+export async function generate(progress=()=>{},poiH=null){
  const G=new Float32Array(GN*GN),half=WS/2;const rivD=new Float32Array(GN*GN).fill(1e9);
  const riv=RIVERS.map(r=>catmull(r,20));
  for(const r of riv)for(let i=0;i<r.length-1;i++){const[a,b]=[r[i],r[i+1]];const R=130,x0=Math.max(0,Math.floor((Math.min(a[0],b[0])-R+half)/GC)),x1=Math.min(GN-1,Math.ceil((Math.max(a[0],b[0])+R+half)/GC)),z0=Math.max(0,Math.floor((Math.min(a[1],b[1])-R+half)/GC)),z1=Math.min(GN-1,Math.ceil((Math.max(a[1],b[1])+R+half)/GC));for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){const d=segD(x*GC-half,z*GC-half,a[0],a[1],b[0],b[1])[0];const k=z*GN+x;if(d<rivD[k])rivD[k]=d}}
- const flats=[...TOWNS.map(t=>({x:t.x,z:t.z,r:t.r+10,h:t.h,b:t.r*.75+30})),...POIS.map(p=>({x:p.x,z:p.z,r:p.r,h:null,b:p.r*.9+10,p}))];
+ const flats=[...TOWNS.map(t=>({x:t.x,z:t.z,r:t.r+10,h:t.h,b:t.r*.75+30})),...POIS.map((p,i)=>({x:p.x,z:p.z,r:p.r,h:poiH?poiH[i]:null,b:p.r*.9+(poiH?34:10),p})),{x:-64,z:492,r:50,h:13.3,b:34}];
  const w=new Float32Array(7);
  for(let z=0;z<GN;z++){for(let x=0;x<GN;x++){const X=x*GC-half,Z=z*GC-half;biomeWeights(X,Z,w);let h=0;const f1=seedN.fbm(X/420,Z/420,5),dt=n3.fbm(X/60,Z/60,3);let rd=-1;
-   for(let i=0;i<7;i++){if(w[i]<.004)continue;const b=BIOMES[i];let e=b.base+b.amp*(f1*1.5+.12)*(420*b.fr)+dt*(b.amp*.09);if(b.ridge){if(rd<0)rd=seedN.ridge(X/620+3,Z/620+7,5);e+=b.ridge*Math.pow(clamp(rd*1.25-.28),1.65)*1.25}h+=e*w[i]}
+   for(let i=0;i<7;i++){if(w[i]<.004)continue;const b=BIOMES[i];let e=b.base+b.amp*(f1*1.5+.12)*(420*b.fr)+dt*(b.amp*.09);if(b.ridge){if(rd<0)rd=seedN.ridge(X/620+3,Z/620+7,5);e+=b.ridge*Math.pow(clamp(rd*1.25-.28),1.65)*1.25}else if(i<2)e+=(i?12:15)*smooth(.02,.42,n3.fbm(X/230+31,Z/230,3));h+=e*w[i]}
    // coast
    const cr=Math.hypot(X,Z)/half+.34*n2.fbm(X/640+20,Z/640,5);const cx=Math.max(Math.abs(X),Math.abs(Z))/half;const m=1-smooth(.83,.94,Math.max(cr*.93,cx*1.03+.10*n2.fbm(X/330,Z/330+40,4)));h=lerp(-22,h,m);if(m<1&&m>0)h=lerp(h,Math.min(h,3),(1-m)*.75);
    for(const[lx,lz,lr]of LAKES){const d=Math.hypot(X-lx,Z-lz)*(1+.18*n2.n(X/40,Z/40));if(d<lr*1.9)h=lerp(-5*(1-smooth(0,lr,d))-.2,h,smooth(lr*.8,lr*1.9,d))}
@@ -54,7 +55,7 @@ export async function generate(progress=()=>{}){
    G[k]=h}if(z%128==0){progress(z/GN*.4);await 0;}}
  const gAt=(X,Z)=>G[clamp(Math.round((Z+half)/GC),0,GN-1)*GN+clamp(Math.round((X+half)/GC),0,GN-1)];
  // flatten settlements / POIs
- for(const f of flats){if(f.h==null){let s=0,n=0;for(let a=0;a<12;a++){s+=gAt(f.x+Math.cos(a/12*TAU)*f.r*.5,f.z+Math.sin(a/12*TAU)*f.r*.5);n++}f.h=Math.max(2.6,s/n);f.p.h=f.h}
+ for(const f of flats){if(f.h!=null&&f.p)f.p.h=f.h;if(f.h==null){let s=0,n=0;for(let a=0;a<12;a++){s+=gAt(f.x+Math.cos(a/12*TAU)*f.r*.5,f.z+Math.sin(a/12*TAU)*f.r*.5);n++}f.h=Math.max(2.6,s/n);f.p.h=f.h}
   const R=f.r+f.b,x0=Math.max(0,Math.floor((f.x-R+half)/GC)),x1=Math.min(GN-1,Math.ceil((f.x+R+half)/GC)),z0=Math.max(0,Math.floor((f.z-R+half)/GC)),z1=Math.min(GN-1,Math.ceil((f.z+R+half)/GC));for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){const d=Math.hypot(x*GC-half-f.x,z*GC-half-f.z);if(d>R)continue;const k=z*GN+x;const t=smooth(f.r,R,d);if(G[k]<-.5&&d>f.r*.9)continue;G[k]=lerp(f.h,G[k],t)}}
  progress(.45);await 0;
  // roads via A* on 32m grid
@@ -77,6 +78,7 @@ export async function generate(progress=()=>{}){
  for(let k=0;k<GN*GN;k++){const d=roadD[k];if(d<18&&G[k]>1){const wd=roadW[k];const t=smooth(wd+.5,wd+12,d);if(roadH[k]>1.4)G[k]=lerp(roadH[k],G[k],t)}}
  // keep towns perfectly flat in the core
  for(const f of flats){const R=f.r;const x0=Math.floor((f.x-R+half)/GC),x1=Math.ceil((f.x+R+half)/GC),z0=Math.floor((f.z-R+half)/GC),z1=Math.ceil((f.z+R+half)/GC);for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++)if(Math.hypot(x*GC-half-f.x,z*GC-half-f.z)<R*.96&&G[z*GN+x]>-.5)G[z*GN+x]=f.h}
+ {const X0=0,Z0=196;for(let z=0;z<GN;z++)for(let x=0;x<GN;x++){const d=Math.hypot(x*GC-half-X0,z*GC-half-Z0);if(d<46)G[z*GN+x]+=6.5*(1-smooth(19,42,d))}}
  world.roads=roads;progress(.55);await 0;
  world.G=G;upsample();
  const gv=(x,z)=>G[clamp(z,0,GN-1)*GN+clamp(x,0,GN-1)];
@@ -88,12 +90,12 @@ export async function generate(progress=()=>{}){
    const beach=h<3.2?1-smooth(1.6,3.1,h+n*1.5):0;sand=Math.max(sand,beach*(w[5]>.5?.2:1));dirt=clamp(w[1]*.55*smooth(-.15,.35,n)+w[5]*.6*smooth(-.3,.3,n)+w[2]*.25*smooth(0,.4,n)+(w[5]>.4&&h<2?1:0));
    let road=0,cob=0,farm=0;const rd=roadD[g];if(rd<9&&h>.6)road=1-smooth(roadW[g]*.55,roadW[g]+1.6,rd+n*1.2);
    let fd=0;for(let i=0;i<7;i++)fd+=w[i]*BIOMES[i].forest;
-   fd=clamp(fd*(.55+1.5*smooth(-.12,.32,n3.fbm(X/190+7,Z/190,3)))-.05);
-   for(const t of TOWNS){const d=Math.hypot(X-t.x,Z-t.z);if(d<t.r+34){const inside=1-smooth(t.r-6,t.r+3,d+n*4);if(t.kind=='hamlet'||t.kind=='village')road=Math.max(road,inside*smooth(-.35,.1,n)*.8);else cob=Math.max(cob,inside);fd*=smooth(t.r+4,t.r+34,d);snow*=1-inside*.75;sand*=1-inside*.6}}
+   fd=clamp(fd*(.26+1.95*smooth(-.06,.24,n3.fbm(X/170+7,Z/170,4)))-.03);
+   for(const t of TOWNS){const d=Math.hypot(X-t.x,Z-t.z);if(d<t.r+34){const inside=1-smooth(t.r-6,t.r+3,d+n*4);if(t.kind=='hamlet'||t.kind=='village');else cob=Math.max(cob,inside);fd*=smooth(t.r+3,t.r+22,d);snow*=1-inside*.75;sand*=1-inside*.6}}
    for(const p of POIS){const d=Math.hypot(X-p.x,Z-p.z);if(d<p.r+16){const i=1-smooth(p.r-3,p.r+3,d);if(p.kind=='farm')farm=Math.max(farm,d>11?i:0);else if(p.kind!='plot')dirt=Math.max(dirt,i*.8);fd*=smooth(p.r,p.r+14,d)}}
-   if(rd<10)fd*=smooth(3,9,rd);if(h<1.6||sl>.75)fd=0;
+   if(rd<8)fd*=smooth(2.5,7,rd);if(h<1.6||sl>.75)fd=0;
    A[k*4]=dirt*255;A[k*4+1]=sand*255;A[k*4+2]=snow*255;A[k*4+3]=Math.max(1,ash*255);B[k*4]=road*255;B[k*4+1]=cob*255;B[k*4+2]=farm*255;
-   const grass=clamp((1-sand)*(1-snow)*(1-ash)*(1-road*1.3)*(1-cob)*(1-farm)*(1-dirt*.55)*(h>1.4?1:0)*(1-smooth(.5,.85,sl)));B[k*4+3]=grass*255;
+   const grass=clamp((1-sand)*(1-snow)*(1-ash)*(1-farm)*(1-dirt*.45)*(h>1.4?1:0)*(1-smooth(.5,.85,sl)));B[k*4+3]=grass*255;
    for(let c=0;c<3;c++){let t=0;for(let i=0;i<7;i++)t+=w[i]*BIOMES[i].tint[c];Ti[k*4+c]=clamp(t*(1+n*.16)/1.6)*255}Ti[k*4+3]=clamp(fd)*255;FD[k]=clamp(fd)*255}
   if(z%256==0){progress(.7+z/CN*.3);await 0}}
  world.ctrlA=A;world.ctrlB=B;world.tint=Ti;world.ready=true;progress(1)}
@@ -106,5 +108,5 @@ export function height(x,z){const H=world.H,fx=clamp((x+WS/2)/HC,0,HN-1.001),fz=
 export function normal(x,z,o){const e=1.2,a=height(x-e,z)-height(x+e,z),b=height(x,z-e)-height(x,z+e),l=Math.hypot(a,2*e,b);o.x=a/l;o.y=2*e/l;o.z=b/l;return o}
 export function ctrl(arr,x,z,c){const i=clamp(((x+WS/2)/4)|0,0,CN-1),j=clamp(((z+WS/2)/4)|0,0,CN-1);return arr[(j*CN+i)*4+c]/255}
 export function drawMap(cv,size,opt={}){cv.width=cv.height=size;const g=cv.getContext('2d'),im=g.createImageData(size,size),d=im.data;const col=[[126,146,74],[78,112,58],[176,122,58],[214,224,234],[218,188,126],[92,100,62],[92,80,76]];const w=new Float32Array(7);
- for(let y=0;y<size;y++)for(let x=0;x<size;x++){const X=(x+.5)/size*WS-WS/2,Z=(y+.5)/size*WS-WS/2,h=height(X,Z),k=(y*size+x)*4;let r,G_,b;if(h<0){const t=clamp(-h/16);r=lerp(120,46,t);G_=lerp(168,92,t);b=lerp(178,124,t)}else{biomeWeights(X,Z,w);r=G_=b=0;for(let i=0;i<7;i++){r+=w[i]*col[i][0];G_+=w[i]*col[i][1];b+=w[i]*col[i][2]}const e=WS/size;const s=clamp(.86+(height(X-e,Z-e)-height(X+e,Z+e))/e*.5,.5,1.35);const f=1-ctrl(world.tint,X,Z,3)*.28;r*=s*f;G_*=s*f;b*=s*f;const rd=ctrl(world.ctrlB,X,Z,0),cb=ctrl(world.ctrlB,X,Z,1);if(rd>.4){r=lerp(r,226,.75);G_=lerp(G_,204,.75);b=lerp(b,158,.75)}if(cb>.4){r=lerp(r,196,.7);G_=lerp(G_,184,.7);b=lerp(b,168,.7)}}d[k]=r;d[k+1]=G_;d[k+2]=b;d[k+3]=255}
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){const X=(x+.5)/size*WS-WS/2,Z=(y+.5)/size*WS-WS/2,h=height(X,Z),k=(y*size+x)*4;let r,G_,b;if(h<0){const t=clamp(-h/16);r=lerp(120,46,t);G_=lerp(168,92,t);b=lerp(178,124,t)}else{biomeWeights(X,Z,w);r=G_=b=0;for(let i=0;i<7;i++){r+=w[i]*col[i][0];G_+=w[i]*col[i][1];b+=w[i]*col[i][2]}const e=WS/size;const s=clamp(.86+(height(X-e,Z-e)-height(X+e,Z+e))/e*.5,.5,1.35);const f=1-ctrl(world.tint,X,Z,3)*.28;r*=s*f;G_*=s*f;b*=s*f;const rd=ctrl(world.ctrlB,X,Z,0),cb=ctrl(world.ctrlB,X,Z,1);if(rd>.4){r=lerp(r,226,.75);G_=lerp(G_,204,.75);b=lerp(b,158,.75)}if(cb>.4){r=lerp(r,178,.45);G_=lerp(G_,158,.45);b=lerp(b,124,.45)}}d[k]=r;d[k+1]=G_;d[k+2]=b;d[k+3]=255}
  g.putImageData(im,0,0);return cv}

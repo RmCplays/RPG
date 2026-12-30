@@ -10,7 +10,7 @@ def rubble(nx,ny,seed,a,b,mo,gap=7,rn=22,wa=12):
     m=mix(mo,tuple(min(255,c*1.25) for c in mo),fbm(80,3,seed+6));rgb=mix(rgb,m,np.clip(jo*1.15,0,1));H=np.maximum(H,jo*.16+.1*mi*jo);gr=sm(.54,.72,fbm(4,5,seed+7))*.28;rgb=mix(rgb,mul(mix((88,92,58),(120,118,80),mi),one),gr*(.4+.6*(1-h)));return mul(rgb,cavity(H,7,.9)),H,.9
 def W0(): return rubble(7,11,201,(122,108,86),(188,170,138),(104,92,72))
 def W1():# lime plaster, stained and hand trowelled
-    f=fbm(3,6,211);g=fbm(24,4,212);sw=fbm(6,3,213,fy=14);H=f*.35+g*.3+sw*.35;rgb=mix((186,168,134),(226,212,180),np.clip(f*1.1+.4*(g-.5)-.05,0,1));dr=sm(.56,.8,fbm(26,4,214,fy=2))*.22;rgb=mix(rgb,(150,128,92),dr);ck=(1-sm(0,.012,np.abs(fbm(4,6,215)-.5)))*sm(.52,.64,fbm(3,3,216));rgb=rgb*(1-ck*.22)[...,None];h,ix,jo,n=stones(9,14,.7,217,1,1.35,6,16);pm=sm(.70,.735,fbm(4,5,218)+.04*(g-.5));st=mul(mix((124,106,82),(172,152,120),rnd(n,219)[ix]),.55+.5*h);st=mix(st,(110,96,74),jo);rgb=mix(rgb,st,pm);return rgb,np.clip(H*(1-pm)*.5+.5*(1-pm)+pm*h*.45,0,1),.94
+    f=fbm(3,6,211);g=fbm(24,4,212);sw=fbm(6,3,213,fy=14);H=f*.35+g*.3+sw*.35;rgb=mix((186,168,134),(226,212,180),np.clip(f*1.1+.4*(g-.5)-.05,0,1));dr=sm(.56,.8,fbm(26,4,214,fy=2))*.22;rgb=mix(rgb,(150,128,92),dr);ck=(1-sm(0,.012,np.abs(fbm(4,6,215)-.5)))*sm(.52,.64,fbm(3,3,216));rgb=rgb*(1-ck*.22)[...,None];h,ix,jo,n=stones(9,14,.7,217,1,1.35,6,16);pm=sm(.775,.80,fbm(4,5,218)+.04*(g-.5));st=mul(mix((124,106,82),(172,152,120),rnd(n,219)[ix]),.55+.5*h);st=mix(st,(110,96,74),jo);rgb=mix(rgb,st,pm);return rgb,np.clip(H*(1-pm)*.5+.5*(1-pm)+pm*h*.45,0,1),.94
 def wood(seed,fx,fy,a,b,kn=5):# grain runs along Y
     w=(fbm(3,3,seed,fy=2)-.5)*60;r=np.random.default_rng(seed)
     for i in range(kn):
